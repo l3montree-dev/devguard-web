@@ -13,7 +13,11 @@ import { useActiveProject } from "@/hooks/useActiveProject";
 import { useLabels } from "@/hooks/useLabels";
 import { toast } from "@/lib/toast";
 import type { ConfigScope } from "@/services/configFileService";
-import { deleteLabel, inheritedFrom } from "@/services/labelService";
+import {
+  deleteLabel,
+  inheritedFrom,
+  isContactLabel,
+} from "@/services/labelService";
 import { classNames } from "@/utils/common";
 import { Edit, Trash2 } from "lucide-react";
 import type { FunctionComponent } from "react";
@@ -31,7 +35,9 @@ const scopeLabel: Record<ConfigScope["level"], string> = {
 };
 
 const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
-  const { data: labels = [], isLoading, mutate } = useLabels(scope);
+  const { data = [], isLoading, mutate } = useLabels(scope);
+  // contacts are labels too, but are managed in the general settings
+  const labels = data.filter((label) => !isContactLabel(label));
 
   const org = useActiveOrg();
   const project = useActiveProject();

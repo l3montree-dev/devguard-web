@@ -21,6 +21,7 @@ import type {
 import {
   attachLabelsToArtifact,
   detachLabelsFromArtifact,
+  isContactLabel,
 } from "@/services/labelService";
 import type { Label } from "@/services/labelService";
 import { useLabels } from "@/hooks/useLabels";
@@ -106,12 +107,14 @@ const Artifacts = () => {
     assetVersionSlug,
   };
 
-  const { data: assetLabels = [] } = useLabels({
+  const { data: allAssetLabels = [] } = useLabels({
     level: "asset",
     organization: organizationSlug,
     projectSlug,
     assetSlug,
   });
+
+  const assetLabels = allAssetLabels.filter((label) => !isContactLabel(label));
   const dialogLabels = [
     ...assetLabels,
     ...(dialogState.artifact?.labels ?? []).filter(
