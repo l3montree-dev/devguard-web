@@ -18,6 +18,13 @@ import type {
   ArtifactRequest,
   InformationSource,
 } from "@/services/artifactService";
+import {
+  attachLabelsToArtifact,
+  detachLabelsFromArtifact,
+} from "@/services/labelService";
+import type { Label } from "@/services/labelService";
+import { useLabels } from "@/hooks/useLabels";
+import type { ArtifactFormValues } from "@/components/common/ArtifactForm";
 import type { ArtifactDTO } from "@/types/dto";
 import { QuestionMarkCircleIcon } from "@heroicons/react/24/outline";
 import { TriangleAlert } from "lucide-react";
@@ -74,10 +81,11 @@ const Artifacts = () => {
 
   const { rootNodes, mutate } = useRootNodes();
 
-  const artifactForm = useForm<ArtifactRequest>({
+  const artifactForm = useForm<ArtifactFormValues>({
     defaultValues: {
       artifactName: "",
       informationSources: [],
+      labelIDs: [],
     },
   });
 
@@ -98,6 +106,19 @@ const Artifacts = () => {
     assetVersionSlug,
   };
 
+  const { data: assetLabels = [] } = useLabels({
+    level: "asset",
+    organization: organizationSlug,
+    projectSlug,
+    assetSlug,
+  });
+  const dialogLabels = [
+    ...assetLabels,
+    ...(dialogState.artifact?.labels ?? []).filter(
+      (label) => !assetLabels.some((l) => l.id === label.id),
+    ),
+  ];
+
   const openCreateDialog = () => {
     setDialogState({
       isOpen: true,
@@ -107,6 +128,7 @@ const Artifacts = () => {
     artifactForm.reset({
       artifactName: "",
       informationSources: [],
+      labelIDs: [],
     });
   };
 
@@ -122,6 +144,7 @@ const Artifacts = () => {
         rootNodes && artifact.artifactName in rootNodes
           ? rootNodes[artifact.artifactName]
           : [],
+      labelIDs: (artifact.labels ?? []).map((label) => label.id),
     });
   };
 
@@ -134,7 +157,7 @@ const Artifacts = () => {
     artifactForm.reset();
   };
 
-  const handleSubmit = async (data: ArtifactRequest) => {
+  const handleSubmit = async (data: ArtifactFormValues) => {
     let success = false;
 
     if (dialogState.mode === "create") {
@@ -147,9 +170,46 @@ const Artifacts = () => {
     }
 
     if (success) {
+      await syncArtifactLabels(
+        data.artifactName,
+        dialogState.artifact?.labels ?? [],
+        data.labelIDs ?? [],
+      );
       mutate();
       closeDialog();
     }
+  };
+
+  // attaches and detaches labels so that exactly labelIDs are attached to the artifact
+  const syncArtifactLabels = async (
+    artifactName: string,
+    attached: Label[],
+    labelIDs: string[],
+  ) => {
+    const attachedIDs = attached.map((label) => label.id);
+    const toAttach = labelIDs.filter((id) => !attachedIDs.includes(id));
+    const toDetach = attachedIDs.filter((id) => !labelIDs.includes(id));
+    if (toAttach.length === 0 && toDetach.length === 0) return;
+
+    try {
+      await Promise.all([
+        toAttach.length > 0 &&
+          attachLabelsToArtifact(versionScope, artifactName, toAttach),
+        toDetach.length > 0 &&
+          detachLabelsFromArtifact(versionScope, artifactName, toDetach),
+      ]);
+    } catch (error) {
+      toast.error("Failed to update artifact labels: " + String(error));
+      return;
+    }
+
+    const labels = dialogLabels.filter((label) => labelIDs.includes(label.id));
+    updateAssetVersionState((prev) => ({
+      ...prev!,
+      artifacts: prev!.artifacts.map((a) =>
+        a.artifactName === artifactName ? { ...a, labels } : a,
+      ),
+    }));
   };
 
   const handleDelete = async () => {
@@ -486,6 +546,7 @@ const Artifacts = () => {
         onSubmit={handleSubmit}
         onDelete={dialogState.mode === "edit" ? handleDelete : undefined}
         isEditMode={dialogState.mode === "edit"}
+        labels={dialogLabels}
       />
       <AlertDialog
         open={Boolean(deleteDialogOpen)}

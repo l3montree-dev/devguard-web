@@ -3654,7 +3654,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"][];
+            "application/json": components["schemas"]["dtos.Label"][];
           };
         };
       };
@@ -3688,7 +3688,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"];
+            "application/json": components["schemas"]["dtos.Label"];
           };
         };
       };
@@ -3737,7 +3737,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"];
+            "application/json": components["schemas"]["dtos.Label"];
           };
         };
       };
@@ -5696,7 +5696,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"][];
+            "application/json": components["schemas"]["dtos.Label"][];
           };
         };
       };
@@ -5730,7 +5730,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"];
+            "application/json": components["schemas"]["dtos.Label"];
           };
         };
       };
@@ -5779,7 +5779,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"];
+            "application/json": components["schemas"]["dtos.Label"];
           };
         };
       };
@@ -6983,8 +6983,58 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"][];
+            "application/json": components["schemas"]["dtos.Label"][];
           };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/artifacts/{artifactName}/labels/detach/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Detach label from artifact */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Asset version slug */
+          assetVersionSlug: string;
+          /** @description Artifact name */
+          artifactName: string;
+        };
+        cookie?: never;
+      };
+      /** @description Label data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.AttachLabelRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
         };
       };
     };
@@ -11062,7 +11112,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"][];
+            "application/json": components["schemas"]["dtos.Label"][];
           };
         };
       };
@@ -11096,7 +11146,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"];
+            "application/json": components["schemas"]["dtos.Label"];
           };
         };
       };
@@ -11145,7 +11195,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"];
+            "application/json": components["schemas"]["dtos.Label"];
           };
         };
       };
@@ -17948,8 +17998,6 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
       | 1
       | 1000
       | 1000000
@@ -17961,12 +18009,6 @@ export interface components {
       | 1000000
       | 1000000000
       | 60000000000
-      | 1
-      | 1000
-      | 1000000
-      | 1000000000
-      | 60000000000
-      | 3600000000000
       | 1
       | 1000
       | 1000000

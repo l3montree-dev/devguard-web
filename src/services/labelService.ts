@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
 import { browserClient, unwrap } from "@/services/apiClient";
+import type { AssetVersionScope } from "@/hooks/useAssetVersionStats";
 import type { ConfigScope } from "@/services/configFileService";
 import type { components } from "@/types/api/generated";
 
 export type LabelCreateRequest = components["schemas"]["dtos.LabelRequest"];
-export type Label =
-  components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"];
+export type Label = components["schemas"]["dtos.Label"];
 
 export const labelsUrl = (scope: ConfigScope) => {
   switch (scope.level) {
@@ -195,3 +195,33 @@ export const deleteLabel = async (scope: ConfigScope, labelID: string) => {
       );
   }
 };
+
+export const attachLabelsToArtifact = async (
+  scope: AssetVersionScope,
+  artifactName: string,
+  labelIDs: string[],
+) =>
+  unwrap(
+    await browserClient.POST(
+      "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/artifacts/{artifactName}/labels/attach/",
+      {
+        params: { path: { ...scope, artifactName } },
+        body: { label: labelIDs },
+      },
+    ),
+  );
+
+export const detachLabelsFromArtifact = async (
+  scope: AssetVersionScope,
+  artifactName: string,
+  labelIDs: string[],
+) =>
+  unwrap(
+    await browserClient.POST(
+      "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/artifacts/{artifactName}/labels/detach/",
+      {
+        params: { path: { ...scope, artifactName } },
+        body: { label: labelIDs },
+      },
+    ),
+  );

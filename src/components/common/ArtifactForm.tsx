@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
 import type { ArtifactRequest } from "@/services/artifactService";
+import type { Label } from "@/services/labelService";
 import { AlertTriangle, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useFieldArray } from "react-hook-form";
@@ -21,13 +22,24 @@ import Callout from "./Callout";
 import { validateArtifactNameAgainstPurlSpec } from "../../utils/common";
 import { documentationLinks } from "@/const/documentationLinks";
 import { Alert, AlertDescription } from "../ui/alert";
+import LabelPicker from "./LabelPicker";
+
+export type ArtifactFormValues = ArtifactRequest & { labelIDs?: string[] };
 
 interface Props {
-  form: UseFormReturn<ArtifactRequest>;
+  form: UseFormReturn<ArtifactFormValues>;
   isEditMode?: boolean;
+  // labels that can be attached, the label section is hidden if undefined
+  labels?: Label[];
+  onNavigate?: () => void;
 }
 
-const ArtifactForm = ({ form, isEditMode = false }: Props) => {
+const ArtifactForm = ({
+  form,
+  isEditMode = false,
+  labels,
+  onNavigate,
+}: Props) => {
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: "informationSources" as const,
@@ -105,6 +117,24 @@ const ArtifactForm = ({ form, isEditMode = false }: Props) => {
           <AlertTriangle className="h-4 w-4" />
           <AlertDescription>{purlValidation.warning}</AlertDescription>
         </Alert>
+      )}
+
+      {labels && (
+        <FormField
+          control={form.control}
+          name="labelIDs"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Labels</FormLabel>
+              <LabelPicker
+                labels={labels}
+                value={field.value ?? []}
+                onChange={field.onChange}
+                onNavigate={onNavigate}
+              />
+            </FormItem>
+          )}
+        />
       )}
 
       <div className="space-y-4">
