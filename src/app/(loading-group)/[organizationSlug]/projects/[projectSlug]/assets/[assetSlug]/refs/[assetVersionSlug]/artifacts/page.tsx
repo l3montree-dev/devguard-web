@@ -410,7 +410,7 @@ const Artifacts = () => {
                         <AuthGuard require="admin">
                           {selectedSourceUrls.size > 0 && (
                             <tr className="bg-muted/50">
-                              <td colSpan={3} className="px-4 py-2">
+                              <td colSpan={4} className="px-4 py-2">
                                 <div className="flex flex-row items-center justify-between">
                                   <span className="text-sm mr-2">
                                     {selectedSourceUrls.size} item
@@ -445,6 +445,7 @@ const Artifacts = () => {
                         <tr>
                           <th className="p-4 text-left">Artifact Name</th>
                           <th className="p-4 text-left">SBOM Sources</th>
+                          <th className="p-4 text-left">Labels</th>
                           <AuthGuard require="admin">
                             <th className="w-12" />
                           </AuthGuard>

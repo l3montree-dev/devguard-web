@@ -5741,58 +5741,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/labels/attach/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Attach label to artifact */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-          /** @description Asset version slug */
-          assetVersionSlug: string;
-          /** @description Artifact name */
-          artifactName: string;
-        };
-        cookie?: never;
-      };
-      /** @description Label data */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["dtos.AttachLabelRequest"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"][];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/labels/{labelID}/": {
     parameters: {
       query?: never;
@@ -11159,58 +11107,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/labels/attach/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Attach label to artifact */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-          /** @description Asset version slug */
-          assetVersionSlug: string;
-          /** @description Artifact name */
-          artifactName: string;
-        };
-        cookie?: never;
-      };
-      /** @description Label data */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["dtos.AttachLabelRequest"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"][];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/organizations/{organization}/projects/{projectSlug}/labels/{labelID}/": {
     parameters: {
       query?: never;
@@ -15741,6 +15637,7 @@ export interface components {
       assetVersionId: string;
       assetVersionName: string;
       id: string;
+      labels: components["schemas"]["dtos.Label"][];
     };
     "dtos.ArtifactVulnDistribution": {
       assetSlug: string;
@@ -16537,6 +16434,16 @@ export interface components {
       obfuscatedToken: string;
       url: string;
       userEmail: string;
+    };
+    "dtos.Label": {
+      assetID: string;
+      backgroundColor: string;
+      createdAt: string;
+      description: string;
+      id: string;
+      label: string;
+      organizationID: string;
+      projectID: string;
     };
     "dtos.LabelRequest": {
       backgroundColor: string;
@@ -17485,7 +17392,6 @@ export interface components {
       importance: number;
       integrityRequirement: components["schemas"]["dtos.RequirementLevel"];
       isPublic: boolean;
-      labels: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"][];
       metadata: components["schemas"]["github_com_l3montree-dev_devguard_database_types.JSONB"];
       modifiedAttackComplexity: components["schemas"]["dtos.ModifiedAttackComplexity"];
       modifiedAttackVector: components["schemas"]["dtos.ModifiedAttackVector"];
@@ -17727,7 +17633,6 @@ export interface components {
     "github_com_l3montree-dev_devguard_database_models.Label": {
       artifacts: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Artifact"][];
       assetID: string;
-      assets: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Asset"][];
       backgroundColor: string;
       createdAt: string;
       description: string;
@@ -17735,7 +17640,6 @@ export interface components {
       label: string;
       organizationID: string;
       projectID: string;
-      projects: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Project"][];
     };
     "github_com_l3montree-dev_devguard_database_models.LicenseRisk": {
       artifacts: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Artifact"][];
@@ -17828,7 +17732,6 @@ export interface components {
       externalEntityProviderParentId: string;
       id: string;
       isPublic: boolean;
-      labels: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"][];
       name: string;
       organization: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Org"];
       organizationId: string;
@@ -18045,6 +17948,8 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
@@ -18056,7 +17961,6 @@ export interface components {
       | 1000000
       | 1000000000
       | 60000000000
-      | 3600000000000
       | 1
       | 1000
       | 1000000
