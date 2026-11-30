@@ -50,4 +50,5 @@ export const config = {
   devguardWebsiteUrl:
     process.env.DEVGUARD_WEBSITE_URL || "https://devguard.org",
   enterpriseUrl: "https://devguard.org/enterprise",
+  teaURL: process.env.TEA_URL || null,
 };
