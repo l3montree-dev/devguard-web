@@ -64,9 +64,9 @@ const DevguardTokenCard = ({
                   expiryDateUnix:
                     Math.floor(Date.now() / 1000) + 365 * 24 * 60 * 60,
                 }),
-              updateConfirmTitle: "Create new personal access token",
+              updateConfirmTitle: "Create new repository access token",
               updateConfirmDescription:
-                "Are you sure you want to create a new personal access token? Make sure to copy it, as you won't be able to see it again.",
+                "Are you sure you want to create a new repository access token? Make sure to copy it, as you won't be able to see it again.",
             }}
           />
         </div>
