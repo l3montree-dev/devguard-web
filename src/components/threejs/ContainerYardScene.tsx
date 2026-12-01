@@ -479,6 +479,7 @@ function Crane({ color }: { color: string }) {
 }
 
 import type { Colors } from "@/types/view/threejs";
+import ErrorBoundary from "../common/ErrorBoundary";
 
 // ─── Colors type ────────────────────────────────────────────────────────────
 
@@ -662,14 +663,16 @@ export default function ContainerYardScene() {
   }, []);
 
   return (
-    <Canvas
-      className="bg-header"
-      camera={{ position: [15, 50, 20], fov: 12 }}
-      onCreated={({ camera }) => {
-        camera.lookAt(new THREE.Vector3(2, 0, 0));
-      }}
-    >
-      <SceneObjects colors={colors} />
-    </Canvas>
+    <ErrorBoundary>
+      <Canvas
+        className="bg-header"
+        camera={{ position: [15, 50, 20], fov: 12 }}
+        onCreated={({ camera }) => {
+          camera.lookAt(new THREE.Vector3(2, 0, 0));
+        }}
+      >
+        <SceneObjects colors={colors} />
+      </Canvas>
+    </ErrorBoundary>
   );
 }
