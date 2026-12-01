@@ -4,6 +4,14 @@ All notable frontend changes to DevGuard Web are documented here.
 
 For API and backend changes see the [DevGuard CHANGELOG](https://github.com/l3montree-dev/devguard/blob/main/CHANGELOG.md).
 
+## [v1.20.2] — 2026-12-01
+
+### Added
+
+- **Additional CSP origins** — the new `CSP_ALLOW_SRC` environment variable takes a comma-separated list of origins (e.g. `https://cdn.example.com,https://*.example.com`) that are added to every directive of the Content-Security-Policy header. Hosts without a scheme default to `https://`. In the Helm chart, set it with `web.cspAllowSrc`
+
+---
+
 ## [v1.20.1] — 2026-11-27
 
 ### Added

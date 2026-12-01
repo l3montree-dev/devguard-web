@@ -24,6 +24,14 @@ const themeJsOrigin = toOrigin(process.env.THEME_JS_URL);
 const themeCssOrigin = toOrigin(process.env.THEME_CSS_URL);
 const analyticsOrigin = toOrigin(process.env.ANALYTICS_SCRIPT_URL);
 const publicApiOrigin = toOrigin(process.env.DEVGUARD_API_URL_PUBLIC_INTERNET);
+// Bare hosts (e.g. "cdn.example.com") default to https://
+const withScheme = (src) => (/^[a-z][a-z0-9+.-]*:\/\//i.test(src) ? src : `https://${src}`);
+const additionalOrigins = (process.env.CSP_ALLOW_SRC ?? "").split(",").map((s) => s.trim()).filter(Boolean).map(withScheme).map(toOrigin).map(el => {
+    if (!el) {
+        throw new Error("Invalid CSP_ALLOW_SRC: " + process.env.CSP_ALLOW_SRC)
+    }
+    return el
+})
 // Ory self-service calls (connect-src) and flow form POSTs (form-action) are
 // same-origin only while ORY_SDK_PUBLIC_URL points at this frontend. Deriving
 // its origin here keeps the CSP correct even if it is pointed elsewhere.
@@ -35,7 +43,7 @@ const buildCsp = () => {
     "base-uri": ["'self'"],
     "object-src": ["'none'"],
     "frame-ancestors": ["'none'"],
-    "form-action": ["'self'", oryOrigin],
+    "form-action": ["'self'", oryOrigin, ...additionalOrigins],
     // 'unsafe-inline' is required because Next.js injects inline hydration scripts
     "script-src": [
       "'self'",
@@ -44,12 +52,13 @@ const buildCsp = () => {
       isDev && "'unsafe-eval'",
       themeJsOrigin,
       analyticsOrigin,
+      ...additionalOrigins,
     ],
     // Radix, Tailwind and next-themes apply inline styles at runtime.
-    "style-src": ["'self'", "'unsafe-inline'", themeCssOrigin, themeJsOrigin],
+    "style-src": ["'self'", "'unsafe-inline'", themeCssOrigin, themeJsOrigin, ...additionalOrigins],
     // Avatars/logos are served from arbitrary git-provider hosts.
-    "img-src": ["'self'", "data:", "blob:", "https:"],
-    "font-src": ["'self'", "data:", themeCssOrigin, themeJsOrigin],
+    "img-src": ["'self'", "data:", "blob:", "https:", ...additionalOrigins],
+    "font-src": ["'self'", "data:", themeCssOrigin, themeJsOrigin, ...additionalOrigins],
     // Most API/Sentry/Ory traffic is proxied same-origin. Direct browser calls:
     // - blob: — Three.js/GLTF lanyard fetches its bundled model + textures.
     // - raw.githubusercontent.com — docs drawers fetch MDX at runtime.
@@ -62,11 +71,12 @@ const buildCsp = () => {
       publicApiOrigin,
       oryOrigin,
       themeJsOrigin,
-      themeCssOrigin
+      themeCssOrigin,
+      ...additionalOrigins,
     ],
-    "worker-src": ["'self'", "blob:"],
-    "manifest-src": ["'self'"],
-    "frame-src": ["'self'"],
+    "worker-src": ["'self'", "blob:", ...additionalOrigins],
+    "manifest-src": ["'self'", ...additionalOrigins],
+    "frame-src": ["'self'", ...additionalOrigins],
   };
 
   const parts = Object.entries(directives).map(
