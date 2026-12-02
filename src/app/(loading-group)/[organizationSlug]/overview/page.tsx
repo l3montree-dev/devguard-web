@@ -3,143 +3,19 @@
 
 "use client";
 
-import { orgOverviewTourSteps } from "@/components/common/tours/orgOverviewTour";
-import AverageStatsSection from "@/components/organization/AverageStatsSection";
-import OrganizationCompositionSection from "@/components/organization/OrganizationCompositionSection";
-import TotalVulnerabilitiesSection from "@/components/organization/TotalVulnerabilitiesSection";
-import Page from "@/components/Page";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ApiError } from "@/services/apiClient";
+import LabelOverview from "@/components/label-dashboard/LabelOverview";
 import { useActiveOrg } from "@/hooks/useActiveOrg";
-import { useAutoTour } from "@/hooks/useAutoTour";
-import { useViewMode } from "@/hooks/useViewMode";
-
-import { ArrowPathIcon } from "@heroicons/react/24/outline";
-import Link from "next/link";
-import { useState, type FunctionComponent } from "react";
-import { useOrgOverview } from "@/hooks/useOrgOverview";
+import type { FunctionComponent } from "react";
 
 const OrganizationOverview: FunctionComponent = () => {
   const activeOrg = useActiveOrg();
-  const orgSlug = activeOrg.slug;
-
-  const [mode, setMode] = useViewMode("devguard-org-view-mode");
-  useAutoTour("org-overview", orgOverviewTourSteps);
-
-  const {
-    data: orgStatistics,
-    isLoading: isStatisticsLoading,
-    error,
-    refresh,
-  } = useOrgOverview(orgSlug);
-
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    try {
-      await refresh();
-    } catch {
-      // Fetch failures surface through SWR's own error state on next load.
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
-
-  const is404 = error instanceof ApiError && error.status === 404;
-  const isError = !isStatisticsLoading && error && !is404;
-  const isEmptyResponse =
-    !!orgStatistics &&
-    !orgStatistics.topProjects?.length &&
-    !orgStatistics.topAssets?.length &&
-    !orgStatistics.topArtifacts?.length;
-
-  const hasNoData =
-    !isStatisticsLoading && (is404 || !orgStatistics || isEmptyResponse);
 
   return (
-    <Page title={"Overview (" + activeOrg.name + ")"}>
-      <div className="mb-6 flex flex-row items-center justify-between">
-        <div data-tour="overview-header">
-          <h1 className="text-2xl font-bold">Organization Overview</h1>
-          <p className="text-sm text-muted-foreground">
-            Insights into the vulnerability distribution and remediation efforts
-            in your organization.
-          </p>
-        </div>
-        {!hasNoData && !isError && (
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleRefresh}
-              disabled={isRefreshing || isStatisticsLoading}
-            >
-              <ArrowPathIcon
-                className={`mr-1.5 h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
-              />
-              Refresh
-            </Button>
-            <Tabs
-              data-tour="view-mode-tabs"
-              value={mode}
-              onValueChange={(value) => setMode(value as "risk" | "cvss")}
-            >
-              <TabsList>
-                <TabsTrigger value="risk">Risk</TabsTrigger>
-                <TabsTrigger value="cvss">CVSS</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
-        )}
-      </div>
-      {isError ? (
-        <Card className="mt-8">
-          <CardContent className="flex flex-col items-center justify-center py-16">
-            <h2 className="text-xl font-semibold">Something went wrong</h2>
-            <p className="mt-2 max-w-md text-center text-sm text-muted-foreground">
-              Failed to load vulnerability statistics. Please try again later.
-            </p>
-          </CardContent>
-        </Card>
-      ) : hasNoData ? (
-        <Card className="mt-8">
-          <CardContent className="flex flex-col items-center justify-center py-16">
-            <h2 className="text-xl font-semibold">No vulnerability data yet</h2>
-            <p className="mt-2 max-w-md text-center text-sm text-muted-foreground">
-              This organization does not have any vulnerability data. Add
-              projects to your organization to start tracking vulnerabilities.
-            </p>
-            <Link href={`/${orgSlug}`}>
-              <Button className="mt-6" variant="secondary">
-                Go to Projects
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-      ) : (
-        <>
-          <OrganizationCompositionSection
-            mode={mode}
-            isStatisticsLoading={isStatisticsLoading}
-            orgStatistics={orgStatistics}
-          />
-          <TotalVulnerabilitiesSection
-            mode={mode}
-            isStatisticsLoading={isStatisticsLoading}
-            orgStatistics={orgStatistics}
-            riskHistory={orgStatistics?.orgRiskHistory || []}
-          />
-          <AverageStatsSection
-            mode={mode}
-            isStatisticsLoading={isStatisticsLoading}
-            orgStatistics={orgStatistics}
-          />
-        </>
-      )}
-    </Page>
+    <LabelOverview
+      orgSlug={activeOrg.slug}
+      pageTitle={"Overview (" + activeOrg.name + ")"}
+      title="Organization Overview"
+    />
   );
 };
 

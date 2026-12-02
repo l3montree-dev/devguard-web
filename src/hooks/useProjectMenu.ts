@@ -1,7 +1,11 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
-import { CogIcon, ListBulletIcon } from "@heroicons/react/24/outline";
+import {
+  ChartBarIcon,
+  CogIcon,
+  ListBulletIcon,
+} from "@heroicons/react/24/outline";
 import { FolderSearch, ShieldCheck } from "lucide-react";
 import { useProject } from "../context/ProjectContext";
 import useDecodedParams from "./useDecodedParams";
@@ -18,6 +22,16 @@ export const useProjectMenu = () => {
   const currentUserRole = useCurrentUserRole();
 
   const menu = [];
+
+  if (isAdmin(currentUserRole)) {
+    menu.push({
+      title: "Overview",
+      href: "/" + orgSlug + "/projects/" + projectSlug + "/overview",
+      Icon: ChartBarIcon,
+      isActive: pathname === `/${orgSlug}/projects/${projectSlug}/overview`,
+      testId: "nav-group-overview",
+    });
+  }
 
   menu.push({
     title: project.externalEntityProviderId
