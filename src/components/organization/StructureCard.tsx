@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 interface Props {
   currentAmount: number;
-  type: "Projects" | "Assets" | "Artifacts";
+  type: "Projects" | "Assets" | "Refs" | "Artifacts";
   isLoading: boolean;
 }
 

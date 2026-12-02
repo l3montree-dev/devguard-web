@@ -21,13 +21,17 @@ import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { severityToColor } from "./common/Severity";
 import { Skeleton } from "./ui/skeleton";
 
+type CountBy = "cvePurl" | "artifact";
+
 export function RiskHistoryDistributionDiagram({
   data,
   mode = "risk",
+  countBy = "cvePurl",
   isLoading,
 }: {
   data: RiskHistoryPoint[];
   mode?: "risk" | "cvss";
+  countBy?: CountBy;
   isLoading: boolean;
 }) {
   return (
@@ -38,7 +42,10 @@ export function RiskHistoryDistributionDiagram({
         </CardTitle>
         <CardDescription>
           How the number of vulnerabilities per{" "}
-          {mode === "risk" ? "risk" : "CVSS"} severity develops over time.
+          {mode === "risk" ? "risk" : "CVSS"} severity develops over time
+          {countBy === "artifact"
+            ? ", counted per artifact."
+            : ", the same CVE in the same package counts once."}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -89,6 +96,23 @@ export function RiskHistoryDistributionDiagram({
                 label: "Low",
                 color: severityToColor("LOW"),
               },
+              critical: {
+                label: "Critical",
+                color: severityToColor("CRITICAL"),
+              },
+              criticalCvss: {
+                label: "Critical",
+                color: severityToColor("CRITICAL"),
+              },
+              high: { label: "High", color: severityToColor("HIGH") },
+              highCvss: { label: "High", color: severityToColor("HIGH") },
+              medium: { label: "Medium", color: severityToColor("MEDIUM") },
+              mediumCvss: {
+                label: "Medium",
+                color: severityToColor("MEDIUM"),
+              },
+              low: { label: "Low", color: severityToColor("LOW") },
+              lowCvss: { label: "Low", color: severityToColor("LOW") },
             }}
           >
             <AreaChart accessibilityLayer data={data}>
@@ -151,23 +175,34 @@ export function RiskHistoryDistributionDiagram({
                 })}
               </defs>
               {[
-                { dataKey: "cvePurlLow", severity: "low" },
-                { dataKey: "cvePurlMedium", severity: "medium" },
-                { dataKey: "cvePurlHigh", severity: "high" },
-                { dataKey: "cvePurlCritical", severity: "critical" },
-              ].map(({ dataKey, severity }) => (
-                <Area
-                  key={dataKey}
-                  dataKey={mode === "risk" ? dataKey : dataKey + "Cvss"}
-                  type="monotone"
-                  stackId="1"
-                  stroke={severityToColor(severity.toUpperCase())}
-                  strokeWidth={2}
-                  fill={`url(#fill-${severity})`}
-                  fillOpacity={0.8}
-                  dot={false}
-                />
-              ))}
+                { severity: "low", cvePurl: "cvePurlLow", artifact: "low" },
+                {
+                  severity: "medium",
+                  cvePurl: "cvePurlMedium",
+                  artifact: "medium",
+                },
+                { severity: "high", cvePurl: "cvePurlHigh", artifact: "high" },
+                {
+                  severity: "critical",
+                  cvePurl: "cvePurlCritical",
+                  artifact: "critical",
+                },
+              ].map(({ severity, cvePurl, artifact }) => {
+                const dataKey = countBy === "artifact" ? artifact : cvePurl;
+                return (
+                  <Area
+                    key={severity}
+                    dataKey={mode === "risk" ? dataKey : dataKey + "Cvss"}
+                    type="monotone"
+                    stackId="1"
+                    stroke={severityToColor(severity.toUpperCase())}
+                    strokeWidth={2}
+                    fill={`url(#fill-${severity})`}
+                    fillOpacity={0.8}
+                    dot={false}
+                  />
+                );
+              })}
             </AreaChart>
           </ChartContainer>
         )}
