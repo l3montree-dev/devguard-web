@@ -15838,8 +15838,9 @@ export interface components {
       assetName: string;
       assetSlug: string;
       assetVersionName: string;
+      /** @description the text of the contact label which applies to the asset, nil without a contact */
+      contact: string;
       fixable: number;
-      hasContact: boolean;
       knownExploitedVulns: number;
       lastSbomAt: string;
       openVulnDistribution: components["schemas"]["dtos.VulnSeverityDistribution"];
@@ -18133,24 +18134,40 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
+      | 1
+      | 1000
+      | 1000000
+      | 1000000000
+      | 60000000000
+      | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
