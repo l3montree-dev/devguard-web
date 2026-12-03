@@ -12360,7 +12360,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List the texts of all labels which can be attached in a project */
+    /** List the labels of a project and its sub projects, one per text */
     get: {
       parameters: {
         query?: never;
@@ -12381,7 +12381,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": string[];
+            "application/json": components["schemas"]["dtos.Label"][];
           };
         };
       };
@@ -12486,7 +12486,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List the texts of all labels in an organization */
+    /** List the labels of an organization, one per text */
     get: {
       parameters: {
         query?: never;
@@ -12505,7 +12505,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": string[];
+            "application/json": components["schemas"]["dtos.Label"][];
           };
         };
       };
@@ -15838,7 +15838,6 @@ export interface components {
       assetName: string;
       assetSlug: string;
       assetVersionName: string;
-      /** @description the text of the contact label which applies to the asset, nil without a contact */
       contact: string;
       fixable: number;
       knownExploitedVulns: number;
@@ -18134,40 +18133,16 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
-      | 60000000000
-      | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
-      | 1
-      | 1000
-      | 1000000
-      | 1000000000
-      | 60000000000
-      | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
-      | 1
-      | 1000
-      | 1000000
-      | 1000000000
-      | 60000000000
-      | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
       | 1
       | 1000
       | 1000000
