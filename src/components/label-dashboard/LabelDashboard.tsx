@@ -8,6 +8,7 @@ import { RiskHistoryDistributionDiagram } from "@/components/RiskHistoryDistribu
 import type { FunctionComponent, ReactNode } from "react";
 import ArtifactTable from "./ArtifactTable";
 import AttentionList from "./AttentionList";
+import ImpactSearch from "./ImpactSearch";
 import KpiCard from "./KpiCard";
 import OpenOverTimeChart from "./OpenOverTimeChart";
 import ScorecardScore from "./ScorecardScore";
@@ -29,6 +30,8 @@ import {
 
 interface Props {
   orgSlug: string;
+  projectSlug?: string;
+  labels: string[];
   statistics: LabelStatistics;
   mode: "risk" | "cvss";
   start: string;
@@ -60,6 +63,8 @@ const Row: FunctionComponent<{ title: string; children: ReactNode }> = ({
 
 const LabelDashboard: FunctionComponent<Props> = ({
   orgSlug,
+  projectSlug,
+  labels,
   statistics,
   mode,
   start,
@@ -86,6 +91,14 @@ const LabelDashboard: FunctionComponent<Props> = ({
 
   return (
     <>
+      <section className="mb-10">
+        <ImpactSearch
+          orgSlug={orgSlug}
+          projectSlug={projectSlug}
+          labels={labels}
+        />
+      </section>
+
       <Section
         title="Are we set up to react?"
         description="Leading indicators for the selected artifacts."

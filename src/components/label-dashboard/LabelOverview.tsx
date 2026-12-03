@@ -140,6 +140,8 @@ const LabelOverview: FunctionComponent<Props> = ({
         statistics && (
           <LabelDashboard
             orgSlug={orgSlug}
+            projectSlug={projectSlug}
+            labels={selectedLabels}
             statistics={statistics}
             mode={mode}
             start={start}
