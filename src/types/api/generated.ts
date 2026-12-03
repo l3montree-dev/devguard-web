@@ -2454,13 +2454,15 @@ export interface paths {
     /** Search component occurrences within an organization */
     get: {
       parameters: {
-        query?: {
+        query: {
           /** @description Page number */
           page?: number;
           /** @description Page size */
           pageSize?: number;
           /** @description Search term */
           search?: string;
+          /** @description Label texts, only artifacts which have all of them are searched */
+          labels: string[];
         };
         header?: never;
         path: {
@@ -2799,19 +2801,25 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/dependency-vulns": {
+  "/organizations/{organization}/dependency-vulns/": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** List dependency vulnerabilities by organization */
+    /** Search the dependency vulnerabilities of the labeled artifacts in an organization */
     get: {
       parameters: {
-        query?: {
-          /** @description Search term */
+        query: {
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+          /** @description CVE id or an alias of it */
           search?: string;
+          /** @description Label texts, only artifacts which have all of them are searched */
+          labels: string[];
         };
         header?: never;
         path: {
@@ -2828,7 +2836,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": Record<string, never>;
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_DependencyVulnInArtifact"];
           };
         };
       };
@@ -10493,7 +10501,16 @@ export interface paths {
     /** Search component occurrences within a project */
     get: {
       parameters: {
-        query?: never;
+        query: {
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+          /** @description Search term */
+          search?: string;
+          /** @description Label texts, only artifacts which have all of them are searched */
+          labels: string[];
+        };
         header?: never;
         path: {
           /** @description Organization slug */
@@ -10681,19 +10698,25 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/dependency-vulns": {
+  "/organizations/{organization}/projects/{projectSlug}/dependency-vulns/": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** List dependency vulnerabilities by project */
+    /** Search the dependency vulnerabilities of the labeled artifacts in a project */
     get: {
       parameters: {
-        query?: {
-          /** @description Search term */
+        query: {
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+          /** @description CVE id or an alias of it */
           search?: string;
+          /** @description Label texts, only artifacts which have all of them are searched */
+          labels: string[];
         };
         header?: never;
         path: {
@@ -10712,7 +10735,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": Record<string, never>;
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_DependencyVulnInArtifact"];
           };
         };
       };
@@ -16311,6 +16334,20 @@ export interface components {
       ticketUrl: string;
       vulnerabilityPath: string[];
     };
+    "dtos.DependencyVulnInArtifact": {
+      artifactName: string;
+      assetName: string;
+      assetSlug: string;
+      assetVersionName: string;
+      assetVersionSlug: string;
+      componentPurl: string;
+      cveID: string;
+      cvss: number;
+      id: string;
+      projectSlug: string;
+      risk: number;
+      state: components["schemas"]["dtos.VulnState"];
+    };
     "dtos.DetailedDependencyVuln": {
       artifacts: components["schemas"]["dtos.Artifact"][];
       assetId: string;
@@ -18000,6 +18037,12 @@ export interface components {
       pageSize: number;
       total: number;
     };
+    "github_com_l3montree-dev_devguard_shared.Paged-dtos_DependencyVulnInArtifact": {
+      data: components["schemas"]["dtos.DependencyVulnInArtifact"][];
+      page: number;
+      pageSize: number;
+      total: number;
+    };
     "github_com_l3montree-dev_devguard_shared.Paged-dtos_Log": {
       data: components["schemas"]["dtos.Log"][];
       page: number;
@@ -18090,48 +18133,24 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
-      | 1
-      | 1000
-      | 1000000
-      | 1000000000
-      | 60000000000
-      | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
-      | 1
-      | 1000
-      | 1000000
-      | 1000000000
-      | 60000000000
-      | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
       | 1
       | 1000
       | 1000000
