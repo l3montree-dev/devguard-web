@@ -16,6 +16,7 @@ import {
   useProjectComponentList,
 } from "@/hooks/useComponents";
 import { useDependencyVulnSearch } from "@/hooks/useLabelStatistics";
+import { parseContact } from "@/services/labelService";
 import { MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import {
@@ -24,6 +25,7 @@ import {
   type FormEvent,
   type FunctionComponent,
 } from "react";
+import { assetKey } from "./labelStatistics";
 
 type ImpactSearchType = "cve" | "package";
 
@@ -40,7 +42,28 @@ interface Props {
   // without a project the whole organization is searched
   projectSlug?: string;
   labels: string[];
+  contacts: Map<string, string | null>;
 }
+
+const ContactCell: FunctionComponent<{
+  contacts: Map<string, string | null>;
+  projectSlug: string;
+  assetSlug: string;
+}> = ({ contacts, projectSlug, assetSlug }) => {
+  const contact = contacts.get(assetKey(projectSlug, assetSlug));
+  if (!contact) {
+    return <td className="px-3 py-2 text-muted-foreground">–</td>;
+  }
+  const { name, email, phone } = parseContact(contact);
+  return (
+    <td className="px-3 py-2">
+      {name || email || phone}
+      <span className="block text-xs text-muted-foreground">
+        {[email, phone].filter(Boolean).join(" · ")}
+      </span>
+    </td>
+  );
+};
 
 // one table cell for the artifact with its repository and branch below, links to the artifact on its branch
 const ArtifactCell: FunctionComponent<{
@@ -69,6 +92,7 @@ const PackageResults: FunctionComponent<Props & { search: string }> = ({
   orgSlug,
   projectSlug,
   labels,
+  contacts,
   search,
 }) => {
   const query = useMemo(() => {
@@ -117,12 +141,13 @@ const PackageResults: FunctionComponent<Props & { search: string }> = ({
           ? `Showing ${data.data.length} of ${data.total} matches`
           : `${data.total} matches`}
       </p>
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="max-h-96 overflow-auto rounded-lg border">
         <table className="w-full text-sm">
-          <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+          <thead className="sticky top-0 border-b bg-muted text-left text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">Package</th>
               <th className="px-3 py-2 font-medium">Artifact</th>
+              <th className="px-3 py-2 font-medium">Contact</th>
             </tr>
           </thead>
           <tbody>
@@ -143,6 +168,11 @@ const PackageResults: FunctionComponent<Props & { search: string }> = ({
                   assetVersionName={occurrence.assetVersionName}
                   artifactName={occurrence.artifactName}
                 />
+                <ContactCell
+                  contacts={contacts}
+                  projectSlug={occurrence.projectSlug}
+                  assetSlug={occurrence.assetSlug}
+                />
               </tr>
             ))}
           </tbody>
@@ -156,6 +186,7 @@ const CveResults: FunctionComponent<Props & { search: string }> = ({
   orgSlug,
   projectSlug,
   labels,
+  contacts,
   search,
 }) => {
   const { data, isLoading, error } = useDependencyVulnSearch(
@@ -192,12 +223,13 @@ const CveResults: FunctionComponent<Props & { search: string }> = ({
           ? `Showing ${data.data.length} of ${data.total} matches`
           : `${data.total} matches`}
       </p>
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="max-h-96 overflow-auto rounded-lg border">
         <table className="w-full text-sm">
-          <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+          <thead className="sticky top-0 border-b bg-muted text-left text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">Vulnerability</th>
               <th className="px-3 py-2 font-medium">Artifact</th>
+              <th className="px-3 py-2 font-medium">Contact</th>
               <th className="px-3 py-2 font-medium">State</th>
             </tr>
           </thead>
@@ -223,6 +255,11 @@ const CveResults: FunctionComponent<Props & { search: string }> = ({
                   assetName={vuln.assetName}
                   assetVersionName={vuln.assetVersionName}
                   artifactName={vuln.artifactName}
+                />
+                <ContactCell
+                  contacts={contacts}
+                  projectSlug={vuln.projectSlug}
+                  assetSlug={vuln.assetSlug}
                 />
                 <td className="px-3 py-2">{vuln.state}</td>
               </tr>

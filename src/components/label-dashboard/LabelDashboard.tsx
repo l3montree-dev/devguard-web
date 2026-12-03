@@ -15,6 +15,7 @@ import ScorecardScore from "./ScorecardScore";
 import { getHumanReadableDuration } from "@/utils/common";
 import {
   artifactHref,
+  contactsByAsset,
   countAssetsWithContact,
   countScannedSince,
   highAndCritical,
@@ -96,6 +97,7 @@ const LabelDashboard: FunctionComponent<Props> = ({
           orgSlug={orgSlug}
           projectSlug={projectSlug}
           labels={labels}
+          contacts={contactsByAsset(artifacts)}
         />
       </section>
 

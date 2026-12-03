@@ -102,11 +102,20 @@ export const outdatedArtifacts = (
   });
 
 // the contact is defined per asset, every artifact of an asset carries the same value
-export const countAssetsWithContact = (artifacts: ArtifactStatistics[]) => {
-  const assets = new Map<string, boolean>();
+export const assetKey = (projectSlug: string, assetSlug: string) =>
+  `${projectSlug}/${assetSlug}`;
+
+// the contact of every repository, null without a contact
+export const contactsByAsset = (artifacts: ArtifactStatistics[]) => {
+  const assets = new Map<string, string | null>();
   artifacts.forEach((a) =>
-    assets.set(`${a.projectSlug}/${a.assetSlug}`, a.hasContact),
+    assets.set(assetKey(a.projectSlug, a.assetSlug), a.contact || null),
   );
+  return assets;
+};
+
+export const countAssetsWithContact = (artifacts: ArtifactStatistics[]) => {
+  const assets = contactsByAsset(artifacts);
   const withContact = [...assets.values()].filter(Boolean).length;
   return { withContact, total: assets.size };
 };

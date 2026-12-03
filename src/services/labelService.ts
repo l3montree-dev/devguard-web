@@ -244,14 +244,17 @@ export const formatContactLabel = (contact: Contact) =>
     email: contact.email,
   }).toString();
 
-export const parseContactLabel = (label: Label): Contact => {
-  const params = new URLSearchParams(label.label);
+export const parseContact = (text: string): Contact => {
+  const params = new URLSearchParams(text);
   return {
     name: params.get("contact") ?? "",
     phone: params.get("telefon") ?? "",
     email: params.get("email") ?? "",
   };
 };
+
+export const parseContactLabel = (label: Label): Contact =>
+  parseContact(label.label);
 
 const levelOrder: ConfigScope["level"][] = ["asset", "project", "organization"];
 
