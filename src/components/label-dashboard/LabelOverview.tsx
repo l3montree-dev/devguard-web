@@ -66,7 +66,7 @@ const LabelOverview: FunctionComponent<Props> = ({
   } = useLabelStatistics(orgSlug, projectSlug, selectedLabels, start, end);
 
   // contacts are no labels to filter by, like in the other label lists
-  const labels = (usedLabels ?? []).filter((label) => !isContact(label));
+  const labels = (usedLabels ?? []).filter((label) => !isContact(label.label));
   const hasNoLabels = !isLabelsLoading && labels.length === 0;
 
   return (

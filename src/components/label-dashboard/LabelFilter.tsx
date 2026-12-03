@@ -1,7 +1,6 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -16,12 +15,14 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Check, X } from "lucide-react";
+import type { Label } from "@/services/labelService";
+import { Check } from "lucide-react";
 import { useState } from "react";
 import type { FunctionComponent } from "react";
+import LabelBadge from "../LabelBadge";
 
 interface Props {
-  labels: string[];
+  labels: Label[];
   value: string[];
   onChange: (labels: string[]) => void;
 }
@@ -52,19 +53,23 @@ const LabelFilter: FunctionComponent<Props> = ({ labels, value, onChange }) => {
               <CommandGroup>
                 {labels.map((label) => (
                   <CommandItem
-                    key={label}
-                    value={label}
-                    onSelect={() => toggle(label)}
+                    key={label.label}
+                    value={label.label}
+                    onSelect={() => toggle(label.label)}
                     className="gap-2"
                   >
                     <Check
                       className={
-                        value.includes(label)
+                        value.includes(label.label)
                           ? "h-4 w-4 shrink-0"
                           : "h-4 w-4 shrink-0 invisible"
                       }
                     />
-                    <span className="truncate">{label}</span>
+                    <span
+                      className="h-3.5 w-3.5 shrink-0 rounded-sm"
+                      style={{ backgroundColor: label.backgroundColor }}
+                    />
+                    <span className="truncate">{label.label}</span>
                   </CommandItem>
                 ))}
               </CommandGroup>
@@ -73,17 +78,14 @@ const LabelFilter: FunctionComponent<Props> = ({ labels, value, onChange }) => {
         </PopoverContent>
       </Popover>
       {value.map((label) => (
-        <Badge key={label} variant="secondary" className="gap-1">
-          {label}
-          <button
-            type="button"
-            onClick={() => toggle(label)}
-            aria-label={`Remove label ${label}`}
-            className="-mr-1 rounded-full p-0.5 hover:bg-black/20"
-          >
-            <X className="h-3 w-3" />
-          </button>
-        </Badge>
+        <LabelBadge
+          key={label}
+          label={label}
+          backgroundColor={
+            labels.find((l) => l.label === label)?.backgroundColor ?? "#dedede"
+          }
+          onRemove={() => toggle(label)}
+        />
       ))}
     </div>
   );
