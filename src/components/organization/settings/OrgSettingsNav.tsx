@@ -19,6 +19,7 @@ import {
   Users,
   Webhook,
   Tag,
+  UserGroup,
 } from "lucide-react";
 
 const groups: SettingsNavGroup[] = [
@@ -27,6 +28,7 @@ const groups: SettingsNavGroup[] = [
     title: "Access",
     items: [
       { title: "Members", segment: "members", Icon: Users },
+      { title: "Teams", segment: "teams", Icon: UserGroup },
       { title: "Access tokens", segment: "access-tokens", Icon: KeyRound },
       { title: "Secrets", segment: "secrets", Icon: LockKeyhole },
       { title: "Labels", segment: "labels", Icon: Tag },

@@ -3,6 +3,7 @@
 
 "use client";
 
+import AddTeamDialog from "@/components/AddTeamDialog";
 import MembersTable from "@/components/MembersTable";
 import ProjectMemberDialog from "@/components/ProjectMemberDialog";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import {
   removeProjectMember,
 } from "@/services/projectService";
 import type { UserRole } from "@/types/view/vuln";
+import { useTeamRows } from "@/hooks/useTeams";
 import { useState } from "react";
 
 const ProjectMembersSettings = () => {
@@ -22,11 +24,23 @@ const ProjectMembersSettings = () => {
   const scope = useProjectScope();
   const updateProject = useUpdateProject();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [teamDialogOpen, setTeamDialogOpen] = useState(false);
+  const teamScope = { level: "project" as const, ...scope };
+  const teams = useTeamRows(teamScope);
 
   const handleChangeMemberRole = async (
     id: string,
     role: UserRole.Admin | UserRole.Member,
   ) => {
+    if (teams.isTeam(id)) {
+      try {
+        await teams.changeRole(id, role);
+        toast.success("Role successfully changed");
+      } catch {
+        toast.error("Failed to update team role");
+      }
+      return;
+    }
     try {
       await changeProjectMemberRole(scope, id, role);
       updateProject({
@@ -40,6 +54,15 @@ const ProjectMembersSettings = () => {
   };
 
   const handleRemoveMember = async (id: string) => {
+    if (teams.isTeam(id)) {
+      try {
+        await teams.remove(id);
+        toast.success("Team removed");
+      } catch {
+        toast.error("Failed to remove team");
+      }
+      return;
+    }
     try {
       await removeProjectMember(scope, id);
       updateProject({
@@ -55,12 +78,20 @@ const ProjectMembersSettings = () => {
   return (
     <>
       <MembersTable
-        members={project.members}
+        members={[...teams.rows, ...project.members]}
         onChangeMemberRole={handleChangeMemberRole}
         onRemoveMember={handleRemoveMember}
       />
       <ProjectMemberDialog isOpen={dialogOpen} onOpenChange={setDialogOpen} />
-      <div className="flex flex-row justify-end">
+      <AddTeamDialog
+        scope={teamScope}
+        isOpen={teamDialogOpen}
+        onOpenChange={setTeamDialogOpen}
+      />
+      <div className="flex flex-row justify-end gap-2">
+        <Button variant="secondary" onClick={() => setTeamDialogOpen(true)}>
+          Add Team
+        </Button>
         <Button onClick={() => setDialogOpen(true)}>Add Member</Button>
       </div>
     </>
