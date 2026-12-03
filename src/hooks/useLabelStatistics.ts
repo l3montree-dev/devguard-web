@@ -44,3 +44,31 @@ export const useLabelStatistics = (
   );
   return projectSlug ? projectStatistics : orgStatistics;
 };
+
+export const useDependencyVulnSearch = (
+  organization: string,
+  projectSlug: string | undefined,
+  search: string,
+  labels: string[],
+  pageSize: number,
+) => {
+  const query = { search, labels, page: 1, pageSize };
+  const orgVulns = useApiQuery(
+    search && !projectSlug
+      ? "/organizations/{organization}/dependency-vulns/"
+      : null,
+    { params: { path: { organization }, query } },
+  );
+  const projectVulns = useApiQuery(
+    search && projectSlug
+      ? "/organizations/{organization}/projects/{projectSlug}/dependency-vulns/"
+      : null,
+    {
+      params: {
+        path: { organization, projectSlug: projectSlug ?? "" },
+        query,
+      },
+    },
+  );
+  return projectSlug ? projectVulns : orgVulns;
+};
