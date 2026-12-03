@@ -234,8 +234,9 @@ export interface Contact {
 
 export const contactColor = "#64748b";
 
-export const isContactLabel = (label: Label) =>
-  label.label.startsWith("contact=");
+export const isContact = (text: string) => text.startsWith("contact=");
+
+export const isContactLabel = (label: Label) => isContact(label.label);
 
 export const formatContactLabel = (contact: Contact) =>
   new URLSearchParams({

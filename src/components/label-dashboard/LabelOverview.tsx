@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLabelStatistics, useUsedLabels } from "@/hooks/useLabelStatistics";
 import useRouterQuery from "@/hooks/useRouterQuery";
+import { isContact } from "@/services/labelService";
 import { useViewMode } from "@/hooks/useViewMode";
 import { useSearchParams } from "next/navigation";
 import { useState, type FunctionComponent } from "react";
@@ -64,7 +65,9 @@ const LabelOverview: FunctionComponent<Props> = ({
     error,
   } = useLabelStatistics(orgSlug, projectSlug, selectedLabels, start, end);
 
-  const hasNoLabels = !isLabelsLoading && (usedLabels ?? []).length === 0;
+  // contacts are no labels to filter by, like in the other label lists
+  const labels = (usedLabels ?? []).filter((label) => !isContact(label));
+  const hasNoLabels = !isLabelsLoading && labels.length === 0;
 
   return (
     <Page title={pageTitle}>
@@ -78,7 +81,7 @@ const LabelOverview: FunctionComponent<Props> = ({
         {!hasNoLabels && (
           <div className="flex flex-wrap items-start justify-between gap-4">
             <LabelFilter
-              labels={usedLabels ?? []}
+              labels={labels}
               value={selectedLabels}
               onChange={handleLabelsChange}
             />
