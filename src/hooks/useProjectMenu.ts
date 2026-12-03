@@ -6,7 +6,7 @@ import {
   CogIcon,
   ListBulletIcon,
 } from "@heroicons/react/24/outline";
-import { FolderSearch, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useProject } from "../context/ProjectContext";
 import useDecodedParams from "./useDecodedParams";
 import useDecodedPathname from "./useDecodedPathname";
@@ -56,16 +56,6 @@ export const useProjectMenu = () => {
   if (isAdmin(currentUserRole)) {
     menu.push(
       ...[
-        {
-          title: "Package Search",
-          href:
-            "/" + orgSlug + "/projects/" + projectSlug + "/dependency-search",
-          Icon: FolderSearch,
-          isActive:
-            pathname ===
-            `/${orgSlug}/projects/${projectSlug}/dependency-search`,
-          testId: "nav-group-package-search",
-        },
         {
           title: "Dependency Proxy",
           href:
