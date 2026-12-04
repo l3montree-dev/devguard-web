@@ -2996,13 +2996,12 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
+    get?: never;
+    put?: never;
     /** Finish a third-party integration installation */
-    get: {
+    post: {
       parameters: {
-        query?: {
-          /** @description Third party installation id */
-          installationId?: string;
-        };
+        query?: never;
         header?: never;
         path: {
           /** @description Organization slug */
@@ -3010,7 +3009,12 @@ export interface paths {
         };
         cookie?: never;
       };
-      requestBody?: never;
+      /** @description Installation id and OAuth code */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.FinishInstallationRequest"];
+        };
+      };
       responses: {
         /** @description OK */
         200: {
@@ -3023,8 +3027,6 @@ export interface paths {
         };
       };
     };
-    put?: never;
-    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -16434,6 +16436,10 @@ export interface components {
       /** @enum {string} */
       verb: "update" | "delete";
     };
+    "dtos.FinishInstallationRequest": {
+      code: string;
+      installationId: number;
+    };
     "dtos.FirstPartyScanResponse": {
       amountClosed: number;
       amountOpened: number;
@@ -18045,12 +18051,16 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
