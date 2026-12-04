@@ -16,6 +16,7 @@ import {
   removeProjectMember,
 } from "@/services/projectService";
 import type { UserRole } from "@/types/view/vuln";
+import { useMemberCandidates } from "@/hooks/useMemberCandidates";
 import { useTeamRows } from "@/hooks/useTeams";
 import { useState } from "react";
 
@@ -27,6 +28,7 @@ const ProjectMembersSettings = () => {
   const [teamDialogOpen, setTeamDialogOpen] = useState(false);
   const teamScope = { level: "project" as const, ...scope };
   const teams = useTeamRows(teamScope);
+  const { resolve } = useMemberCandidates();
 
   const handleChangeMemberRole = async (
     id: string,
@@ -78,7 +80,7 @@ const ProjectMembersSettings = () => {
   return (
     <>
       <MembersTable
-        members={[...teams.rows, ...project.members]}
+        members={[...teams.rows, ...project.members.map(resolve)]}
         onChangeMemberRole={handleChangeMemberRole}
         onRemoveMember={handleRemoveMember}
       />

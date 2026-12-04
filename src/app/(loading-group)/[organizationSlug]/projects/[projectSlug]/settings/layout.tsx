@@ -26,7 +26,7 @@ export default function ProjectSettingsLayout({ children }: PropsWithChildren) {
   }, [allowed, router, slug]);
 
   return (
-    <Page title={"Project Settings (" + project.name + ")"}>
+    <Page title={"Group Settings (" + project.name + ")"}>
       <SettingsShell nav={<ProjectSettingsNav />}>{children}</SettingsShell>
     </Page>
   );

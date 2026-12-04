@@ -5,18 +5,25 @@
 
 import Alert from "@/components/common/Alert";
 import Section from "@/components/common/Section";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useActiveOrg } from "@/hooks/useActiveOrg";
 import { useTeams } from "@/hooks/useTeams";
 import { toast } from "@/lib/toast";
 import { deleteTeam } from "@/services/teamService";
 import { classNames } from "@/utils/common";
-import { Edit, Trash2, Users } from "lucide-react";
+import { EllipsisVerticalIcon } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import type { FunctionComponent } from "react";
 import TeamDialog from "@/components/TeamDialog";
 import TeamMembersDialog from "@/components/TeamMembersDialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const TeamsTable: FunctionComponent = () => {
   const org = useActiveOrg();
@@ -88,48 +95,56 @@ const TeamsTable: FunctionComponent = () => {
                     <td className="p-4 px-2 text-muted-foreground">
                       {team.description}
                     </td>
-                    <td className="py-4 text-right">
-                      <div className="flex gap-2 justify-end pr-2">
-                        <TeamMembersDialog
-                          team={team}
-                          defaultOpen={searchParams?.get("team") === team.id}
-                          Trigger={
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              aria-label={`Manage members of ${team.name}`}
-                            >
-                              <Users className="h-4 w-4" />
-                            </Button>
-                          }
-                        />
-                        <TeamDialog
-                          team={team}
-                          onSuccess={() => mutate()}
-                          Trigger={
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              aria-label={`Edit ${team.name}`}
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                          }
-                        />
-                        <Alert
-                          onConfirm={() => handleDelete(team.id)}
-                          title="Delete team"
-                          description={`The team ${team.name} will be removed from all projects and repositories. Its members lose the access they had through this team. This cannot be undone.`}
+                    <td className="p-4 text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          className={buttonVariants({
+                            variant: "outline",
+                            size: "icon",
+                          })}
                         >
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            aria-label={`Delete ${team.name}`}
+                          <EllipsisVerticalIcon className="h-5 w-5" />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <TeamMembersDialog
+                            team={team}
+                            defaultOpen={searchParams?.get("team") === team.id}
+                            Trigger={
+                              <DropdownMenuItem
+                                className="cursor-pointer"
+                                onSelect={(e) => e.preventDefault()}
+                              >
+                                Manage members
+                              </DropdownMenuItem>
+                            }
+                          />
+                          <TeamDialog
+                            team={team}
+                            onSuccess={() => mutate()}
+                            Trigger={
+                              <DropdownMenuItem
+                                className="cursor-pointer"
+                                onSelect={(e) => e.preventDefault()}
+                              >
+                                Edit team
+                              </DropdownMenuItem>
+                            }
+                          />
+                          <DropdownMenuSeparator />
+                          <Alert
+                            onConfirm={() => handleDelete(team.id)}
+                            title="Delete team"
+                            description={`The team ${team.name} will be removed from all projects and repositories. Its members lose the access they had through this team. This cannot be undone.`}
                           >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </Alert>
-                      </div>
+                            <DropdownMenuItem
+                              className="cursor-pointer"
+                              onSelect={(e) => e.preventDefault()}
+                            >
+                              Delete team
+                            </DropdownMenuItem>
+                          </Alert>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </td>
                   </tr>
                 ))

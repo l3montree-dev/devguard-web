@@ -16,6 +16,7 @@ import {
   removeAssetMember,
 } from "@/services/assetService";
 import type { UserRole } from "@/types/view/vuln";
+import { useMemberCandidates } from "@/hooks/useMemberCandidates";
 import { useTeamRows } from "@/hooks/useTeams";
 import { useState } from "react";
 
@@ -27,6 +28,7 @@ const MembersSettings = () => {
   const [teamDialogOpen, setTeamDialogOpen] = useState(false);
   const teamScope = { level: "asset" as const, ...scope };
   const teams = useTeamRows(teamScope);
+  const { resolve } = useMemberCandidates();
 
   const handleRemoveMember = async (id: string) => {
     if (teams.isTeam(id)) {
@@ -80,7 +82,7 @@ const MembersSettings = () => {
   return (
     <>
       <MembersTable
-        members={[...teams.rows, ...asset.members]}
+        members={[...teams.rows, ...asset.members.map(resolve)]}
         onRemoveMember={handleRemoveMember}
         onChangeMemberRole={handleChangeMemberRole}
       />

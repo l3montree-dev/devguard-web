@@ -13,6 +13,7 @@ import {
 } from "./ui/dialog";
 
 import { useActiveOrg } from "@/hooks/useActiveOrg";
+import { useMemberCandidates } from "@/hooks/useMemberCandidates";
 import { inviteAssetMembers } from "@/services/assetService";
 import { UserRole } from "@/types/view/vuln";
 import { toast } from "@/lib/toast";
@@ -36,6 +37,7 @@ const AssetMemberDialog: FunctionComponent<Props> = ({
   const activeProject = useActiveProject()!;
   const activeAsset = useActiveAsset()!;
   const updateAsset = useUpdateAsset();
+  const { resolve } = useMemberCandidates();
   const [selectedMembers, setSelectedMembers] = useState<
     Array<{
       value: string;
@@ -88,8 +90,10 @@ const AssetMemberDialog: FunctionComponent<Props> = ({
       },
       {} as { [key: string]: boolean },
     );
-    return activeProject.members.filter((m) => !assetMemberIds[m.id]);
-  }, [activeAsset.members, activeProject.members]);
+    return activeProject.members
+      .filter((m) => !assetMemberIds[m.id])
+      .map(resolve);
+  }, [activeAsset.members, activeProject.members, resolve]);
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>

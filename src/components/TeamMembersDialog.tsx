@@ -19,6 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useActiveOrg } from "@/hooks/useActiveOrg";
+import { useMemberCandidates } from "@/hooks/useMemberCandidates";
 import { useTeamMembers } from "@/hooks/useTeams";
 import { toast } from "@/lib/toast";
 import type { Team } from "@/services/teamService";
@@ -47,6 +48,7 @@ const TeamMembersDialog: FunctionComponent<Props> = ({
   defaultOpen = false,
 }) => {
   const org = useActiveOrg();
+  const { candidates: allMembers } = useMemberCandidates();
   const [open, setOpen] = useState(defaultOpen);
   const [selected, setSelected] = useState<Option[]>([]);
   const [search, setSearch] = useState("");
@@ -57,10 +59,10 @@ const TeamMembersDialog: FunctionComponent<Props> = ({
   } = useTeamMembers(open ? org.slug : null, team.id);
 
   const memberIdSet = new Set(memberIds);
-  const members = org.members
+  const members = allMembers
     .filter((m) => memberIdSet.has(m.id))
     .sort((a, b) => a.name.localeCompare(b.name));
-  const candidates = org.members.filter((m) => !memberIdSet.has(m.id));
+  const candidates = allMembers.filter((m) => !memberIdSet.has(m.id));
   const visibleMembers = members.filter((m) =>
     m.name.toLowerCase().includes(search.trim().toLowerCase()),
   );

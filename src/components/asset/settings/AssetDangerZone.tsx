@@ -91,7 +91,7 @@ const AssetDangerZone = () => {
 
               className="text-sm text-muted-foreground hover:text-foreground underline"
             >
-              Go to Project Settings
+              Go to Group Settings
             </Link>
           </div>
         )}
