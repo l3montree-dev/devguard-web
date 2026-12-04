@@ -107,12 +107,14 @@ export default function ExternalOrgAdminCard({ orgs: initialOrgs }: Props) {
               name: created.name ?? email,
               avatarUrl: created.avatarUrl ?? null,
               role: created.role ?? "admin",
+              pending: created.pending ?? false,
             }
           : {
               id: `generated-${Date.now()}`,
               name: email,
               avatarUrl: null,
               role: "admin",
+              pending: false,
             };
 
         setOrgs((prev) =>
