@@ -14,6 +14,7 @@ import {
 
 import { useActiveOrg } from "@/hooks/useActiveOrg";
 import { useApiQuery } from "@/hooks/useApiQuery";
+import { useMemberCandidates } from "@/hooks/useMemberCandidates";
 import { inviteProjectMembers } from "@/services/projectService";
 import { UserRole } from "@/types/view/vuln";
 import { toast } from "@/lib/toast";
@@ -34,6 +35,7 @@ const ProjectMemberDialog: FunctionComponent<Props> = ({
   const activeOrg = useActiveOrg();
   const activeProject = useActiveProject()!;
   const updateProject = useUpdateProject();
+  const { candidates, resolve } = useMemberCandidates();
   const [selectedMembers, setSelectedMembers] = useState<
     Array<{
       value: string;
@@ -60,7 +62,7 @@ const ProjectMemberDialog: FunctionComponent<Props> = ({
       updateProject({
         ...activeProject,
         members: activeProject.members.concat(
-          activeOrg.members
+          candidates
             .filter((e) => ids.includes(e.id))
             .map((e) => ({
               ...e,
@@ -91,8 +93,8 @@ const ProjectMemberDialog: FunctionComponent<Props> = ({
   const projectMemberIds = new Set(activeProject.members.map((m) => m.id));
 
   const memberPool: Array<{ id: string; name: string }> = parentSlug
-    ? (parentMembers ?? []).map((m) => ({ id: m.id ?? "", name: m.name ?? "" }))
-    : activeOrg.members;
+    ? (parentMembers ?? []).map(resolve)
+    : candidates;
 
   const membersToInvite = memberPool.filter((m) => !projectMemberIds.has(m.id));
 
