@@ -5,8 +5,8 @@ import type { WebhookDTO } from "@/types/dto";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import type { WebhookScope } from "@/services/webhookService";
 
-// Webhooks come back as part of the org settings / project details payload
-// rather than from a list route of their own, so updates patch that payload.
+// Webhooks come back as part of the org settings / project / asset details
+// payload rather than from a list route of their own, so updates patch that payload.
 export const useWebhooks = (scope: WebhookScope) => {
   const org = useApiQuery(
     scope.level === "organization"
@@ -27,25 +27,37 @@ export const useWebhooks = (scope: WebhookScope) => {
       },
     },
   );
+  const asset = useApiQuery(
+    scope.level === "asset"
+      ? "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}"
+      : null,
+    {
+      params: {
+        path: {
+          organization: scope.organization,
+          projectSlug: scope.level === "asset" ? scope.projectSlug : "",
+          assetSlug: scope.level === "asset" ? scope.assetSlug : "",
+        },
+      },
+    },
+  );
 
-  const source = scope.level === "organization" ? org : project;
+  const source =
+    scope.level === "organization"
+      ? org
+      : scope.level === "project"
+        ? project
+        : asset;
 
-  // the two responses have different payload types, so each branch patches its
+  // the responses have different payload types, so each branch patches its
   // own cache entry
   const mutateWebhooks = (
     update: (previous: WebhookDTO[]) => WebhookDTO[],
     options?: { revalidate?: boolean },
-  ) =>
-    scope.level === "organization"
-      ? org.mutate(
-          (previous) =>
-            previous && {
-              ...previous,
-              webhooks: update(previous.webhooks as WebhookDTO[]) as never,
-            },
-          options,
-        )
-      : project.mutate(
+  ) => {
+    switch (scope.level) {
+      case "organization":
+        return org.mutate(
           (previous) =>
             previous && {
               ...previous,
@@ -53,6 +65,26 @@ export const useWebhooks = (scope: WebhookScope) => {
             },
           options,
         );
+      case "project":
+        return project.mutate(
+          (previous) =>
+            previous && {
+              ...previous,
+              webhooks: update(previous.webhooks as WebhookDTO[]) as never,
+            },
+          options,
+        );
+      case "asset":
+        return asset.mutate(
+          (previous) =>
+            previous && {
+              ...previous,
+              webhooks: update(previous.webhooks as WebhookDTO[]) as never,
+            },
+          options,
+        );
+    }
+  };
 
   return {
     webhooks: (source.data?.webhooks ?? []) as WebhookDTO[],
