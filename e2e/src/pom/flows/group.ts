@@ -68,7 +68,7 @@ export class GroupFlow {
       .first()
       .click({ timeout: 10_000 });
     await this.page.getByTestId("nav-group-subgroups-repositories").click();
-    await this.page.getByTestId("nav-group-package-search").click();
+    await this.page.getByTestId("nav-group-overview").click();
     await this.page.getByTestId("nav-group-settings").click();
   }
 

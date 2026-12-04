@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
 import { browserClient, unwrap } from "@/services/apiClient";
+import type { AssetVersionScope } from "@/hooks/useAssetVersionStats";
 import type { ConfigScope } from "@/services/configFileService";
 import type { components } from "@/types/api/generated";
 
 export type LabelCreateRequest = components["schemas"]["dtos.LabelRequest"];
-export type Label =
-  components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"];
+export type Label = components["schemas"]["dtos.Label"];
 
 export const labelsUrl = (scope: ConfigScope) => {
   switch (scope.level) {
@@ -21,7 +21,7 @@ export const labelsUrl = (scope: ConfigScope) => {
 };
 
 // the level a label was created on, taken from the most specific id it has
-const labelLevel = (label: Label): ConfigScope["level"] =>
+export const labelLevel = (label: Label): ConfigScope["level"] =>
   label.assetID ? "asset" : label.projectID ? "project" : "organization";
 
 // the level a label is inherited from, undefined if it was created in this scope
@@ -194,4 +194,82 @@ export const deleteLabel = async (scope: ConfigScope, labelID: string) => {
         ),
       );
   }
+};
+
+export const attachLabelsToArtifact = async (
+  scope: AssetVersionScope,
+  artifactName: string,
+  labelIDs: string[],
+) =>
+  unwrap(
+    await browserClient.POST(
+      "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/artifacts/{artifactName}/labels/attach/",
+      {
+        params: { path: { ...scope, artifactName } },
+        body: { label: labelIDs },
+      },
+    ),
+  );
+
+export const detachLabelsFromArtifact = async (
+  scope: AssetVersionScope,
+  artifactName: string,
+  labelIDs: string[],
+) =>
+  unwrap(
+    await browserClient.POST(
+      "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/artifacts/{artifactName}/labels/detach/",
+      {
+        params: { path: { ...scope, artifactName } },
+        body: { label: labelIDs },
+      },
+    ),
+  );
+
+export interface Contact {
+  name: string;
+  phone: string;
+  email: string;
+}
+
+export const contactColor = "#64748b";
+
+export const isContact = (text: string) => text.startsWith("contact=");
+
+export const isContactLabel = (label: Label) => isContact(label.label);
+
+export const formatContactLabel = (contact: Contact) =>
+  new URLSearchParams({
+    contact: contact.name,
+    telefon: contact.phone,
+    email: contact.email,
+  }).toString();
+
+export const parseContact = (text: string): Contact => {
+  const params = new URLSearchParams(text);
+  return {
+    name: params.get("contact") ?? "",
+    phone: params.get("telefon") ?? "",
+    email: params.get("email") ?? "",
+  };
+};
+
+export const parseContactLabel = (label: Label): Contact =>
+  parseContact(label.label);
+
+const levelOrder: ConfigScope["level"][] = ["asset", "project", "organization"];
+
+// the contact that applies to the scope, the most specific level wins
+export const effectiveContact = (labels: Label[], scope: ConfigScope) => {
+  const contacts = labels.filter(isContactLabel);
+  for (const level of levelOrder.slice(levelOrder.indexOf(scope.level))) {
+    const label = contacts.find((l) => labelLevel(l) === level);
+    if (!label) continue;
+    return {
+      label,
+      contact: parseContactLabel(label),
+      inherited: inheritedFrom(label, scope),
+    };
+  }
+  return undefined;
 };

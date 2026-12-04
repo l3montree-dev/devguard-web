@@ -1,7 +1,7 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
-import type { ComponentUsageInOrg } from "@/types/dto";
+import type { ComponentUsage } from "@/types/dto";
 import type { FunctionComponent } from "react";
 
 import {
@@ -19,7 +19,7 @@ import { documentationLinks } from "@/const/documentationLinks";
 import { truncateMiddle } from "@/utils/common";
 
 interface Props {
-  topComponents: ComponentUsageInOrg[];
+  topComponents: ComponentUsage[];
 }
 
 const MostUsedComponents: FunctionComponent<Props> = ({ topComponents }) => {

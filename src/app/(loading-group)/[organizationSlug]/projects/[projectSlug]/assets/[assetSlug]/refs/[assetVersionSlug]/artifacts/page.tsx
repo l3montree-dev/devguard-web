@@ -18,6 +18,14 @@ import type {
   ArtifactRequest,
   InformationSource,
 } from "@/services/artifactService";
+import {
+  attachLabelsToArtifact,
+  detachLabelsFromArtifact,
+  isContactLabel,
+} from "@/services/labelService";
+import type { Label } from "@/services/labelService";
+import { useLabels } from "@/hooks/useLabels";
+import type { ArtifactFormValues } from "@/components/common/ArtifactForm";
 import type { ArtifactDTO } from "@/types/dto";
 import { QuestionMarkCircleIcon } from "@heroicons/react/24/outline";
 import { TriangleAlert } from "lucide-react";
@@ -74,10 +82,11 @@ const Artifacts = () => {
 
   const { rootNodes, mutate } = useRootNodes();
 
-  const artifactForm = useForm<ArtifactRequest>({
+  const artifactForm = useForm<ArtifactFormValues>({
     defaultValues: {
       artifactName: "",
       informationSources: [],
+      labelIDs: [],
     },
   });
 
@@ -98,6 +107,21 @@ const Artifacts = () => {
     assetVersionSlug,
   };
 
+  const { data: allAssetLabels = [] } = useLabels({
+    level: "asset",
+    organization: organizationSlug,
+    projectSlug,
+    assetSlug,
+  });
+
+  const assetLabels = allAssetLabels.filter((label) => !isContactLabel(label));
+  const dialogLabels = [
+    ...assetLabels,
+    ...(dialogState.artifact?.labels ?? []).filter(
+      (label) => !assetLabels.some((l) => l.id === label.id),
+    ),
+  ];
+
   const openCreateDialog = () => {
     setDialogState({
       isOpen: true,
@@ -107,6 +131,7 @@ const Artifacts = () => {
     artifactForm.reset({
       artifactName: "",
       informationSources: [],
+      labelIDs: [],
     });
   };
 
@@ -122,6 +147,7 @@ const Artifacts = () => {
         rootNodes && artifact.artifactName in rootNodes
           ? rootNodes[artifact.artifactName]
           : [],
+      labelIDs: (artifact.labels ?? []).map((label) => label.id),
     });
   };
 
@@ -134,7 +160,7 @@ const Artifacts = () => {
     artifactForm.reset();
   };
 
-  const handleSubmit = async (data: ArtifactRequest) => {
+  const handleSubmit = async (data: ArtifactFormValues) => {
     let success = false;
 
     if (dialogState.mode === "create") {
@@ -147,9 +173,46 @@ const Artifacts = () => {
     }
 
     if (success) {
+      await syncArtifactLabels(
+        data.artifactName,
+        dialogState.artifact?.labels ?? [],
+        data.labelIDs ?? [],
+      );
       mutate();
       closeDialog();
     }
+  };
+
+  // attaches and detaches labels so that exactly labelIDs are attached to the artifact
+  const syncArtifactLabels = async (
+    artifactName: string,
+    attached: Label[],
+    labelIDs: string[],
+  ) => {
+    const attachedIDs = attached.map((label) => label.id);
+    const toAttach = labelIDs.filter((id) => !attachedIDs.includes(id));
+    const toDetach = attachedIDs.filter((id) => !labelIDs.includes(id));
+    if (toAttach.length === 0 && toDetach.length === 0) return;
+
+    try {
+      await Promise.all([
+        toAttach.length > 0 &&
+          attachLabelsToArtifact(versionScope, artifactName, toAttach),
+        toDetach.length > 0 &&
+          detachLabelsFromArtifact(versionScope, artifactName, toDetach),
+      ]);
+    } catch (error) {
+      toast.error("Failed to update artifact labels: " + String(error));
+      return;
+    }
+
+    const labels = dialogLabels.filter((label) => labelIDs.includes(label.id));
+    updateAssetVersionState((prev) => ({
+      ...prev!,
+      artifacts: prev!.artifacts.map((a) =>
+        a.artifactName === artifactName ? { ...a, labels } : a,
+      ),
+    }));
   };
 
   const handleDelete = async () => {
@@ -410,7 +473,7 @@ const Artifacts = () => {
                         <AuthGuard require="admin">
                           {selectedSourceUrls.size > 0 && (
                             <tr className="bg-muted/50">
-                              <td colSpan={3} className="px-4 py-2">
+                              <td colSpan={4} className="px-4 py-2">
                                 <div className="flex flex-row items-center justify-between">
                                   <span className="text-sm mr-2">
                                     {selectedSourceUrls.size} item
@@ -445,6 +508,7 @@ const Artifacts = () => {
                         <tr>
                           <th className="p-4 text-left">Artifact Name</th>
                           <th className="p-4 text-left">SBOM Sources</th>
+                          <th className="p-4 text-left">Labels</th>
                           <AuthGuard require="admin">
                             <th className="w-12" />
                           </AuthGuard>
@@ -485,6 +549,7 @@ const Artifacts = () => {
         onSubmit={handleSubmit}
         onDelete={dialogState.mode === "edit" ? handleDelete : undefined}
         isEditMode={dialogState.mode === "edit"}
+        labels={dialogLabels}
       />
       <AlertDialog
         open={Boolean(deleteDialogOpen)}

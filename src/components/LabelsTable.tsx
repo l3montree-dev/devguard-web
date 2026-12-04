@@ -13,10 +13,15 @@ import { useActiveProject } from "@/hooks/useActiveProject";
 import { useLabels } from "@/hooks/useLabels";
 import { toast } from "@/lib/toast";
 import type { ConfigScope } from "@/services/configFileService";
-import { deleteLabel, inheritedFrom } from "@/services/labelService";
+import {
+  deleteLabel,
+  inheritedFrom,
+  isContactLabel,
+} from "@/services/labelService";
 import { classNames } from "@/utils/common";
 import { Edit, Trash2 } from "lucide-react";
 import type { FunctionComponent } from "react";
+import LabelBadge from "./LabelBadge";
 import NewLabelDialog from "./NewLabelDialog";
 
 interface Props {
@@ -29,16 +34,10 @@ const scopeLabel: Record<ConfigScope["level"], string> = {
   asset: "Repository",
 };
 
-// black or white text depending on background color
-const textColorFor = (hex: string) => {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return (r * 299 + g * 587 + b * 114) / 1000 > 128 ? "#000000" : "#ffffff";
-};
-
 const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
-  const { data: labels = [], isLoading, mutate } = useLabels(scope);
+  const { data = [], isLoading, mutate } = useLabels(scope);
+  // contacts are labels too, but are managed in the general settings
+  const labels = data.filter((label) => !isContactLabel(label));
 
   const org = useActiveOrg();
   const project = useActiveProject();
@@ -105,15 +104,10 @@ const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
                     >
                       <td className="p-4">
                         <div className="flex items-center gap-3">
-                          <Badge
-                            className="border-transparent"
-                            style={{
-                              backgroundColor: label.backgroundColor,
-                              color: textColorFor(label.backgroundColor),
-                            }}
-                          >
-                            {label.label}
-                          </Badge>
+                          <LabelBadge
+                            label={label.label}
+                            backgroundColor={label.backgroundColor}
+                          />
                           {inherited && (
                             <Badge variant="secondary">
                               Inherited from{" "}

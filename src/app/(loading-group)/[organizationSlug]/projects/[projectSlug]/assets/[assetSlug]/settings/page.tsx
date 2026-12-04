@@ -6,12 +6,15 @@
 import AssetVersionRetentionSettings from "@/components/asset/settings/AssetVersionRetentionSettings";
 import BackgroundJobsDebug from "@/components/asset/settings/BackgroundJobsDebug";
 import GeneralSettings from "@/components/asset/settings/GeneralSettings";
+import ContactForm from "@/components/common/ContactForm";
 import Section from "@/components/common/Section";
 import { repoSettingsTourSteps } from "@/components/common/tours/repoSettingsTour";
+import { useAssetScope } from "@/hooks/useAssetScope";
 import { useAutoTour } from "@/hooks/useAutoTour";
 
 export default function GeneralSettingsPage() {
   useAutoTour("repo-settings", repoSettingsTourSteps);
+  const scope = useAssetScope();
 
   return (
     <>
@@ -22,6 +25,13 @@ export default function GeneralSettingsPage() {
         description="The name, description and repository provider of this repository."
       >
         <GeneralSettings />
+      </Section>
+      <Section
+        forceVertical
+        title="Contact"
+        description="The person to contact for questions about this repository."
+      >
+        <ContactForm scope={{ level: "asset", ...scope }} />
       </Section>
       <Section
         forceVertical

@@ -33,18 +33,22 @@ export const usePurlInspect = (purl: string | undefined) =>
 // filterQuery[field][op] keys, which OpenAPI cannot express.
 export const useProjectComponentList = (
   scope: { organization: string; projectSlug: string },
-  query: URLSearchParams,
+  query: URLSearchParams | null,
 ) =>
   useSWR<Paged<ProjectDependency>>(
-    `/organizations/${scope.organization}/projects/${scope.projectSlug}/components?${query.toString()}`,
+    query
+      ? `/organizations/${scope.organization}/projects/${scope.projectSlug}/components?${query.toString()}`
+      : null,
     fetcher,
   );
 
 export const useOrganizationComponentList = (
   scope: { organization: string },
-  query: URLSearchParams,
+  query: URLSearchParams | null,
 ) =>
   useSWR<Paged<ProjectDependency>>(
-    `/organizations/${scope.organization}/components?${query.toString()}`,
+    query
+      ? `/organizations/${scope.organization}/components?${query.toString()}`
+      : null,
     fetcher,
   );
