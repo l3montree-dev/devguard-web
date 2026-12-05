@@ -132,7 +132,9 @@ const RiskSeverityRadialChart: FunctionComponent<
                       y={(viewBox.cy || 0) - 10}
                       className="fill-foreground text-xl font-bold"
                     >
-                      {risk > 0 ? risk.toFixed(1) : "N/A"}
+                      {typeof risk === "number" && risk >= 0
+                        ? risk.toFixed(1)
+                        : "N/A"}
                     </tspan>
                     <tspan
                       x={viewBox.cx}
