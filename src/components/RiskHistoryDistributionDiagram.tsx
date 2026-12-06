@@ -92,7 +92,14 @@ export function RiskHistoryDistributionDiagram({
             }}
           >
             <AreaChart accessibilityLayer data={data}>
-              <ChartLegend content={<ChartLegendContent />} />
+              <ChartLegend
+                content={<ChartLegendContent />}
+                itemSorter={(item) =>
+                  ["Critical", "High", "Medium", "Low"].findIndex((severity) =>
+                    String(item.dataKey).includes(severity),
+                  )
+                }
+              />
               <CartesianGrid vertical={false} />
               <XAxis
                 dataKey="day"
@@ -124,32 +131,6 @@ export function RiskHistoryDistributionDiagram({
                   />
                 )}
               />
-              <defs>
-                {["critical", "high", "medium", "low"].map((level) => {
-                  const sev = level.toUpperCase();
-                  return (
-                    <linearGradient
-                      key={level}
-                      id={`fill-${level}`}
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
-                    >
-                      <stop
-                        offset="5%"
-                        stopColor={severityToColor(sev)}
-                        stopOpacity={0.2}
-                      />
-                      <stop
-                        offset="95%"
-                        stopColor={severityToColor(sev)}
-                        stopOpacity={0.2}
-                      />
-                    </linearGradient>
-                  );
-                })}
-              </defs>
               {[
                 { dataKey: "cvePurlLow", severity: "low" },
                 { dataKey: "cvePurlMedium", severity: "medium" },
@@ -162,9 +143,9 @@ export function RiskHistoryDistributionDiagram({
                   type="monotone"
                   stackId="1"
                   stroke={severityToColor(severity.toUpperCase())}
-                  strokeWidth={2}
-                  fill={`url(#fill-${severity})`}
-                  fillOpacity={0.8}
+                  strokeWidth={0}
+                  fill={severityToColor(severity.toUpperCase())}
+                  fillOpacity={0.65}
                   dot={false}
                 />
               ))}
