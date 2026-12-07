@@ -13,7 +13,7 @@ import type { FunctionComponent } from "react";
 
 interface Props {
   averageScore: number;
-  footnote?: string;
+  footnote: string;
 }
 
 const textColorClass: Record<string, string> = {
@@ -58,7 +58,6 @@ const ScorecardScore: FunctionComponent<Props> = ({
         </div>
         <div className="w-full max-w-[240px]">
           <div className="relative h-2 w-full overflow-hidden rounded-full">
-            {/* the zones follow scoreToText: bad < 3, mid < 5, good <= 7, awesome above */}
             <div className="absolute inset-0 flex">
               <div className="h-full w-[30%] bg-destructive-muted" />
               <div className="h-full w-[20%] bg-severity-high-muted" />
@@ -80,9 +79,7 @@ const ScorecardScore: FunctionComponent<Props> = ({
             <span className="absolute right-0 translate-x-1/2">10</span>
           </div>
         </div>
-        {footnote && (
-          <span className="text-xs text-muted-foreground">{footnote}</span>
-        )}
+        <span className="text-xs text-muted-foreground">{footnote}</span>
       </CardContent>
     </Card>
   );

@@ -4,11 +4,14 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { FunctionComponent } from "react";
 
-export const timeRanges = [7, 14, 30, 90, 365] as const;
-export type TimeRange = (typeof timeRanges)[number];
+const timeRanges = [7, 14, 30, 90, 365] as const;
+type TimeRange = (typeof timeRanges)[number];
 
 export const parseTimeRange = (value: string | null | undefined): TimeRange =>
   timeRanges.find((range) => String(range) === value) ?? 30;
+
+export const timeRangeLabel = (range: number) =>
+  range === 365 ? "1y" : `${range}d`;
 
 interface Props {
   value: TimeRange;
@@ -23,7 +26,7 @@ const TimeRangeTabs: FunctionComponent<Props> = ({ value, onChange }) => (
     <TabsList>
       {timeRanges.map((range) => (
         <TabsTrigger key={range} value={String(range)}>
-          {range === 365 ? "1y" : `${range}d`}
+          {timeRangeLabel(range)}
         </TabsTrigger>
       ))}
     </TabsList>

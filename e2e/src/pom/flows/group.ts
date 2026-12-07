@@ -76,5 +76,6 @@ export class GroupFlow {
     await this.page.getByTestId("nav-group-settings").click();
     await openSettingsSection(this.page, "danger-zone");
     await this.page.getByTestId("public-group-switch").click();
+    await this.page.getByTestId("alert-confirm-button").click();
   }
 }

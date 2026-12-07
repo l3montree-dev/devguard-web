@@ -8,10 +8,25 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import CustomPagination from "@/components/common/CustomPagination";
 import CVERainbowBadge from "@/components/CVERainbowBadge";
 import Link from "next/link";
-import type { FunctionComponent } from "react";
-import { artifactHref, type ArtifactStatistics } from "./labelStatistics";
+import { useState, type FunctionComponent } from "react";
+import {
+  artifactHref,
+  severityCounts,
+  type ArtifactStatistics,
+} from "@/utils/labelStatistics";
+
+const PAGE_SIZE = 20;
+const COLUMNS = [
+  "Artifact",
+  "Repository",
+  "Open",
+  "Known exploited",
+  "Fixable",
+  "Quick fix",
+];
 
 interface Props {
   orgSlug: string;
@@ -23,80 +38,85 @@ const ArtifactTable: FunctionComponent<Props> = ({
   orgSlug,
   mode,
   artifacts,
-}) => (
-  <Card>
-    <CardHeader>
-      <CardTitle className="text-base">Artifacts</CardTitle>
-      <CardDescription>
-        All artifacts with the selected labels and their open dependency
-        vulnerabilities
-      </CardDescription>
-    </CardHeader>
-    <CardContent>
-      <div className="overflow-x-auto rounded-lg border">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
-            <tr>
-              <th className="px-3 py-2 font-medium">Artifact</th>
-              <th className="px-3 py-2 font-medium">Repository</th>
-              <th className="px-3 py-2 font-medium">Open</th>
-              <th className="px-3 py-2 font-medium">Known exploited</th>
-              <th className="px-3 py-2 font-medium">Fixable</th>
-              <th className="px-3 py-2 font-medium">Quick fix</th>
-            </tr>
-          </thead>
-          <tbody>
-            {artifacts.map((artifact) => (
-              <tr
-                key={`${artifact.projectSlug}/${artifact.assetSlug}/${artifact.assetVersionName}/${artifact.artifactName}`}
-                className="border-b align-middle last:border-0 even:bg-muted/40"
-              >
-                <td className="max-w-xs px-3 py-2">
-                  <Link
-                    href={artifactHref(orgSlug, artifact)}
-                    className="block truncate font-mono hover:underline"
+}) => {
+  const [page, setPage] = useState(1);
+  const pageCount = Math.max(1, Math.ceil(artifacts.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageArtifacts = artifacts.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Artifacts</CardTitle>
+        <CardDescription>
+          All selected artifacts and their open dependency vulnerabilities
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="overflow-hidden rounded-lg border bg-background">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b bg-card text-foreground">
+                <tr>
+                  {COLUMNS.map((column) => (
+                    <th
+                      key={column}
+                      className="whitespace-nowrap p-4 text-left font-medium"
+                    >
+                      {column}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="text-foreground">
+                {pageArtifacts.map((artifact) => (
+                  <tr
+                    key={`${artifact.projectSlug}/${artifact.assetSlug}/${artifact.assetVersionName}/${artifact.artifactName}`}
+                    className="border-b align-middle last:border-0 even:bg-card/50"
                   >
-                    {artifact.artifactName}
-                  </Link>
-                  <span className="text-xs text-muted-foreground">
-                    {artifact.assetVersionName}
-                  </span>
-                </td>
-                <td className="px-3 py-2">{artifact.assetName}</td>
-                <td className="px-3 py-2">
-                  <CVERainbowBadge
-                    low={
-                      mode === "risk"
-                        ? artifact.openVulnDistribution.low
-                        : artifact.openVulnDistribution.lowCvss
-                    }
-                    medium={
-                      mode === "risk"
-                        ? artifact.openVulnDistribution.medium
-                        : artifact.openVulnDistribution.mediumCvss
-                    }
-                    high={
-                      mode === "risk"
-                        ? artifact.openVulnDistribution.high
-                        : artifact.openVulnDistribution.highCvss
-                    }
-                    critical={
-                      mode === "risk"
-                        ? artifact.openVulnDistribution.critical
-                        : artifact.openVulnDistribution.criticalCvss
-                    }
-                  />
-                </td>
-                <td className="px-3 py-2">{artifact.knownExploitedVulns}</td>
-                <td className="px-3 py-2">{artifact.fixable}</td>
-                <td className="px-3 py-2">{artifact.quickFixable}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </CardContent>
-  </Card>
-);
+                    <td className="max-w-xs p-4">
+                      <Link
+                        href={artifactHref(orgSlug, artifact)}
+                        className="block truncate font-mono hover:underline"
+                      >
+                        {artifact.artifactName}
+                      </Link>
+                      <span className="text-xs text-muted-foreground">
+                        {artifact.assetVersionName}
+                      </span>
+                    </td>
+                    <td className="p-4">{artifact.assetName}</td>
+                    <td className="p-4">
+                      <CVERainbowBadge
+                        {...severityCounts(artifact.openVulnDistribution, mode)}
+                      />
+                    </td>
+                    <td className="p-4">{artifact.knownExploitedVulns}</td>
+                    <td className="p-4">{artifact.fixable}</td>
+                    <td className="p-4">{artifact.quickFixable}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {artifacts.length > PAGE_SIZE && (
+          <div className="pt-4">
+            <CustomPagination
+              data={pageArtifacts}
+              page={currentPage}
+              pageSize={PAGE_SIZE}
+              total={artifacts.length}
+              onPageChange={setPage}
+            />
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
 
 export default ArtifactTable;

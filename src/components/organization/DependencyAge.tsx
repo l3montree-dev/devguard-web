@@ -13,14 +13,13 @@ import { getHumanReadableDuration } from "@/utils/common";
 
 interface Props {
   averageAge: number | undefined;
-  description?: string;
-  footnote?: string;
+  footnote: string;
 }
 
 const MAX_YEARS = 10;
 const SECONDS_PER_YEAR = 365.25 * 24 * 60 * 60;
 
-export type ColorLevel = "green" | "yellow" | "orange" | "red";
+type ColorLevel = "green" | "yellow" | "orange" | "red";
 
 function ageToColorLevel(seconds: number): ColorLevel {
   const days = seconds / (60 * 60 * 24);
@@ -44,11 +43,7 @@ const markerColorClass: Record<ColorLevel, string> = {
   red: "bg-destructive",
 };
 
-const DependencyAge: FunctionComponent<Props> = ({
-  averageAge,
-  description = "Average age of dependencies by publish date in the organization",
-  footnote,
-}) => {
+const DependencyAge: FunctionComponent<Props> = ({ averageAge, footnote }) => {
   const age = averageAge ?? 0;
   const { duration, type } = getHumanReadableDuration(age);
   const colorLevel = ageToColorLevel(age);
@@ -60,7 +55,9 @@ const DependencyAge: FunctionComponent<Props> = ({
     <Card className="flex flex-col">
       <CardHeader className="items-center pb-0">
         <CardTitle className="text-base">Dependency Age</CardTitle>
-        <CardDescription className="text-center">{description}</CardDescription>
+        <CardDescription className="text-center">
+          Average age of the dependencies by publish date
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col items-center justify-center gap-6 pt-6">
         <div className="flex flex-col items-center gap-1">
@@ -92,9 +89,7 @@ const DependencyAge: FunctionComponent<Props> = ({
             <span className="absolute right-0 translate-x-1/2">10y+</span>
           </div>
         </div>
-        {footnote && (
-          <span className="text-xs text-muted-foreground">{footnote}</span>
-        )}
+        <span className="text-xs text-muted-foreground">{footnote}</span>
       </CardContent>
     </Card>
   );

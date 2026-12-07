@@ -1,13 +1,12 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 import { createElement } from "react";
-import { CogIcon, ListBulletIcon } from "@heroicons/react/24/outline";
 import {
-  ChartBarIcon,
-  ShieldCheck,
-  BrickWallFireIcon,
-  type LucideProps,
-} from "lucide-react";
+  ChartBarSquareIcon,
+  CogIcon,
+  ListBulletIcon,
+} from "@heroicons/react/24/outline";
+import { ShieldCheck, BrickWallFireIcon, type LucideProps } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useActiveOrg } from "./useActiveOrg";
 import useDecodedParams from "./useDecodedParams";
@@ -34,7 +33,7 @@ export const useOrganizationMenu = () => {
     menu.push({
       title: "Overview",
       href: "/" + decodedOrgSlug + "/overview",
-      Icon: ChartBarIcon,
+      Icon: ChartBarSquareIcon,
       isActive: decodedPathName === "/" + decodedOrgSlug + "/overview",
       testId: "nav-org-overview",
     });

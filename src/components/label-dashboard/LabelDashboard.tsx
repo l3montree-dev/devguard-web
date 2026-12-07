@@ -1,79 +1,61 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import Section from "@/components/common/Section";
 import DependencyAge from "@/components/organization/DependencyAge";
 import MostUsedEcosystems from "@/components/organization/MostUsedEcosystems";
 import StructureCard from "@/components/organization/StructureCard";
 import { RiskHistoryDistributionDiagram } from "@/components/RiskHistoryDistributionDiagram";
-import type { FunctionComponent, ReactNode } from "react";
+import type { FunctionComponent } from "react";
 import ArtifactTable from "./ArtifactTable";
 import AttentionList from "./AttentionList";
-import ImpactSearch from "./ImpactSearch";
+import BacklogChange from "./BacklogChange";
 import KpiCard from "./KpiCard";
+import KpiRow from "./KpiRow";
 import OpenOverTimeChart from "./OpenOverTimeChart";
 import ScorecardScore from "./ScorecardScore";
+import { timeRangeLabel } from "./TimeRangeTabs";
+import TrendBadge from "./TrendBadge";
 import { getHumanReadableDuration } from "@/utils/common";
 import {
   artifactHref,
-  contactsByAsset,
   countAssetsWithContact,
   countScannedSince,
+  dependencyVulnHref,
   highAndCritical,
   highAndCriticalRemediationSeconds,
-  openedClosedRatio,
   openHighAndCriticalOverTime,
   OUTDATED_AFTER_DAYS,
   outdatedArtifacts,
   percentage,
+  percentChange,
+  signedCount,
   sumFixable,
   type LabelStatistics,
-} from "./labelStatistics";
+} from "@/utils/labelStatistics";
 
 interface Props {
   orgSlug: string;
-  projectSlug?: string;
-  labels: string[];
   statistics: LabelStatistics;
   mode: "risk" | "cvss";
   start: string;
   now: number;
   range: number;
+  isLoading: boolean;
 }
-
-const Section: FunctionComponent<{
-  title: string;
-  description: string;
-  children: ReactNode;
-}> = ({ title, description, children }) => (
-  <section className="mb-10">
-    <h2 className="text-lg font-semibold">{title}</h2>
-    <p className="mb-4 text-sm text-muted-foreground">{description}</p>
-    {children}
-  </section>
-);
-
-const Row: FunctionComponent<{ title: string; children: ReactNode }> = ({
-  title,
-  children,
-}) => (
-  <div className="mb-6">
-    <h3 className="mb-2 text-sm font-medium">{title}</h3>
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">{children}</div>
-  </div>
-);
 
 const LabelDashboard: FunctionComponent<Props> = ({
   orgSlug,
-  projectSlug,
-  labels,
   statistics,
   mode,
   start,
   now,
   range,
+  isLoading,
 }) => {
   const { artifacts } = statistics;
   const severityLabel = mode === "risk" ? "risk" : "CVSS";
+  const rangeLabel = timeRangeLabel(range);
 
   const scanned = countScannedSince(artifacts, start);
   const contacts = countAssetsWithContact(artifacts);
@@ -81,27 +63,37 @@ const LabelDashboard: FunctionComponent<Props> = ({
 
   const opened = highAndCritical(statistics.openedVulns, mode);
   const closed = highAndCritical(statistics.closedVulns, mode);
-  const remediation = getHumanReadableDuration(
-    highAndCriticalRemediationSeconds(
-      statistics.averageRemediationTimes,
-      statistics.closedVulns,
-      mode,
-    ),
+  const previousNet =
+    highAndCritical(statistics.previousOpenedVulns, mode) -
+    highAndCritical(statistics.previousClosedVulns, mode);
+  const openPoints = openHighAndCriticalOverTime(
+    statistics.riskHistory,
+    range,
+    mode,
   );
+  const hasOpen = openPoints.some((point) => point.open > 0);
+  const openAtEnd = openPoints.at(-1)?.open ?? 0;
+  const openAtStart = statistics.riskHistory[0]
+    ? highAndCritical(statistics.riskHistory[0], mode)
+    : 0;
+  const remediationSeconds = highAndCriticalRemediationSeconds(
+    statistics.averageRemediationTimes,
+    statistics.closedVulns,
+    mode,
+  );
+  const previousRemediationSeconds = highAndCriticalRemediationSeconds(
+    statistics.previousAverageRemediationTimes,
+    statistics.previousClosedVulns,
+    mode,
+  );
+  const remediation = getHumanReadableDuration(remediationSeconds);
   const outdated = outdatedArtifacts(artifacts, now);
+  const { structure } = statistics;
 
   return (
     <>
-      <section className="mb-10">
-        <ImpactSearch
-          orgSlug={orgSlug}
-          projectSlug={projectSlug}
-          labels={labels}
-          contacts={contactsByAsset(artifacts)}
-        />
-      </section>
-
       <Section
+        forceVertical
         title="Are we set up to react?"
         description="Leading indicators for the selected artifacts."
       >
@@ -111,6 +103,8 @@ const LabelDashboard: FunctionComponent<Props> = ({
             description="Artifacts which received at least one SBOM in the time range"
             value={percentage(scanned, artifacts.length)}
             detail={`${scanned} of ${artifacts.length} artifacts`}
+            timeRange={rangeLabel}
+            isLoading={isLoading}
           />
           <KpiCard
             title="Contact assigned"
@@ -120,7 +114,7 @@ const LabelDashboard: FunctionComponent<Props> = ({
           />
           <KpiCard
             title="Fixable backlog"
-            description="Open dependency vulnerabilities with a fixed version available"
+            description="Open dependency vulnerabilities with a fixed version available, counted per artifact"
             value={fixable.fixable}
             detail={`${fixable.quickFixable} fixable by updating a direct dependency`}
           />
@@ -128,86 +122,119 @@ const LabelDashboard: FunctionComponent<Props> = ({
       </Section>
 
       <Section
+        forceVertical
         title="Did we deliver?"
         description="Lagging indicators for the selected time range."
       >
-        <Row
+        <KpiRow
           title={`Dependency vulnerabilities (high & critical ${severityLabel})`}
         >
           <KpiCard
             title="Opened vs. closed"
-            description="closed / (opened + closed) in the time range: 1 means only closed, 0 only opened, 0.5 as many closed as opened. Closed includes fixed, accepted and false positive. A vulnerability found in several artifacts is counted per artifact."
-            value={openedClosedRatio(opened, closed)?.toFixed(2) ?? "–"}
-            detail={`${opened} opened, ${closed} closed`}
-          />
+            description="Opened minus closed in the time range. Below 0 means the backlog shrank. Opened includes reopened, closed includes fixed, accepted, false positive and removed from the artifact. A vulnerability found in several artifacts is counted per artifact."
+            detail={`Previous ${rangeLabel}: ${signedCount(previousNet)}`}
+            timeRange={rangeLabel}
+            isLoading={isLoading}
+            emptyText={
+              opened + closed === 0
+                ? "No high or critical opened/ closed in this time range"
+                : undefined
+            }
+          >
+            <BacklogChange opened={opened} closed={closed} />
+          </KpiCard>
           <KpiCard
             title="Mean time to remediate"
-            description="Average time from opening to closing of the vulnerabilities closed in the time range, counted per artifact"
-            value={closed === 0 ? "–" : remediation.duration}
-            detail={closed === 0 ? "nothing closed yet" : remediation.type}
+            description="Average time the vulnerabilities closed in the time range were open. Closed includes fixed, accepted, false positive and removed from the artifact, counted per artifact."
+            value={remediation.duration}
+            detail={remediation.type}
+            trend={
+              <TrendBadge
+                percent={percentChange(
+                  remediationSeconds,
+                  previousRemediationSeconds,
+                )}
+                title={`Compared to the ${rangeLabel} before`}
+              />
+            }
+            timeRange={rangeLabel}
+            isLoading={isLoading}
+            emptyText={
+              closed === 0
+                ? "No high or critical closed in this time range"
+                : undefined
+            }
           />
           <KpiCard
             title="Open over time"
             description="Open vulnerabilities over the time range, a vulnerability found in several artifacts is counted per artifact"
+            detail={
+              <>
+                {openAtEnd} open now
+                <TrendBadge
+                  percent={percentChange(openAtEnd, openAtStart)}
+                  title="Compared to the start of the time range"
+                />
+              </>
+            }
+            timeRange={rangeLabel}
+            isLoading={isLoading}
+            emptyText={
+              hasOpen
+                ? undefined
+                : "No high or critical open in this time range"
+            }
           >
-            <OpenOverTimeChart
-              points={openHighAndCriticalOverTime(
-                statistics.riskHistory,
-                range,
-                mode,
-              )}
-            />
+            <OpenOverTimeChart points={openPoints} />
           </KpiCard>
-        </Row>
+        </KpiRow>
         {["Code risks", "License risks"].map((title) => (
-          <Row key={title} title={title}>
+          <KpiRow key={title} title={title} defaultOpen={false}>
             <KpiCard
               title="Opened vs. closed"
               description="Ratio of closed to opened in the time range"
-              value="–"
-              detail="Coming soon"
+              comingSoon
             />
             <KpiCard
               title="Mean time to remediate"
               description="Average time from opening to closing"
-              value="–"
-              detail="Coming soon"
+              comingSoon
             />
             <KpiCard
               title="Open over time"
               description="Open findings over the time range"
-              value="–"
-              detail="Coming soon"
+              comingSoon
             />
-          </Row>
+          </KpiRow>
         ))}
         <RiskHistoryDistributionDiagram
           data={statistics.riskHistory}
           mode={mode}
           countBy="artifact"
-          isLoading={false}
+          isLoading={isLoading}
         />
       </Section>
 
       <Section
+        forceVertical
         title="Needs attention"
         description="Current findings, independent of the time range."
       >
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <AttentionList
             title="Known exploited"
-            description="Open dependency vulnerabilities which are actively exploited, listed per artifact"
+            description="Open dependency vulnerabilities which are known to be exploited (CISA KEV or EUVD), listed per artifact"
             emptyText="No known exploited vulnerabilities."
             entries={statistics.knownExploitedVulns.map((vuln) => ({
               key: `${vuln.id}/${vuln.artifactName}`,
               title: vuln.cveID,
               subtitle: `${vuln.componentPurl} in ${vuln.artifactName}`,
-              href: `/${orgSlug}/projects/${vuln.projectSlug}/assets/${vuln.assetSlug}/refs/${vuln.assetVersionSlug}/dependency-risks/${vuln.id}`,
+              href: dependencyVulnHref(orgSlug, vuln),
             }))}
           />
           <AttentionList
             title="Malicious packages"
-            description="Known malicious packages in the dependencies"
+            description="Known malicious packages in the dependencies, listed per ref"
             emptyText="No malicious packages found."
             entries={statistics.maliciousPackages.map((pkg) => ({
               key: `${pkg.maliciousPackageID}/${pkg.component}/${pkg.assetName}/${pkg.assetVersionName}`,
@@ -217,57 +244,31 @@ const LabelDashboard: FunctionComponent<Props> = ({
           />
           <AttentionList
             title="Outdated artifacts"
-            description={`No SBOM received for more than ${OUTDATED_AFTER_DAYS} days`}
+            description={`No SBOM received for more than ${OUTDATED_AFTER_DAYS} days or never`}
             emptyText="All artifacts are up to date."
-            entries={outdated.map((artifact) => ({
-              key: artifactHref(orgSlug, artifact),
-              title: artifact.artifactName,
-              subtitle: artifact.lastSbomAt
-                ? `${artifact.assetName}, last SBOM ${new Date(artifact.lastSbomAt).toLocaleDateString()}`
-                : `${artifact.assetName}, no SBOM yet`,
-              href: artifactHref(orgSlug, artifact),
-            }))}
+            entries={outdated.map((artifact) => {
+              const href = artifactHref(orgSlug, artifact);
+              return {
+                key: href,
+                href,
+                title: artifact.artifactName,
+                subtitle: artifact.lastSbomAt
+                  ? `${artifact.assetName}, last SBOM ${new Date(artifact.lastSbomAt).toLocaleDateString()}`
+                  : `${artifact.assetName}, no SBOM yet`,
+              };
+            })}
           />
         </div>
       </Section>
 
       <Section
-        title="Breakdown"
-        description="Where the selected artifacts live, independent of the time range."
-      >
-        <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StructureCard
-            type="Projects"
-            currentAmount={statistics.structure.numProjects}
-            isLoading={false}
-          />
-          <StructureCard
-            type="Assets"
-            currentAmount={statistics.structure.numAssets}
-            isLoading={false}
-          />
-          <StructureCard
-            type="Refs"
-            currentAmount={statistics.structure.numAssetVersions}
-            isLoading={false}
-          />
-          <StructureCard
-            type="Artifacts"
-            currentAmount={statistics.structure.numArtifacts}
-            isLoading={false}
-          />
-        </div>
-        <ArtifactTable orgSlug={orgSlug} mode={mode} artifacts={artifacts} />
-      </Section>
-
-      <Section
+        forceVertical
         title="Dependency insights"
         description="The dependencies of the selected artifacts, independent of the time range."
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <DependencyAge
             averageAge={statistics.averageAgeOfDependencies}
-            description="Average age of the dependencies by publish date"
             footnote={`based on ${statistics.numDependenciesWithAge} of ${statistics.numDependencies} dependencies`}
           />
           <ScorecardScore
@@ -276,6 +277,20 @@ const LabelDashboard: FunctionComponent<Props> = ({
           />
           <MostUsedEcosystems ecosystems={statistics.ecosystems} />
         </div>
+      </Section>
+
+      <Section
+        forceVertical
+        title="Breakdown"
+        description="Where the selected artifacts live, independent of the time range."
+      >
+        <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <StructureCard label="Groups" amount={structure.numProjects} />
+          <StructureCard label="Repositories" amount={structure.numAssets} />
+          <StructureCard label="Refs" amount={structure.numAssetVersions} />
+          <StructureCard label="Artifacts" amount={structure.numArtifacts} />
+        </div>
+        <ArtifactTable orgSlug={orgSlug} mode={mode} artifacts={artifacts} />
       </Section>
     </>
   );

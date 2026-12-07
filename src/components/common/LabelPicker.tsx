@@ -18,10 +18,10 @@ import {
 } from "@/components/ui/popover";
 import useDecodedParams from "@/hooks/useDecodedParams";
 import type { Label } from "@/services/labelService";
-import { Check, Settings2 } from "lucide-react";
+import { xor } from "lodash";
+import { Check, Plus, Settings2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import type { FunctionComponent } from "react";
+import { useState, type FunctionComponent } from "react";
 import LabelBadge from "../LabelBadge";
 
 interface Props {
@@ -42,30 +42,32 @@ const LabelPicker: FunctionComponent<Props> = ({
 
   const selected = labels.filter((label) => value.includes(label.id));
 
-  const toggle = (labelID: string) =>
-    onChange(
-      value.includes(labelID)
-        ? value.filter((id) => id !== labelID)
-        : [...value, labelID],
-    );
+  const toggle = (labelID: string) => onChange(xor(value, [labelID]));
 
   return (
-    <div className="space-y-2">
+    <div className="flex flex-wrap items-center gap-1">
+      {selected.map((label) => (
+        <LabelBadge
+          key={label.id}
+          label={label.label}
+          backgroundColor={label.backgroundColor}
+          onRemove={() => toggle(label.id)}
+        />
+      ))}
       <Popover open={open} onOpenChange={setOpen} modal>
         <PopoverTrigger asChild>
           <Button
             data-testid="edit-artifact-labels-button"
             type="button"
-            variant="outline"
-            size="sm"
+            variant="ghost"
+            size="xs"
+            className="h-6 gap-1 border border-dashed px-2 text-muted-foreground"
           >
-            Edit labels
+            <Plus className="h-3 w-3" />
+            {selected.length === 0 ? "Add label" : "Edit"}
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-72 p-0">
-          <div className="border-b px-3 py-2 text-sm font-semibold">
-            Select labels
-          </div>
           <Command>
             <CommandInput placeholder="Search labels" />
             <CommandList className="max-h-64">
@@ -117,20 +119,6 @@ const LabelPicker: FunctionComponent<Props> = ({
           </Command>
         </PopoverContent>
       </Popover>
-      {selected.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No labels attached yet.</p>
-      ) : (
-        <div className="flex flex-wrap gap-1">
-          {selected.map((label) => (
-            <LabelBadge
-              key={label.id}
-              label={label.label}
-              backgroundColor={label.backgroundColor}
-              onRemove={() => toggle(label.id)}
-            />
-          ))}
-        </div>
-      )}
     </div>
   );
 };

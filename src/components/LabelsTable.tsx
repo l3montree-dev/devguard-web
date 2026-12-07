@@ -8,16 +8,10 @@ import Section from "@/components/common/Section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useActiveOrg } from "@/hooks/useActiveOrg";
-import { useActiveProject } from "@/hooks/useActiveProject";
-import { useLabels } from "@/hooks/useLabels";
+import { useLabelSource, useLabels } from "@/hooks/useLabels";
 import { toast } from "@/lib/toast";
 import type { ConfigScope } from "@/services/configFileService";
-import {
-  deleteLabel,
-  inheritedFrom,
-  isContactLabel,
-} from "@/services/labelService";
+import { deleteLabel, isContactLabel } from "@/services/labelService";
 import { classNames } from "@/utils/common";
 import { Edit, Trash2 } from "lucide-react";
 import type { FunctionComponent } from "react";
@@ -36,11 +30,9 @@ const scopeLabel: Record<ConfigScope["level"], string> = {
 
 const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
   const { data = [], isLoading, mutate } = useLabels(scope);
-  // contacts are labels too, but are managed in the general settings
   const labels = data.filter((label) => !isContactLabel(label));
 
-  const org = useActiveOrg();
-  const project = useActiveProject();
+  const labelSource = useLabelSource(scope);
 
   const handleDelete = async (id: string) => {
     try {
@@ -93,7 +85,7 @@ const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
                 </tr>
               ) : (
                 labels.map((label, i) => {
-                  const inherited = inheritedFrom(label, scope);
+                  const inheritedFrom = labelSource(label);
                   return (
                     <tr
                       key={label.id}
@@ -108,12 +100,9 @@ const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
                             label={label.label}
                             backgroundColor={label.backgroundColor}
                           />
-                          {inherited && (
+                          {inheritedFrom && (
                             <Badge variant="secondary">
-                              Inherited from{" "}
-                              {inherited === "organization"
-                                ? org.name
-                                : project.name}
+                              Inherited from {inheritedFrom}
                             </Badge>
                           )}
                         </div>
@@ -122,7 +111,7 @@ const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
                         {label.description}
                       </td>
                       <td className="py-4 text-right">
-                        {!inherited && (
+                        {!inheritedFrom && (
                           <NewLabelDialog
                             scope={scope}
                             label={label}
@@ -140,7 +129,7 @@ const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
                         )}
                       </td>
                       <td className="py-4 px-2 text-right">
-                        {!inherited && (
+                        {!inheritedFrom && (
                           <Alert
                             onConfirm={() => handleDelete(label.id)}
                             title="Delete label"

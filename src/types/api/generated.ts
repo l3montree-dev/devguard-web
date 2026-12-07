@@ -2454,15 +2454,17 @@ export interface paths {
     /** Search component occurrences within an organization */
     get: {
       parameters: {
-        query: {
+        query?: {
           /** @description Page number */
           page?: number;
           /** @description Page size */
           pageSize?: number;
           /** @description Search term */
           search?: string;
-          /** @description Label texts, only artifacts which have all of them are searched */
-          labels: string[];
+          /** @description Label texts, only artifacts which have all of them are searched, without labels all artifacts */
+          labels?: string[];
+          /** @description Sort query, e.g. sort[contact]=asc, sortable: dependencyPurl, artifactName, contact */
+          sort?: string;
         };
         header?: never;
         path: {
@@ -2811,15 +2813,17 @@ export interface paths {
     /** Search the dependency vulnerabilities of the labeled artifacts in an organization */
     get: {
       parameters: {
-        query: {
+        query?: {
           /** @description Page number */
           page?: number;
           /** @description Page size */
           pageSize?: number;
           /** @description CVE id or an alias of it */
           search?: string;
-          /** @description Label texts, only artifacts which have all of them are searched */
-          labels: string[];
+          /** @description Label texts, only artifacts which have all of them are searched, without labels all artifacts */
+          labels?: string[];
+          /** @description Sort query, e.g. sort[state]=asc, sortable: cveID, artifactName, contact, state */
+          sort?: string;
         };
         header?: never;
         path: {
@@ -2950,6 +2954,48 @@ export interface paths {
         };
       };
     };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export organization
+     * @description Exports the organization with all its projects and assets as an archive which can be imported into another DevGuard instance.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Export archive */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/x-tar": Record<string, never>;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -5378,6 +5424,52 @@ export interface paths {
         };
       };
     };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export asset
+     * @description Exports the asset as an archive which can be imported into another DevGuard instance.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Export archive */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/x-tar": Record<string, never>;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -9641,13 +9733,7 @@ export interface paths {
       /** @description SBOM file */
       requestBody: {
         content: {
-          "multipart/form-data": {
-            /**
-             * Format: binary
-             * @description SBOM file
-             */
-            file: string;
-          };
+          "application/x-www-form-urlencoded": Record<string, never>;
         };
       };
       responses: {
@@ -10501,15 +10587,17 @@ export interface paths {
     /** Search component occurrences within a project */
     get: {
       parameters: {
-        query: {
+        query?: {
           /** @description Page number */
           page?: number;
           /** @description Page size */
           pageSize?: number;
           /** @description Search term */
           search?: string;
-          /** @description Label texts, only artifacts which have all of them are searched */
-          labels: string[];
+          /** @description Label texts, only artifacts which have all of them are searched, without labels all artifacts */
+          labels?: string[];
+          /** @description Sort query, e.g. sort[contact]=asc, sortable: dependencyPurl, artifactName, contact */
+          sort?: string;
         };
         header?: never;
         path: {
@@ -10708,15 +10796,17 @@ export interface paths {
     /** Search the dependency vulnerabilities of the labeled artifacts in a project */
     get: {
       parameters: {
-        query: {
+        query?: {
           /** @description Page number */
           page?: number;
           /** @description Page size */
           pageSize?: number;
           /** @description CVE id or an alias of it */
           search?: string;
-          /** @description Label texts, only artifacts which have all of them are searched */
-          labels: string[];
+          /** @description Label texts, only artifacts which have all of them are searched, without labels all artifacts */
+          labels?: string[];
+          /** @description Sort query, e.g. sort[state]=asc, sortable: cveID, artifactName, contact, state */
+          sort?: string;
         };
         header?: never;
         path: {
@@ -10855,6 +10945,50 @@ export interface paths {
         };
       };
     };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export project
+     * @description Exports the project with all its sub projects and assets as an archive which can be imported into another DevGuard instance.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Export archive */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/x-tar": Record<string, never>;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -14575,7 +14709,6 @@ export interface components {
       deactivationDate: string;
       /** @description New in 1.7 */
       destructionDate: string;
-      /** @description New in 1.7 */
       fingerprint: components["schemas"]["cyclonedx.Hash"];
       issuerName: string;
       notValidAfter: string;
@@ -15037,6 +15170,7 @@ export interface components {
       services: components["schemas"]["cyclonedx.Service"][];
       workflows: components["schemas"]["cyclonedx.Workflow"][];
     };
+    /** @description New in 1.7 */
     "cyclonedx.Hash": {
       alg: components["schemas"]["cyclonedx.HashAlgorithm"];
       content: string;
@@ -15356,7 +15490,6 @@ export interface components {
       distributionConstraints: components["schemas"]["cyclonedx.DistributionConstraints"];
       licenses: components["schemas"]["cyclonedx.LicenseChoice"][];
       lifecycles: components["schemas"]["cyclonedx.Lifecycle"][];
-      /** @description Deprecated: Use Component Manufacturer instead. */
       manufacture: components["schemas"]["cyclonedx.OrganizationalEntity"];
       manufacturer: components["schemas"]["cyclonedx.OrganizationalEntity"];
       properties: components["schemas"]["cyclonedx.Property"][];
@@ -15374,6 +15507,7 @@ export interface components {
       name: string;
       phone: string;
     };
+    /** @description Deprecated: Use Component Manufacturer instead. */
     "cyclonedx.OrganizationalEntity": {
       address: components["schemas"]["cyclonedx.PostalAddress"];
       "bom-ref": string;
@@ -15447,7 +15581,6 @@ export interface components {
       algorithmRef: string;
       creationDate: string;
       expirationDate: string;
-      /** @description New in 1.7 */
       fingerprint: components["schemas"]["cyclonedx.Hash"];
       format: string;
       id: string;
@@ -15838,6 +15971,7 @@ export interface components {
       assetName: string;
       assetSlug: string;
       assetVersionName: string;
+      assetVersionSlug: string;
       contact: string;
       fixable: number;
       knownExploitedVulns: number;
@@ -16218,6 +16352,8 @@ export interface components {
       componentDependencyId: string;
       componentPurl: string;
       componentVersion: string;
+      contact: string;
+      contactDescription: string;
       dependencyPurl: string;
       organizationId: string;
       organizationName: string;
@@ -16267,7 +16403,6 @@ export interface components {
     "dtos.CreateExternalReferenceRequest": {
       /** @description only relevant for csaf references - NEEDS TO BE A VALID PURL */
       csafPackageScope: string;
-      /** @enum {unknown} */
       type: components["schemas"]["dtos.ExternalReferenceType"];
       url: string;
     };
@@ -16280,7 +16415,6 @@ export interface components {
     };
     "dtos.CreateVEXRuleRequest": {
       celExpression: string;
-      /** @enum {unknown} */
       eventType: components["schemas"]["dtos.VulnEventType"];
       justification: string;
       mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
@@ -16305,6 +16439,7 @@ export interface components {
       waitCount: number;
       waitDuration: components["schemas"]["time.Duration"];
     };
+    /** @description specific additional information, not standardized */
     "dtos.DatabaseSpecifics": {
       /** @description array of cwe ids associated with this vulnerability */
       cwe_ids: string[];
@@ -16341,6 +16476,8 @@ export interface components {
       assetVersionName: string;
       assetVersionSlug: string;
       componentPurl: string;
+      contact: string;
+      contactDescription: string;
       cveID: string;
       cvss: number;
       id: string;
@@ -16484,7 +16621,14 @@ export interface components {
       url: string;
     };
     /** @enum {string} */
-    "dtos.ExternalReferenceType": "cyclonedx" | "csaf" | "openvex" | "unknown";
+    "dtos.ExternalReferenceType":
+      | "cyclonedx"
+      | "csaf"
+      | "openvex"
+      | "unknown"
+      | "cyclonedx"
+      | "csaf"
+      | "openvex";
     "dtos.ExternalSubprojectRequest": {
       artifact: string;
       assetDescription: string;
@@ -16645,6 +16789,9 @@ export interface components {
       numDependenciesWithAge: number;
       numDependenciesWithScorecard: number;
       openedVulns: components["schemas"]["dtos.VulnSeverityDistribution"];
+      previousAverageRemediationTimes: components["schemas"]["dtos.RemediationTimeAverages"];
+      previousClosedVulns: components["schemas"]["dtos.VulnSeverityDistribution"];
+      previousOpenedVulns: components["schemas"]["dtos.VulnSeverityDistribution"];
       riskHistory: components["schemas"]["dtos.OrgRiskHistory"][];
       structure: components["schemas"]["dtos.ArtifactStructureDistribution"];
     };
@@ -16712,22 +16859,94 @@ export interface components {
       totalAlloc: number;
     };
     /** @enum {string} */
-    "dtos.ModifiedAttackComplexity": "low" | "high" | "X";
+    "dtos.ModifiedAttackComplexity":
+      "low" | "high" | "X" | "X" | "low" | "high" | "X" | "low" | "high";
     /** @enum {string} */
     "dtos.ModifiedAttackVector":
-      "network" | "adjacent" | "local" | "physical" | "X";
+      | "network"
+      | "adjacent"
+      | "local"
+      | "physical"
+      | "X"
+      | "X"
+      | "network"
+      | "adjacent"
+      | "local"
+      | "physical"
+      | "X"
+      | "network"
+      | "adjacent"
+      | "local"
+      | "physical";
     /** @enum {string} */
-    "dtos.ModifiedPrivilegesRequired": "none" | "low" | "high" | "X";
+    "dtos.ModifiedPrivilegesRequired":
+      | "none"
+      | "low"
+      | "high"
+      | "X"
+      | "X"
+      | "none"
+      | "low"
+      | "high"
+      | "X"
+      | "none"
+      | "low"
+      | "high";
     /** @enum {string} */
-    "dtos.ModifiedRequirementLevel": "X" | "none" | "low" | "high";
+    "dtos.ModifiedRequirementLevel":
+      | "X"
+      | "none"
+      | "low"
+      | "high"
+      | "X"
+      | "none"
+      | "low"
+      | "high"
+      | "X"
+      | "none"
+      | "low"
+      | "high"
+      | "X"
+      | "none"
+      | "low"
+      | "high"
+      | "X"
+      | "none"
+      | "low"
+      | "high"
+      | "X"
+      | "none"
+      | "low"
+      | "high"
+      | "X"
+      | "none"
+      | "low"
+      | "high";
     /** @enum {string} */
-    "dtos.ModifiedScope": "unchanged" | "changed" | "X";
+    "dtos.ModifiedScope":
+      | "unchanged"
+      | "changed"
+      | "X"
+      | "X"
+      | "unchanged"
+      | "changed"
+      | "X"
+      | "unchanged"
+      | "changed";
     /** @enum {string} */
-    "dtos.ModifiedUserInteraction": "X" | "none" | "required";
+    "dtos.ModifiedUserInteraction":
+      | "X"
+      | "none"
+      | "required"
+      | "X"
+      | "none"
+      | "required"
+      | "X"
+      | "none"
+      | "required";
     "dtos.OSV": {
       affected: components["schemas"]["dtos.Affected"][];
       aliases: string[];
-      /** @description specific additional information, not standardized */
       database_specific: components["schemas"]["dtos.DatabaseSpecifics"];
       details: string;
       id: string;
@@ -16987,7 +17206,6 @@ export interface components {
       id: string;
       isPublic: boolean;
       name: string;
-      /** @description recursive structure */
       parent: components["schemas"]["dtos.Project"];
       parentId: string;
       repositoryId: string;
@@ -17040,7 +17258,6 @@ export interface components {
       isPublic: boolean;
       members: components["schemas"]["dtos.User"][];
       name: string;
-      /** @description recursive structure */
       parent: components["schemas"]["dtos.Project"];
       parentId: string;
       repositoryId: string;
@@ -17164,7 +17381,28 @@ export interface components {
       riskAvgMedium: number;
     };
     /** @enum {string} */
-    "dtos.RequirementLevel": "low" | "medium" | "high";
+    "dtos.RequirementLevel":
+      | "low"
+      | "medium"
+      | "high"
+      | "low"
+      | "medium"
+      | "high"
+      | "low"
+      | "medium"
+      | "high"
+      | "low"
+      | "medium"
+      | "high"
+      | "low"
+      | "medium"
+      | "high"
+      | "low"
+      | "medium"
+      | "high"
+      | "low"
+      | "medium"
+      | "high";
     "dtos.RevokeByPrivateKeyRequest": {
       privkey: string;
     };
@@ -17324,7 +17562,6 @@ export interface components {
     };
     "dtos.TestVEXRulesRequest": {
       celExpression: string[];
-      /** @enum {unknown} */
       eventType: components["schemas"]["dtos.VulnEventType"];
     };
     "dtos.UpdateAssetRequest": {
@@ -17424,7 +17661,13 @@ export interface components {
       | "detected"
       | "detectedInArtifact"
       | "fixedInArtifact"
-      | "rawRiskAssessmentUpdated";
+      | "rawRiskAssessmentUpdated"
+      | "accepted"
+      | "falsePositive"
+      | "reopened"
+      | "accepted"
+      | "falsePositive"
+      | "reopened";
     "dtos.VulnInPackage": {
       cveId: string;
       fixedVersion: string;
@@ -17665,10 +17908,6 @@ export interface components {
       source_cve: string;
       /** @description the official CVE-XXXX-...  the external CVE-ID relates to */
       target_cve: string;
-      /**
-       * @description TargetCVEData is populated by GORM nested preload. It is nil when the target
-       *     CVE does not exist in this database — no DB-level FK constraint is added.
-       */
       target_cve_data: components["schemas"]["github_com_l3montree-dev_devguard_database_models.CVE"];
     };
     "github_com_l3montree-dev_devguard_database_models.Component": {
@@ -17676,6 +17915,7 @@ export interface components {
       /** @description ID might be a PURL - but not always. Sometimes it is a file path to a binary or a "fake node" we are adding during normalization */
       id: string;
       isLicenseOverwritten: boolean;
+      /** @description nil until enriched, "unknown" if no license could be found */
       license: string;
       project: components["schemas"]["github_com_l3montree-dev_devguard_database_models.ComponentProject"];
       projectId: string;
@@ -17951,7 +18191,6 @@ export interface components {
       verified: boolean;
     };
     "github_com_l3montree-dev_devguard_database_models.VEXRule": {
-      /** @description Relationships */
       asset: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Asset"];
       /** @description Composite key components (for indexing and queries) */
       assetId: string;
@@ -18127,6 +18366,12 @@ export interface components {
       | 3600000000000
       | -9223372036854776000
       | 9223372036854776000
+      | 1
+      | 1000
+      | 1000000
+      | 1000000000
+      | 60000000000
+      | 3600000000000
       | 1
       | 1000
       | 1000000

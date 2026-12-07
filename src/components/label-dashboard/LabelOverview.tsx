@@ -3,20 +3,24 @@
 
 "use client";
 
-import LabelDashboard from "./LabelDashboard";
+import ImpactSearch from "./ImpactSearch";
 import LabelFilter from "./LabelFilter";
-import TimeRangeTabs, { parseTimeRange, type TimeRange } from "./TimeRangeTabs";
+import LabelSetupSteps from "./LabelSetupSteps";
+import LabelStatisticsSection from "./LabelStatisticsSection";
+import OverviewEmptyState from "./OverviewEmptyState";
+import TimeRangeTabs, { parseTimeRange } from "./TimeRangeTabs";
+import AuthGuard from "@/components/AuthGuard";
+import Section from "@/components/common/Section";
 import Page from "@/components/Page";
-import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useLabelStatistics, useUsedLabels } from "@/hooks/useLabelStatistics";
+import { useUsedLabels } from "@/hooks/useLabelStatistics";
 import useRouterQuery from "@/hooks/useRouterQuery";
-import { isContact } from "@/services/labelService";
+import { isContactLabel } from "@/services/labelService";
 import { useViewMode } from "@/hooks/useViewMode";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FunctionComponent } from "react";
-
-const dateOnly = (ms: number) => new Date(ms).toISOString().split("T")[0];
 
 interface Props {
   orgSlug: string;
@@ -33,60 +37,53 @@ const LabelOverview: FunctionComponent<Props> = ({
 }) => {
   const searchParams = useSearchParams();
   const pushQuery = useRouterQuery();
-  const [selectedLabels, setSelectedLabels] = useState<string[]>(
-    () => searchParams?.getAll("labels") ?? [],
-  );
-  const handleLabelsChange = (labels: string[]) => {
-    setSelectedLabels(labels);
-    pushQuery({ labels });
-  };
-
-  const [range, setRange] = useState<TimeRange>(() =>
-    parseTimeRange(searchParams?.get("range")),
-  );
-  const handleRangeChange = (range: TimeRange) => {
-    setRange(range);
-    pushQuery({ range });
-  };
+  const selectedLabels = searchParams?.getAll("labels") ?? [];
+  const selectedContact = searchParams?.get("contact") ?? null;
+  const range = parseTimeRange(searchParams?.get("range"));
+  const filterLabels = selectedContact
+    ? [...selectedLabels, selectedContact]
+    : selectedLabels;
 
   const [now] = useState(() => Date.now());
-  const start = dateOnly(now - range * 864e5);
-  const end = dateOnly(now);
-
   const [mode, setMode] = useViewMode("devguard-org-view-mode");
 
   const { data: usedLabels, isLoading: isLabelsLoading } = useUsedLabels(
     orgSlug,
     projectSlug,
   );
-  const {
-    data: statistics,
-    isLoading: isStatisticsLoading,
-    error,
-  } = useLabelStatistics(orgSlug, projectSlug, selectedLabels, start, end);
 
-  // contacts are no labels to filter by, like in the other label lists
-  const labels = (usedLabels ?? []).filter((label) => !isContact(label.label));
-  const hasNoLabels = !isLabelsLoading && labels.length === 0;
+  const allLabels = usedLabels ?? [];
+  const labels = allLabels.filter((label) => !isContactLabel(label));
+  const contacts = allLabels.filter(isContactLabel);
+  const hasNoLabels = !isLabelsLoading && allLabels.length === 0;
+  const labelSettingsHref = projectSlug
+    ? `/${orgSlug}/projects/${projectSlug}/settings/labels`
+    : `/${orgSlug}/settings/labels`;
 
   return (
     <Page title={pageTitle}>
-      <div className="mb-6 flex flex-col gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">{title}</h1>
-          <p className="text-sm text-muted-foreground">
-            Security insights for all artifacts with the selected labels.
-          </p>
-        </div>
+      <Section
+        forceVertical
+        primaryHeadline
+        className="mb-6"
+        title={title}
+        description="Security insights for all artifacts with the selected labels and contact."
+      >
         {!hasNoLabels && (
           <div className="flex flex-wrap items-start justify-between gap-4">
             <LabelFilter
               labels={labels}
+              contacts={contacts}
               value={selectedLabels}
-              onChange={handleLabelsChange}
+              contact={selectedContact}
+              onChange={(labels) => pushQuery({ labels })}
+              onContactChange={(contact) => pushQuery({ contact })}
             />
             <div className="flex flex-wrap items-center gap-2">
-              <TimeRangeTabs value={range} onChange={handleRangeChange} />
+              <TimeRangeTabs
+                value={range}
+                onChange={(range) => pushQuery({ range })}
+              />
               <Tabs
                 value={mode}
                 onValueChange={(value) => setMode(value as "risk" | "cvss")}
@@ -99,59 +96,43 @@ const LabelOverview: FunctionComponent<Props> = ({
             </div>
           </div>
         )}
-      </div>
+      </Section>
+      <ImpactSearch
+        orgSlug={orgSlug}
+        projectSlug={projectSlug}
+        labels={filterLabels}
+      />
       {hasNoLabels ? (
-        <Card className="mt-8">
-          <CardContent className="flex flex-col items-center justify-center py-16">
-            <h2 className="text-xl font-semibold">No labels yet</h2>
-            <p className="mt-2 max-w-md text-center text-sm text-muted-foreground">
-              Create labels and attach them to artifacts to see their security
-              insights here.
-            </p>
-          </CardContent>
-        </Card>
-      ) : selectedLabels.length === 0 ? (
-        <Card className="mt-8">
-          <CardContent className="flex flex-col items-center justify-center py-16">
-            <h2 className="text-xl font-semibold">Select labels</h2>
-            <p className="mt-2 max-w-md text-center text-sm text-muted-foreground">
-              The overview shows all artifacts which have every selected label.
-            </p>
-          </CardContent>
-        </Card>
-      ) : error ? (
-        <Card className="mt-8">
-          <CardContent className="flex flex-col items-center justify-center py-16">
-            <h2 className="text-xl font-semibold">Something went wrong</h2>
-            <p className="mt-2 max-w-md text-center text-sm text-muted-foreground">
-              Failed to load the statistics. Please try again later.
-            </p>
-          </CardContent>
-        </Card>
-      ) : statistics?.artifacts.length === 0 ? (
-        <Card className="mt-8">
-          <CardContent className="flex flex-col items-center justify-center py-16">
-            <h2 className="text-xl font-semibold">No matching artifacts</h2>
-            <p className="mt-2 max-w-md text-center text-sm text-muted-foreground">
-              No artifact has all of the selected labels.
-            </p>
-          </CardContent>
-        </Card>
-      ) : isStatisticsLoading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <OverviewEmptyState
+          title="Label your artifacts"
+          description="Track scan coverage, remediation and open risks per label."
+        >
+          <LabelSetupSteps />
+          <AuthGuard require="admin">
+            <Button asChild size="sm">
+              <Link
+                href={labelSettingsHref}
+                className="!text-primary-foreground"
+              >
+                Set up labels
+              </Link>
+            </Button>
+          </AuthGuard>
+        </OverviewEmptyState>
+      ) : filterLabels.length === 0 ? (
+        <OverviewEmptyState
+          title="Select labels or a contact via filter"
+          description="The overview shows all artifacts which have every selected label and the selected contact."
+        />
       ) : (
-        statistics && (
-          <LabelDashboard
-            orgSlug={orgSlug}
-            projectSlug={projectSlug}
-            labels={selectedLabels}
-            statistics={statistics}
-            mode={mode}
-            start={start}
-            now={now}
-            range={range}
-          />
-        )
+        <LabelStatisticsSection
+          orgSlug={orgSlug}
+          projectSlug={projectSlug}
+          labels={filterLabels}
+          mode={mode}
+          now={now}
+          range={range}
+        />
       )}
     </Page>
   );

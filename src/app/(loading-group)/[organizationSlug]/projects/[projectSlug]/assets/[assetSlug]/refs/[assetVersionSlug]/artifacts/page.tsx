@@ -28,6 +28,7 @@ import { useLabels } from "@/hooks/useLabels";
 import type { ArtifactFormValues } from "@/components/common/ArtifactForm";
 import type { ArtifactDTO } from "@/types/dto";
 import { QuestionMarkCircleIcon } from "@heroicons/react/24/outline";
+import { difference, uniqBy } from "lodash";
 import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -109,18 +110,16 @@ const Artifacts = () => {
 
   const { data: allAssetLabels = [] } = useLabels({
     level: "asset",
-    organization: organizationSlug,
-    projectSlug,
-    assetSlug,
+    ...versionScope,
   });
 
-  const assetLabels = allAssetLabels.filter((label) => !isContactLabel(label));
-  const dialogLabels = [
-    ...assetLabels,
-    ...(dialogState.artifact?.labels ?? []).filter(
-      (label) => !assetLabels.some((l) => l.id === label.id),
-    ),
-  ];
+  const dialogLabels = uniqBy(
+    [
+      ...allAssetLabels.filter((label) => !isContactLabel(label)),
+      ...(dialogState.artifact?.labels ?? []),
+    ],
+    "id",
+  );
 
   const openCreateDialog = () => {
     setDialogState({
@@ -183,15 +182,14 @@ const Artifacts = () => {
     }
   };
 
-  // attaches and detaches labels so that exactly labelIDs are attached to the artifact
   const syncArtifactLabels = async (
     artifactName: string,
     attached: Label[],
     labelIDs: string[],
   ) => {
     const attachedIDs = attached.map((label) => label.id);
-    const toAttach = labelIDs.filter((id) => !attachedIDs.includes(id));
-    const toDetach = attachedIDs.filter((id) => !labelIDs.includes(id));
+    const toAttach = difference(labelIDs, attachedIDs);
+    const toDetach = difference(attachedIDs, labelIDs);
     if (toAttach.length === 0 && toDetach.length === 0) return;
 
     try {
@@ -299,7 +297,9 @@ const Artifacts = () => {
     updateAssetVersionState((prev) => ({
       ...prev!,
       artifacts: prev!.artifacts.map((a) =>
-        a.artifactName === artifact.artifactName ? updatedArtifact : a,
+        a.artifactName === artifact.artifactName
+          ? { ...updatedArtifact, labels: a.labels }
+          : a,
       ),
     }));
     mutate();

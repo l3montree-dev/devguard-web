@@ -10,24 +10,23 @@ import {
   FormField,
   FormItem,
   FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useActiveOrg } from "@/hooks/useActiveOrg";
-import { useActiveProject } from "@/hooks/useActiveProject";
-import { useLabels } from "@/hooks/useLabels";
+import { Textarea } from "@/components/ui/textarea";
+import { useLabelSource, useLabels } from "@/hooks/useLabels";
 import { toast } from "@/lib/toast";
 import type { ConfigScope } from "@/services/configFileService";
 import {
   contactColor,
+  contactLabel,
+  contactName,
   createLabel,
   deleteLabel,
-  effectiveContact,
-  formatContactLabel,
+  isContactLabel,
   updateLabel,
 } from "@/services/labelService";
-import type { Contact } from "@/services/labelService";
-import { useEffect } from "react";
 import type { FunctionComponent } from "react";
 import { useForm } from "react-hook-form";
 import Callout from "./Callout";
@@ -36,34 +35,38 @@ interface Props {
   scope: ConfigScope;
 }
 
-const scopeName: Record<ConfigScope["level"], string> = {
+interface Contact {
+  name: string;
+  description: string;
+}
+
+export const scopeName: Record<ConfigScope["level"], string> = {
   organization: "organization",
   project: "group",
   asset: "repository",
 };
 
-const emptyContact: Contact = { name: "", phone: "", email: "" };
-
 const ContactForm: FunctionComponent<Props> = ({ scope }) => {
   const { data: labels, isLoading, mutate } = useLabels(scope);
-  const org = useActiveOrg();
-  const project = useActiveProject();
+  const labelSource = useLabelSource(scope);
 
-  const current = labels ? effectiveContact(labels, scope) : undefined;
-  const own = current && !current.inherited ? current.label : undefined;
+  const current = labels?.find(isContactLabel);
+  const inheritedFrom = current && labelSource(current);
+  const own = inheritedFrom ? undefined : current;
 
-  const form = useForm<Contact>({ defaultValues: emptyContact });
-
-  useEffect(() => {
-    form.reset(current?.contact ?? emptyContact);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current?.label.id, current?.label.label]);
+  const form = useForm<Contact>({
+    values: {
+      name: current ? contactName(current.label) : "",
+      description: current?.description ?? "",
+    },
+    mode: "onTouched",
+  });
 
   const handleSubmit = async (contact: Contact) => {
     const body = {
-      label: formatContactLabel(contact),
+      label: contactLabel(contact.name.trim()),
+      description: contact.description.trim(),
       backgroundColor: contactColor,
-      description: "",
     };
     try {
       if (own) {
@@ -98,61 +101,48 @@ const ContactForm: FunctionComponent<Props> = ({ scope }) => {
   return (
     <Form {...form}>
       <form
+        noValidate
         className="flex flex-col gap-4"
         onSubmit={form.handleSubmit(handleSubmit)}
       >
-        {current?.inherited && (
+        {inheritedFrom && (
           <Callout intent="info" showIcon>
             <span className="text-sm">
-              This contact is inherited from the{" "}
-              {current.inherited === "organization"
-                ? `organization ${org.name}`
-                : `group ${project.name}`}
-              . Saving creates a contact for this {scopeName[scope.level]} which
-              overrides it.
+              This contact is inherited from {inheritedFrom}. Saving creates a
+              contact for this {scopeName[scope.level]} which overrides it.
             </span>
           </Callout>
         )}
         <FormField
           control={form.control}
           name="name"
+          rules={{
+            validate: (value) => !!value.trim() || "Name is required",
+          }}
           render={({ field }) => (
             <FormItem>
               <FormLabel>Name</FormLabel>
               <FormControl>
-                <Input required maxLength={100} {...field} />
+                <Input placeholder="Team Platform" maxLength={100} {...field} />
               </FormControl>
+              <FormMessage />
             </FormItem>
           )}
         />
         <FormField
           control={form.control}
-          name="phone"
+          name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Phone number</FormLabel>
+              <FormLabel>Description</FormLabel>
               <FormControl>
-                <Input
-                  type="tel"
-                  maxLength={30}
+                <Textarea
+                  placeholder="How to reach the contact, e.g. the team channel"
+                  maxLength={2000}
                   {...field}
-                  onChange={(e) =>
-                    field.onChange(e.target.value.replace(/[^\d+\-/() ]/g, ""))
-                  }
                 />
               </FormControl>
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Email address</FormLabel>
-              <FormControl>
-                <Input type="email" maxLength={100} {...field} />
-              </FormControl>
+              <FormMessage />
             </FormItem>
           )}
         />

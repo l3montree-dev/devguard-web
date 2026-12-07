@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
 import {
-  ChartBarIcon,
+  ChartBarSquareIcon,
   CogIcon,
   ListBulletIcon,
 } from "@heroicons/react/24/outline";
@@ -27,7 +27,7 @@ export const useProjectMenu = () => {
     menu.push({
       title: "Overview",
       href: "/" + orgSlug + "/projects/" + projectSlug + "/overview",
-      Icon: ChartBarIcon,
+      Icon: ChartBarSquareIcon,
       isActive: pathname === `/${orgSlug}/projects/${projectSlug}/overview`,
       testId: "nav-group-overview",
     });
