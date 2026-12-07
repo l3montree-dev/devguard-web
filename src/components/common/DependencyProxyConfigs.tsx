@@ -20,7 +20,7 @@ import CopyCode, { CopyCodeFragment } from "./CopyCode";
 import Callout from "./Callout";
 import { DocDrawer } from "./DocDrawer";
 import { DelayedDownloadButton } from "./DelayedDownloadButton";
-import { DownloadIcon } from "lucide-react";
+import { ClockIcon, DownloadIcon } from "lucide-react";
 
 const rulesPlaceholder = `# Available fields: pkg.name, pkg.version, pkg.purl, pkg.registry, pkg.releasedAt,
 # pkg.ecosystem (npm, go, pypi, maven, composer, deb, apk, oci)
@@ -108,6 +108,16 @@ const exampleRules = [
       auth:
         type: token
         token: $npm_token`,
+  },
+  {
+    label: "Maven registry with login auth",
+    rule: `registries:
+  maven:
+    url: https://company.maven.com
+    auth:
+      type: basic-auth
+      username: ci-user
+      password: $nexus_password`,
   },
   {
     label: "npm registry with basic auth",
@@ -278,7 +288,15 @@ default = true`}
             upstream registry under{" "}
             <code className="font-mono text-sm">registries</code> in the proxy
             configuration that serves all of them, for example a Nexus or
-            Artifactory group repository.
+            Artifactory group repository. If it requires credentials, add an{" "}
+            <code className="font-mono text-sm">auth</code> block (
+            <code className="font-mono text-sm">token</code> or{" "}
+            <code className="font-mono text-sm">basic-auth</code>) that
+            references secrets as{" "}
+            <code className="font-mono text-sm">$name</code>. Maven supports a
+            single upstream registry, so{" "}
+            <code className="font-mono text-sm">registries.maven</code> is one
+            entry, not a list.
           </Callout>
         </div>
       );
@@ -698,7 +716,11 @@ const DependencyProxyConfigs = ({ scope, forceVertical }: Props) => {
             </p>
           )}
         </Section>
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-end gap-3 pt-2">
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ClockIcon className="h-3.5 w-3.5" />
+            Changes may take up to 5 minutes to apply.
+          </span>
           <Button
             onClick={handleSave}
             disabled={
