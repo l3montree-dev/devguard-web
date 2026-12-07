@@ -49,40 +49,25 @@ export const useWebhooks = (scope: WebhookScope) => {
         ? project
         : asset;
 
-  // the responses have different payload types, so each branch patches its
-  // own cache entry
   const mutateWebhooks = (
     update: (previous: WebhookDTO[]) => WebhookDTO[],
     options?: { revalidate?: boolean },
   ) => {
+    const patch = <T extends { webhooks?: unknown }>(previous?: T) =>
+      previous && {
+        ...previous,
+        webhooks: update(
+          (previous.webhooks ?? []) as WebhookDTO[],
+        ) as T["webhooks"],
+      };
+
     switch (scope.level) {
       case "organization":
-        return org.mutate(
-          (previous) =>
-            previous && {
-              ...previous,
-              webhooks: update(previous.webhooks as WebhookDTO[]) as never,
-            },
-          options,
-        );
+        return org.mutate(patch, options);
       case "project":
-        return project.mutate(
-          (previous) =>
-            previous && {
-              ...previous,
-              webhooks: update(previous.webhooks as WebhookDTO[]) as never,
-            },
-          options,
-        );
+        return project.mutate(patch, options);
       case "asset":
-        return asset.mutate(
-          (previous) =>
-            previous && {
-              ...previous,
-              webhooks: update(previous.webhooks as WebhookDTO[]) as never,
-            },
-          options,
-        );
+        return asset.mutate(patch, options);
     }
   };
 
