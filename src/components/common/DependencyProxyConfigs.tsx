@@ -20,7 +20,7 @@ import CopyCode, { CopyCodeFragment } from "./CopyCode";
 import Callout from "./Callout";
 import { DocDrawer } from "./DocDrawer";
 import { DelayedDownloadButton } from "./DelayedDownloadButton";
-import { DownloadIcon } from "lucide-react";
+import { ClockIcon, DownloadIcon } from "lucide-react";
 
 const rulesPlaceholder = `# Available fields: pkg.name, pkg.version, pkg.purl, pkg.registry, pkg.releasedAt,
 # pkg.ecosystem (npm, go, pypi, maven, composer, deb, apk, oci)
@@ -716,7 +716,11 @@ const DependencyProxyConfigs = ({ scope, forceVertical }: Props) => {
             </p>
           )}
         </Section>
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-end gap-3 pt-2">
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ClockIcon className="h-3.5 w-3.5" />
+            Changes may take up to 5 minutes to apply.
+          </span>
           <Button
             onClick={handleSave}
             disabled={
