@@ -4,6 +4,28 @@ All notable frontend changes to DevGuard Web are documented here.
 
 For API and backend changes see the [DevGuard CHANGELOG](https://github.com/l3montree-dev/devguard/blob/main/CHANGELOG.md).
 
+## [v1.20.3] — 2026-12-04
+
+### Added
+
+- **Export organizations, groups and repositories** — the danger zone of the organization, group and repository settings has a new export button that downloads the organization, group or repository with all of its data as an archive that can be imported into another DevGuard instance. Only owners can export an organization. Importing an archive is only available through the `devguard-cli` for now
+- **Dependency proxy cache notice** — the dependency proxy settings note that saved changes may take up to 5 minutes to apply
+
+### Fixed
+
+- **Access token confirmation** — the confirmation dialog for generating a token names the scope the token is created for (organization, project or repository) instead of always saying "personal access token" (thanks @sniwas)
+- **Container yard animation** — an error in the 3D container yard scene no longer crashes the page
+
+---
+
+## [v1.20.2] — 2026-12-01
+
+### Added
+
+- **Additional CSP origins** — the new `CSP_ALLOW_SRC` environment variable takes a comma-separated list of origins (e.g. `https://cdn.example.com,https://*.example.com`) that are added to every directive of the Content-Security-Policy header. Hosts without a scheme default to `https://`. In the Helm chart, set it with `web.cspAllowSrc`
+
+---
+
 ## [v1.20.1] — 2026-11-27
 
 ### Added
