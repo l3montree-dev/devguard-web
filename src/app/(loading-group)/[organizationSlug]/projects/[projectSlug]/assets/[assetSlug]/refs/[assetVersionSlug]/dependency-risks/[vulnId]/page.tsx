@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/tooltip";
 import AddVexRuleDialog from "@/components/vex-rules/AddVexRuleDialog";
 import { buildPathPatternRule } from "@/components/vex-rules/vexRuleParser";
+import { acceptVexRuleRecommendation } from "@/services/vexRuleService";
 import VexRuleCard from "@/components/vex-rules/VexRuleCard";
 import VexRuleRecommendationCard from "@/components/vex-rules/VexRuleRecommendationCard";
 import {
@@ -484,19 +485,38 @@ const Index: FunctionComponent = () => {
               </div>
               {/* Only worth offering while nothing handles this vuln yet. */}
               {!isVexLocked && recommendation && isMember(role) && (
-                <div className="mt-6">
+                <div className="mt-6 rounded-lg border bg-card p-5">
                   <VexRuleRecommendationCard
                     recommendation={recommendation}
-                    onCreateRule={() => {
-                      setVexRulePrefill({
-                        title: `${vuln?.cveID ?? "Vulnerability"} assessed as not exploitable`,
-                        celExpression: recommendation.celExpression,
-                        justification: recommendation.justification,
-                        mechanicalJustification:
-                          recommendation.mechanicalJustification,
-                        wasRecommended: true,
-                      });
-                      setAddVexRuleDialogOpen(true);
+                    onCreateRule={async () => {
+                      if (!recommendation.id) {
+                        setVexRulePrefill({
+                          title: `${vuln?.cveID ?? "Vulnerability"} assessed as not exploitable`,
+                          celExpression: recommendation.celExpression,
+                          justification: recommendation.justification,
+                          mechanicalJustification:
+                            recommendation.mechanicalJustification,
+                        });
+                        setAddVexRuleDialogOpen(true);
+                        return;
+                      }
+                      try {
+                        await acceptVexRuleRecommendation(
+                          {
+                            organization: organizationSlug,
+                            projectSlug,
+                            assetSlug,
+                          },
+                          recommendation.id,
+                        );
+                      } catch (error) {
+                        toast.error(
+                          "Failed to accept recommendation: " + String(error),
+                        );
+                        return;
+                      }
+                      toast.success("VEX rule created from recommendation");
+                      mutate();
                     }}
                   />
                 </div>

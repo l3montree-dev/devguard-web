@@ -2947,6 +2947,48 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export organization
+     * @description Exports the organization with all its projects and assets as an archive which can be imported into another DevGuard instance.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Export archive */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/x-tar": Record<string, never>;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/first-party-vulns": {
     parameters: {
       query?: never;
@@ -5370,6 +5412,52 @@ export interface paths {
         };
       };
     };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export asset
+     * @description Exports the asset as an archive which can be imported into another DevGuard instance.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Export archive */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/x-tar": Record<string, never>;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -9996,6 +10084,70 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/recommendations/{recommendationId}/accept": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Accept a VEX rule recommendation
+     * @description Copies the dataset rule of the recommendation into the rules of the asset, like the automatic apply does. A rule that exists already is returned unchanged.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Recommendation ID */
+          recommendationId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.VEXRule"];
+          };
+        };
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.VEXRule"];
+          };
+        };
+        /** @description Recommendation not found */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/test": {
     parameters: {
       query?: never;
@@ -10115,7 +10267,41 @@ export interface paths {
     };
     options?: never;
     head?: never;
-    patch?: never;
+    /** Enable or disable a VEX rule */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Rule ID */
+          ruleId: string;
+        };
+        cookie?: never;
+      };
+      /** @description Rule data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.UpdateVEXRuleRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.VEXRule"];
+          };
+        };
+      };
+    };
     trace?: never;
   };
   "/organizations/{organization}/projects/{projectSlug}/compliance": {
@@ -10834,6 +11020,50 @@ export interface paths {
         };
       };
     };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export project
+     * @description Exports the project with all its sub projects and assets as an archive which can be imported into another DevGuard instance.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Export archive */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/x-tar": Record<string, never>;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -15782,6 +16012,7 @@ export interface components {
       name: string;
       paranoidMode: boolean;
       projectId: string;
+      recommendationConfidenceThreshold: number;
       refs: components["schemas"]["dtos.AssetVersion"][];
       repositoryId: string;
       repositoryName: string;
@@ -15848,6 +16079,7 @@ export interface components {
       name: string;
       paranoidMode: boolean;
       projectId: string;
+      recommendationConfidenceThreshold: number;
       refs: components["schemas"]["dtos.AssetVersion"][];
       repositoryId: string;
       repositoryName: string;
@@ -15885,6 +16117,7 @@ export interface components {
       name: string;
       paranoidMode: boolean;
       projectId: string;
+      recommendationConfidenceThreshold: number;
       refs: components["schemas"]["dtos.AssetVersion"][];
       repositoryId: string;
       repositoryName: string;
@@ -15928,6 +16161,7 @@ export interface components {
       modifiedUserInteraction: components["schemas"]["dtos.ModifiedUserInteraction"];
       name: string;
       paranoidMode: boolean;
+      recommendationConfidenceThreshold: number;
       repositoryId: string;
       repositoryName: string;
       /**
@@ -16232,7 +16466,6 @@ export interface components {
       justification: string;
       mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
       title: string;
-      wasRecommended: boolean;
     };
     "dtos.DatabaseInfo": {
       error: string;
@@ -17256,6 +17489,9 @@ export interface components {
       /** @description pointer makes it nil-able so we can distinguish a missing/ incorrectly parsed value (rather than the default value = false) */
       disable_org_creation: boolean;
     };
+    "dtos.UpdateVEXRuleRequest": {
+      enabled: boolean;
+    };
     "dtos.User": {
       avatarUrl: string;
       id: string;
@@ -17271,14 +17507,18 @@ export interface components {
       createdAt: string;
       createdById: string;
       cveId: string;
+      enabled: boolean;
       eventType: components["schemas"]["dtos.VulnEventType"];
       /** @description Primary key */
       id: string;
       justification: string;
       mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
       pathPattern: string[];
+      recommendedRule: boolean;
       /** @description Rule data */
       title: string;
+      /** @description pathPattern or cel, a path pattern rule also carries its cveId and pathPattern */
+      type: string;
       vexSource: string;
     };
     "dtos.VexRuleRecommendation": {
@@ -17290,6 +17530,8 @@ export interface components {
       /** @example 0 */
       dependencyVulnSignature: string;
       eventType: components["schemas"]["dtos.VulnEventType"];
+      /** @description empty for session recommendations, those are no stored recommendations and cannot be accepted */
+      id: string;
       justification: string;
       mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
       /**
@@ -17499,6 +17741,8 @@ export interface components {
       paranoidMode: boolean;
       project: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Project"];
       projectId: string;
+      /** @description recommendations reaching it are applied automatically, a recommendation without confidence always does */
+      recommendationConfidenceThreshold: number;
       refs: components["schemas"]["github_com_l3montree-dev_devguard_database_models.AssetVersion"][];
       /** @description the id will be prefixed with the provider name, e.g. github:<github app installation id>:123456 */
       repositoryId: string;
@@ -17519,6 +17763,28 @@ export interface components {
     /** @enum {string} */
     "github_com_l3montree-dev_devguard_database_models.AssetType":
       "application" | "infrastructure";
+    "github_com_l3montree-dev_devguard_database_models.AssetVEXRule": {
+      asset: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Asset"];
+      /** @description a rule of a VEX document has no asset until it is stored for one */
+      assetId: string;
+      /** @description empty for a path pattern rule */
+      celExpression: string;
+      createdAt: string;
+      createdById: string;
+      /** @description Rules are disabled when uploaded in ParanoidMode, requiring manual review/enabling. */
+      enabled: boolean;
+      eventType: components["schemas"]["dtos.VulnEventType"];
+      id: string;
+      justification: string;
+      mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
+      pathPattern: string[];
+      /** @description copied from a recommendation, deleting it only disables it, the next run would copy it again */
+      recommendedRule: boolean;
+      title: string;
+      vexSource: string;
+      /** @description a CEL rule checking a single vulnerability is only evaluated for its vulns */
+      vulnerability: string;
+    };
     "github_com_l3montree-dev_devguard_database_models.AssetVersion": {
       artifacts: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Artifact"][];
       asset: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Asset"];
@@ -17599,6 +17865,7 @@ export interface components {
       /** @description ID might be a PURL - but not always. Sometimes it is a file path to a binary or a "fake node" we are adding during normalization */
       id: string;
       isLicenseOverwritten: boolean;
+      /** @description nil until enriched, "unknown" if no license could be found */
       license: string;
       project: components["schemas"]["github_com_l3montree-dev_devguard_database_models.ComponentProject"];
       projectId: string;
@@ -17876,33 +18143,6 @@ export interface components {
       updatedAt: string;
       verified: boolean;
     };
-    "github_com_l3montree-dev_devguard_database_models.VEXRule": {
-      /** @description Relationships */
-      asset: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Asset"];
-      /** @description Composite key components (for indexing and queries) */
-      assetId: string;
-      celExpression: string;
-      createdAt: string;
-      createdById: string;
-      /** @description optional CVE scope for filtering */
-      cveScope: string;
-      /**
-       * @description Enabled indicates whether this rule should be applied to matching vulnerabilities.
-       *     When false, the rule exists but does not create events or modify vulnerability state.
-       *     Rules are disabled when uploaded in ParanoidMode, requiring manual review/enabling.
-       */
-      enabled: boolean;
-      eventType: components["schemas"]["dtos.VulnEventType"];
-      /** @description Single primary key - hash of composite components */
-      id: string;
-      justification: string;
-      mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
-      /** @description this will be set, when the rule was recommended by the crowdsourced vexing algorithm. */
-      recommendedRule: boolean;
-      /** @description Rule data */
-      title: string;
-      vexSource: string;
-    };
     "github_com_l3montree-dev_devguard_database_models.VulnEvent": {
       artifactId: string;
       /**
@@ -17924,7 +18164,7 @@ export interface components {
       type: components["schemas"]["dtos.VulnEventType"];
       userAgent: string;
       userId: string;
-      vexRule: components["schemas"]["github_com_l3montree-dev_devguard_database_models.VEXRule"];
+      vexRule: components["schemas"]["github_com_l3montree-dev_devguard_database_models.AssetVEXRule"];
       vexRuleId: string;
     };
     "github_com_l3montree-dev_devguard_database_models.WebhookIntegration": {
@@ -18045,18 +18285,32 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
+      | 1
+      | 1000
+      | 1000000
+      | 1000000000
+      | 60000000000
+      | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000

@@ -30,7 +30,6 @@ import { toast } from "@/lib/toast";
 import { uploadVex } from "@/services/scanUploadService";
 import { useVexRules, useVexSources } from "@/hooks/useVexRules";
 import { buildFilterSearchParams } from "@/utils/url";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState, type FunctionComponent } from "react";
 import useVexRuleRecommendations from "@/hooks/useVexRuleRecommendations";
@@ -194,7 +193,7 @@ const VexRulesPage: FunctionComponent = () => {
     mutateRecommendations,
     setAddRuleDialogOpen,
     createRuleFromRecommendation,
-  } = useVexRuleRecommendations(recommendationsQuery);
+  } = useVexRuleRecommendations(recommendationsQuery, () => mutate());
 
   const openCreateDialog = (celExpression?: string) => {
     setRulePrefill(celExpression ? { celExpression } : undefined);
@@ -379,20 +378,12 @@ const VexRulesPage: FunctionComponent = () => {
           {canSeeRecommendations && (
             <TabsContent value="recommendations" className="mt-4">
               <p className="mb-4 text-sm leading-6 text-muted-foreground">
-                Other users of DevGuard assessed vulnerabilities that are found
-                in your repository already. Based on a majority vote, the
-                following VEX rules are recommended. Nothing is applied until
-                you create the rule. You can find the list of official upstream
-                sources that devguard syncs{" "}
-                <Link
-                  href={
-                    "https://github.com/l3montree-dev/devguard/blob/main/vulndb/upstream_vex_service.go#L27"
-                  }
-                  target="_blank"
-                >
-                  in the GitHub repository
-                </Link>
-                .
+                VEX datasets and other users of DevGuard assessed
+                vulnerabilities that are found in your repository already.
+                Recommendations reaching the confidence threshold of this
+                repository are applied automatically, you can change it in the
+                repository settings. All others are only applied once you accept
+                them.
               </p>
               <div className="mb-4 flex flex-row gap-2">
                 <Filter
@@ -412,7 +403,7 @@ const VexRulesPage: FunctionComponent = () => {
               !isRecommendationsLoading ? (
                 <EmptyParty
                   title="No recommendations yet."
-                  description="Recommendations appear once other DevGuard users or upstream sources have assessed vulnerabilities that also show up in this repository."
+                  description="Recommendations appear once other DevGuard users or VEX datasets have assessed vulnerabilities that also show up in this repository."
                 />
               ) : (
                 <VexRuleRecommendationsTable

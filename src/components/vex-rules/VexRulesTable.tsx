@@ -155,7 +155,10 @@ const VexRulesTable: FunctionComponent<VexRulesTableProps> = ({
                             )}
                           </td>
                           <td className="p-4">
-                            <VexRuleSourceBadge vexSource={rule.vexSource} />
+                            <VexRuleSourceBadge
+                              vexSource={rule.vexSource}
+                              recommended={rule.recommendedRule}
+                            />
                           </td>
                           <td className="p-4">
                             <VexRuleResult

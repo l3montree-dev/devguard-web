@@ -67,7 +67,6 @@ export type VexRulePrefill = {
   title?: string;
   justification?: string;
   mechanicalJustification?: MechanicalJustificationType;
-  wasRecommended?: boolean;
 };
 
 // The DTO types eventType as the full VulnEventType union; a VEX rule can only
@@ -78,25 +77,28 @@ export type VexRule = Omit<S["dtos.VEXRule"], "eventType"> & {
   eventType: VexRuleEventType;
 };
 
-// mechanicalJustification and wasRecommended are optional in practice: the Go
-// struct has no validate:"required" on either.
+// mechanicalJustification is optional in practice: the Go struct has no
+// validate:"required" on it.
 export type CreateVexRuleRequest = Omit<
   S["dtos.CreateVEXRuleRequest"],
-  "eventType" | "mechanicalJustification" | "wasRecommended"
+  "eventType" | "mechanicalJustification"
 > & {
   eventType: VexRuleEventType;
   mechanicalJustification?: S["dtos.MechanicalJustificationType"];
-  wasRecommended?: boolean;
 };
 
-// A rule other DevGuard organizations already apply to this vulnerability,
-// picked by trust-weighted agreement (crowdsourced vexing). Not a rule of this
-// asset yet - it becomes one once accepted.
+// A rule of a dataset (an upstream source or crowdsourced vexing) matching a
+// vulnerability of this asset. Not a rule of this asset yet - it becomes one
+// once accepted, or automatically once its confidence reaches the asset's
+// recommendationConfidenceThreshold.
 export type VexRuleRecommendation = Omit<
   S["dtos.VexRuleRecommendation"],
-  "eventType" | "assetSlug" | "projectSlug"
+  "eventType" | "assetSlug" | "projectSlug" | "id"
 > & {
   eventType: VexRuleEventType;
+  // missing on session recommendations: they are no stored recommendations and
+  // can only be turned into a rule through the create dialog
+  id?: string;
   // set only when the recommendation came from an asset the user can already
   // reach, so the frontend can link to it
   assetSlug?: string;

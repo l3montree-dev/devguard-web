@@ -174,7 +174,10 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
             eventType={vexRule.eventType}
             mechanicalJustification={vexRule.mechanicalJustification}
           />
-          <VexRuleSourceBadge vexSource={vexRule.vexSource} />
+          <VexRuleSourceBadge
+            vexSource={vexRule.vexSource}
+            recommended={vexRule.recommendedRule}
+          />
         </div>
 
         <form
