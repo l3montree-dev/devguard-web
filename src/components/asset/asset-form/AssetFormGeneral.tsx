@@ -25,6 +25,7 @@ interface Props {
   disable?: boolean;
   onUpdate?: (values: Partial<AssetFormValues>) => Promise<void>;
   inputVariant?: InputProps["variant"];
+  showProviderSection?: boolean;
 }
 
 export const AssetFormGeneral: FunctionComponent<Props> = ({
@@ -32,6 +33,7 @@ export const AssetFormGeneral: FunctionComponent<Props> = ({
   disable,
   onUpdate: handleUpdate,
   inputVariant,
+  showProviderSection = true,
 }) => {
   const gitInstance = form.watch("repositoryProvider");
   const externalEntityProviderId = form.watch("externalEntityProviderId");
@@ -81,7 +83,7 @@ export const AssetFormGeneral: FunctionComponent<Props> = ({
           </FormItem>
         )}
       />
-      {!externalEntityProviderId && (
+      {!externalEntityProviderId && showProviderSection && (
         <>
           <Label className="mt-4">
             Which Repository provider are you using?

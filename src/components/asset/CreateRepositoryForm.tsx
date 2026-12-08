@@ -68,6 +68,7 @@ export const CreateRepositoryForm: FunctionComponent<Props> = ({
           <AssetFormGeneral
             form={form}
             inputVariant={variant === "inline" ? "onCard" : "default"}
+            showProviderSection={false}
           />
         </Section>
         {variant === "dialog" ? (

@@ -9,10 +9,10 @@ import "@xyflow/react/dist/style.css";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import type { FunctionComponent } from "react";
-import Autosetup from "../../../../../../../components/Autosetup";
 import { useAsset } from "../../../../../../../context/AssetContext";
 import { useConfig } from "../../../../../../../context/ConfigContext";
 import { useAutosetup } from "../../../../../../../hooks/useAutosetup";
+import { useAssetUpdate } from "@/hooks/useAssetUpdate";
 import useDecodedParams from "../../../../../../../hooks/useDecodedParams";
 import { isLoggedIn, useCurrentUserRole } from "@/hooks/useUserRole";
 import {
@@ -69,6 +69,8 @@ import PipelineSnippet, {
   pipelineFileHint,
 } from "@/components/guides/risk-scanner-carousel-slides/PipelineSnippet";
 import type { Config } from "@/types/common";
+import { toast } from "@/lib/toast";
+import Autosetup from "@/components/Autosetup";
 
 const DOCS = "https://docs.devguard.org";
 
@@ -114,6 +116,7 @@ const Index: FunctionComponent = () => {
   const activeOrg = useActiveOrg();
   // check if we can redirect to the first ref
   const asset = useAsset();
+  const handleAssetUpdate = useAssetUpdate();
 
   const [scannerConfig, setScannerConfig] = useState<Config>({
     "secret-scanning": true,
@@ -128,8 +131,6 @@ const Index: FunctionComponent = () => {
     sbom: false,
     sarif: false,
   });
-  // undefined until the user picks one - defaults to the repository provider
-  const [ciProviderChoice, setCiProvider] = useState<CiProvider>();
 
   useEffect(() => {
     if (!asset || asset.refs.length === 0) {
@@ -179,8 +180,8 @@ const Index: FunctionComponent = () => {
   const isSyncedFromGitLab = Boolean(asset.externalEntityProviderId);
   const isGitLab = isSyncedFromGitLab || asset.repositoryProvider === "gitlab";
 
-  const ciProvider: CiProvider =
-    ciProviderChoice ?? (isGitLab ? "gitlab" : "github");
+  const ciProvider: CiProvider = isGitLab ? "gitlab" : "github";
+
   const gitInstance = ciProvider === "github" ? "GitHub" : "Gitlab";
 
   const customSetup = (
@@ -203,7 +204,13 @@ const Index: FunctionComponent = () => {
                   variant="outline"
                   className="grid max-w-xl gap-3 sm:grid-cols-2"
                   value={ciProvider}
-                  onValueChange={(v) => v && setCiProvider(v as CiProvider)}
+                  onValueChange={(v) => {
+                    if (v && v !== ciProvider) {
+                      handleAssetUpdate({ repositoryProvider: v }).catch(() =>
+                        toast.error("Could not update the build platform"),
+                      );
+                    }
+                  }}
                 >
                   {[
                     {
@@ -397,24 +404,25 @@ const Index: FunctionComponent = () => {
     <Page title="Welcome to DevGuard!">
       {isLoggedIn(role) ? (
         <Section primaryHeadline forceVertical title="Welcome to DevGuard 🚀">
-          {isGitLab ? (
-            // assets of external entity providers support the auto-setup, which
-            // takes care of all onboarding steps at once - the custom setup is the manual alternative
-            <Tabs defaultValue="auto-setup">
-              <TabsList>
-                <TabsTrigger value="auto-setup">Auto-Setup</TabsTrigger>
-                <TabsTrigger value="custom-setup">Custom setup</TabsTrigger>
-              </TabsList>
-              <TabsContent value="auto-setup" className="mt-4">
-                <Autosetup {...autosetup} />
-              </TabsContent>
-              <TabsContent value="custom-setup" className="mt-4">
-                {customSetup}
-              </TabsContent>
-            </Tabs>
-          ) : (
-            customSetup
-          )}
+          {/* assets of external entity providers support the auto-setup, which
+          takes care of all onboarding steps at once - the custom setup is
+          the manual alternative */}
+          <Tabs
+            defaultValue={isSyncedFromGitLab ? "auto-setup" : "custom-setup"}
+          >
+            <TabsList>
+              <TabsTrigger value="custom-setup">Custom Setup</TabsTrigger>
+              <TabsTrigger value="auto-setup" disabled={!isGitLab}>
+                Auto Setup
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="custom-setup" className="mt-4">
+              {customSetup}
+            </TabsContent>
+            <TabsContent value="auto-setup" className="mt-4">
+              <Autosetup {...autosetup} />
+            </TabsContent>
+          </Tabs>
           <div
             id="onboarding-alternatives"
             className="grid scroll-mt-24 gap-6 lg:grid-cols-2"
