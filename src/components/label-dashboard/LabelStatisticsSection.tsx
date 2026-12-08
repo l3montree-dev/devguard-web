@@ -3,7 +3,6 @@
 
 import LabelDashboard from "./LabelDashboard";
 import OverviewEmptyState from "./OverviewEmptyState";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useLabelStatistics } from "@/hooks/useLabelStatistics";
 import { timeRangeDates } from "@/utils/labelStatistics";
 import type { FunctionComponent } from "react";
@@ -40,10 +39,7 @@ const LabelStatisticsSection: FunctionComponent<Props> = ({
       />
     );
   }
-  if (!statistics) {
-    return <Skeleton className="h-96 w-full" />;
-  }
-  if (statistics.artifacts.length === 0) {
+  if (statistics?.structure.numArtifacts === 0) {
     return (
       <OverviewEmptyState
         title="No matching artifacts"
@@ -54,10 +50,10 @@ const LabelStatisticsSection: FunctionComponent<Props> = ({
   return (
     <LabelDashboard
       orgSlug={orgSlug}
+      projectSlug={projectSlug}
+      labels={labels}
       statistics={statistics}
       mode={mode}
-      start={start}
-      now={now}
       range={range}
       isLoading={isLoading}
     />

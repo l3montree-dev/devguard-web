@@ -39,6 +39,7 @@ export type Exploit =
 export type ComplianceComponentImplementsControlDTO =
   Schemas["dtos.ComplianceComponentImplementsControl"];
 export type InstanceOverview = Schemas["dtos.InstanceOverview"];
+export type InstanceMaliciousPackage = Schemas["dtos.MaliciousPackage"];
 export type GitLabIntegrationDTO = Schemas["dtos.GitlabIntegration"];
 export type LicenseRiskDTO =
   Schemas["github_com_l3montree-dev_devguard_database_models.LicenseRisk"];

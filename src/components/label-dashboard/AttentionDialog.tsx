@@ -12,43 +12,60 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { useState, type FunctionComponent } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useLabelList } from "@/hooks/useLabelStatistics";
+import { debounce } from "lodash";
+import { useEffect, useMemo, useState } from "react";
 import AttentionEntryList, { type AttentionEntry } from "./AttentionEntryList";
 
 const PAGE_SIZE = 10;
 
-interface Props {
-  title: string;
-  description: string;
-  entries: AttentionEntry[];
+export interface AttentionSource<T> {
+  orgSlug: string;
+  projectSlug?: string;
+  labels: string[];
+  path: string;
+  toEntry: (item: T) => AttentionEntry;
 }
 
-const AttentionDialog: FunctionComponent<Props> = ({
+interface Props<T> extends AttentionSource<T> {
+  title: string;
+  description: string;
+  total: number;
+}
+
+const AttentionDialog = <T,>({
   title,
   description,
-  entries,
-}) => {
+  total,
+  orgSlug,
+  projectSlug,
+  labels,
+  path,
+  toEntry,
+}: Props<T>) => {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const { data, error } = useLabelList<T>(open ? path : null, {
+    organization: orgSlug,
+    projectSlug,
+    labels,
+    search,
+    page,
+    pageSize: PAGE_SIZE,
+  });
 
-  const query = search.trim().toLowerCase();
-  const matches = query
-    ? entries.filter((entry) =>
-        `${entry.title} ${entry.subtitle}`.toLowerCase().includes(query),
-      )
-    : entries;
-  const pageCount = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
-  const currentPage = Math.min(page, pageCount);
-  const pageEntries = matches.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE,
+  const handleSearchChange = useMemo(
+    () =>
+      debounce((value: string) => {
+        setSearch(value.trim());
+        setPage(1);
+      }, 500),
+    [],
   );
 
-  const handleSearchChange = (value: string) => {
-    setSearch(value);
-    setPage(1);
-  };
+  useEffect(() => handleSearchChange.cancel, [handleSearchChange]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -58,7 +75,7 @@ const AttentionDialog: FunctionComponent<Props> = ({
           size="sm"
           className="w-full text-muted-foreground"
         >
-          See all {entries.length}
+          See all {total}
         </Button>
       </DialogTrigger>
       <DialogContent setOpen={setOpen} className="max-w-2xl">
@@ -68,22 +85,22 @@ const AttentionDialog: FunctionComponent<Props> = ({
         </DialogHeader>
         <Input
           placeholder="Search"
-          value={search}
+          defaultValue={search}
           onChange={(event) => handleSearchChange(event.target.value)}
         />
-        {matches.length === 0 ? (
+        {error ? (
+          <p className="text-sm text-muted-foreground">
+            Failed to load. Please try again later.
+          </p>
+        ) : !data ? (
+          <Skeleton className="h-32 w-full" />
+        ) : data.data.length === 0 ? (
           <p className="text-sm text-muted-foreground">No matches.</p>
         ) : (
-          <AttentionEntryList entries={pageEntries} />
+          <AttentionEntryList entries={data.data.map(toEntry)} />
         )}
-        {matches.length > PAGE_SIZE && (
-          <CustomPagination
-            data={pageEntries}
-            page={currentPage}
-            pageSize={PAGE_SIZE}
-            total={matches.length}
-            onPageChange={setPage}
-          />
+        {data && data.total > data.pageSize && (
+          <CustomPagination {...data} onPageChange={setPage} />
         )}
       </DialogContent>
     </Dialog>

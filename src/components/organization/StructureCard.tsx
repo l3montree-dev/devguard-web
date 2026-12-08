@@ -3,15 +3,20 @@
 
 import type { FunctionComponent } from "react";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface Props {
-  amount: number;
+  amount?: number;
   label: string;
 }
 
 const StructureCard: FunctionComponent<Props> = ({ amount, label }) => (
   <Card className="flex flex-col items-center justify-center p-6">
-    <span className="text-4xl font-semibold">{amount}</span>
+    {amount === undefined ? (
+      <Skeleton className="h-10 w-16" />
+    ) : (
+      <span className="text-4xl font-semibold">{amount}</span>
+    )}
     <span className="mt-1 text-sm text-muted-foreground">{label}</span>
   </Card>
 );

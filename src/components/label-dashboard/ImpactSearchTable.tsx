@@ -4,7 +4,7 @@
 import CustomPagination from "@/components/common/CustomPagination";
 import SortingCaret from "@/components/common/SortingCaret";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useImpactSearch, type SearchSort } from "@/hooks/useLabelStatistics";
+import { useLabelList, type SearchSort } from "@/hooks/useLabelStatistics";
 import { useState, type ReactNode } from "react";
 
 const PAGE_SIZE = 20;
@@ -45,7 +45,7 @@ const ImpactSearchTable = <T,>({
 }: Props<T>) => {
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<SearchSort | null>(null);
-  const { data, error } = useImpactSearch<T>(path, {
+  const { data, error } = useLabelList<T>(search ? path : null, {
     organization: orgSlug,
     projectSlug,
     search,

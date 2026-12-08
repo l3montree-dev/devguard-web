@@ -6,6 +6,11 @@ import type { components } from "@/types/api/generated";
 export type LabelStatistics = components["schemas"]["dtos.LabelStatistics"];
 export type ArtifactStatistics =
   components["schemas"]["dtos.ArtifactStatistics"];
+export type KnownExploitedVuln =
+  components["schemas"]["dtos.KnownExploitedVuln"];
+export type MaliciousPackageInOrg =
+  components["schemas"]["dtos.MaliciousPackageInOrg"];
+export type OutdatedArtifact = components["schemas"]["dtos.OutdatedArtifact"];
 type VulnSeverityDistribution =
   components["schemas"]["dtos.VulnSeverityDistribution"];
 type RemediationTimeAverages =
@@ -51,7 +56,7 @@ export const severityCounts = (distribution: SeverityCounts, mode: Mode) =>
         critical: distribution.criticalCvss,
       };
 
-export const highAndCritical = (distribution: SeverityCounts, mode: Mode) => {
+const highAndCritical = (distribution: SeverityCounts, mode: Mode) => {
   const { high, critical } = severityCounts(distribution, mode);
   return high + critical;
 };
@@ -62,7 +67,7 @@ export const signedCount = (count: number) =>
 export const percentChange = (current: number, previous: number) =>
   previous === 0 ? null : ((current - previous) / previous) * 100;
 
-export const highAndCriticalRemediationSeconds = (
+const highAndCriticalRemediationSeconds = (
   averages: RemediationTimeAverages,
   closed: VulnSeverityDistribution,
   mode: Mode,
@@ -77,7 +82,7 @@ export const highAndCriticalRemediationSeconds = (
     : (high * highSeconds + critical * criticalSeconds) / (high + critical);
 };
 
-export const openHighAndCriticalOverTime = (
+const openHighAndCriticalOverTime = (
   history: RiskHistory[],
   days: number,
   mode: Mode,
@@ -92,47 +97,42 @@ export const openHighAndCriticalOverTime = (
   return points;
 };
 
-export const percentage = (part: number, total: number) =>
-  total === 0 ? "0%" : `${Math.round((part / total) * 100)}%`;
-
-const sbomTime = (artifact: ArtifactStatistics) =>
-  artifact.lastSbomAt ? new Date(artifact.lastSbomAt).getTime() : null;
-
-export const countScannedSince = (
-  artifacts: ArtifactStatistics[],
-  start: string,
+export const deliveryIndicators = (
+  statistics: LabelStatistics,
+  mode: Mode,
+  range: number,
 ) => {
-  const startMs = new Date(start).getTime();
-  return artifacts.filter((a) => (sbomTime(a) ?? 0) >= startMs).length;
-};
-
-export const outdatedArtifacts = (
-  artifacts: ArtifactStatistics[],
-  now: number,
-) =>
-  artifacts.filter((a) => {
-    const time = sbomTime(a);
-    return time === null || time < now - OUTDATED_AFTER_DAYS * DAY_MS;
-  });
-
-export const countAssetsWithContact = (artifacts: ArtifactStatistics[]) => {
-  const contacts = new Map(
-    artifacts.map((a) => [`${a.projectSlug}/${a.assetSlug}`, a.contact]),
+  const openPoints = openHighAndCriticalOverTime(
+    statistics.riskHistory,
+    range,
+    mode,
   );
+  const firstDay = statistics.riskHistory[0];
   return {
-    withContact: [...contacts.values()].filter(Boolean).length,
-    total: contacts.size,
+    opened: highAndCritical(statistics.openedVulns, mode),
+    closed: highAndCritical(statistics.closedVulns, mode),
+    previousNet:
+      highAndCritical(statistics.previousOpenedVulns, mode) -
+      highAndCritical(statistics.previousClosedVulns, mode),
+    openPoints,
+    hasOpen: openPoints.some((point) => point.open > 0),
+    openAtEnd: openPoints.at(-1)?.open ?? 0,
+    openAtStart: firstDay ? highAndCritical(firstDay, mode) : 0,
+    remediationSeconds: highAndCriticalRemediationSeconds(
+      statistics.averageRemediationTimes,
+      statistics.closedVulns,
+      mode,
+    ),
+    previousRemediationSeconds: highAndCriticalRemediationSeconds(
+      statistics.previousAverageRemediationTimes,
+      statistics.previousClosedVulns,
+      mode,
+    ),
   };
 };
 
-export const sumFixable = (artifacts: ArtifactStatistics[]) =>
-  artifacts.reduce(
-    (sum, a) => ({
-      fixable: sum.fixable + a.fixable,
-      quickFixable: sum.quickFixable + a.quickFixable,
-    }),
-    { fixable: 0, quickFixable: 0 },
-  );
+export const percentage = (part: number, total: number) =>
+  total === 0 ? "0%" : `${Math.round((part / total) * 100)}%`;
 
 type RefLocation = Pick<
   ArtifactStatistics,

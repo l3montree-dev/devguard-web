@@ -28,7 +28,7 @@ export const useLabelStatistics = (
   end: string,
 ) => {
   const query = { labels, start, end };
-  const config = { keepPreviousData: true };
+  const config = { keepPreviousData: true, revalidateOnFocus: false };
   const orgStatistics = useApiQuery(
     labels.length > 0 && !projectSlug
       ? "/organizations/{organization}/stats/label-statistics/"
@@ -56,17 +56,17 @@ export interface SearchSort {
   direction: "asc" | "desc";
 }
 
-interface SearchParams {
+interface ListParams {
   organization: string;
   projectSlug?: string;
-  search: string;
+  search?: string;
   labels: string[];
   page: number;
   pageSize: number;
-  sort: SearchSort | null;
+  sort?: SearchSort | null;
 }
 
-const searchUrl = (
+const listUrl = (
   path: string,
   {
     organization,
@@ -76,16 +76,15 @@ const searchUrl = (
     page,
     pageSize,
     sort,
-  }: SearchParams,
+  }: ListParams,
 ) => {
-  if (!search) {
-    return null;
-  }
   const query = new URLSearchParams({
-    search,
     page: String(page),
     pageSize: String(pageSize),
   });
+  if (search) {
+    query.set("search", search);
+  }
   labels.forEach((label) => query.append("labels", label));
   if (sort) {
     query.set(`sort[${sort.field}]`, sort.direction);
@@ -96,7 +95,8 @@ const searchUrl = (
   return `${scope}${path}?${query.toString()}`;
 };
 
-export const useImpactSearch = <T>(path: string, params: SearchParams) =>
-  useSWR<Paged<T>>(searchUrl(path, params), fetcher, {
+export const useLabelList = <T>(path: string | null, params: ListParams) =>
+  useSWR<Paged<T>>(path && listUrl(path, params), fetcher, {
     keepPreviousData: true,
+    revalidateOnFocus: false,
   });

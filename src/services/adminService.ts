@@ -2,12 +2,7 @@
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
 import { adminClient, unwrap } from "@/services/apiClient";
-import type { InstanceOverview } from "@/types/dto";
-import type {
-  ExternalOrg,
-  InstanceUsageStatistics,
-  OrgAdmin,
-} from "@/types/view/admin";
+import type { ExternalOrg, OrgAdmin } from "@/types/view/admin";
 import type { Log } from "@/types/view/logs";
 import type { Paged } from "@/types/view/pagination";
 
@@ -19,21 +14,6 @@ export const fetchExternalOrgs = async (
   key: CryptoKey,
 ): Promise<ExternalOrg[]> =>
   unwrap(await adminClient(key).GET("/admin/external-orgs/")) as ExternalOrg[];
-
-export const fetchInstanceStatistics = async (key: CryptoKey) => {
-  const client = adminClient(key);
-  const [usage, vulnerabilities] = await Promise.all([
-    client.GET("/admin/statistics/usage/"),
-    client.GET("/admin/statistics/vulnerabilities/"),
-  ]);
-
-  return {
-    // dtos.InstanceUsageStatistics has no json tags, so it generates as an
-    // empty object - see the note on the view type.
-    usage: unwrap(usage) as unknown as InstanceUsageStatistics,
-    overview: unwrap(vulnerabilities) as InstanceOverview,
-  };
-};
 
 // The spec declares 201 with no body, but the handler does return the created
 // admin, so take it when it is there.
