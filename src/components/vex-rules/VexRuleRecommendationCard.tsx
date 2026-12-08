@@ -8,21 +8,24 @@ import { AsyncButton } from "@/components/ui/button";
 import { documentationLinks } from "@/const/documentationLinks";
 
 import { removeUnderscores, vexOptionMessages } from "@/utils/view";
-import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import { Users } from "lucide-react";
 import Link from "next/link";
-import type { FunctionComponent } from "react";
-import { VexConfidenceBadge, VexDatasetBadge } from "./VexDatasetBadge";
+import type { FunctionComponent, ReactNode } from "react";
+import {
+  VexConfidenceBadge,
+  VexDatasetBadge,
+  VexDatasetLegal,
+  datasetLook,
+} from "./VexDatasetBadge";
 import VexRuleResult from "./VexRuleResult";
-import { Badge } from "../ui/badge";
 import type { VexRuleRecommendation } from "@/types/view/vexRules";
-
-const VERIFIED_CONFIDENCE = 1;
 
 interface VexRuleRecommendationCardProps {
   recommendation: VexRuleRecommendation;
   // Accepts a stored recommendation, or hands a session one over to the create dialog.
   onCreateRule: () => Promise<void>;
+  actionLabel?: string;
+  footnote?: ReactNode;
 }
 
 /**
@@ -31,8 +34,12 @@ interface VexRuleRecommendationCardProps {
  */
 const VexRuleRecommendationCard: FunctionComponent<
   VexRuleRecommendationCardProps
-> = ({ recommendation, onCreateRule }) => {
+> = ({ recommendation, onCreateRule, actionLabel, footnote }) => {
   const mechanical = recommendation.mechanicalJustification;
+  const legal =
+    recommendation.type !== "session" && recommendation.source
+      ? datasetLook(recommendation.source).legal
+      : undefined;
 
   return (
     <div data-testid="vex-rule-recommendation-card">
@@ -67,13 +74,6 @@ const VexRuleRecommendationCard: FunctionComponent<
                 <VexConfidenceBadge confidence={recommendation.confidence} />
               </>
             )}
-            {!recommendation.assetSlug &&
-              recommendation.confidence >= VERIFIED_CONFIDENCE && (
-                <Badge variant="success" className="gap-1 py-1">
-                  <CheckCircleIcon className="h-4 w-4" />
-                  Verified
-                </Badge>
-              )}
             <VexRuleResult
               eventType={recommendation.eventType}
               mechanicalJustification={mechanical}
@@ -103,10 +103,12 @@ const VexRuleRecommendationCard: FunctionComponent<
           </div>
         )}
 
+        {legal && <VexDatasetLegal legal={legal} />}
+
         <div className="mt-2 flex flex-row items-center justify-between gap-2 border-t pt-4 text-xs text-muted-foreground">
           <span className="">
-            Nothing is applied until you accept it, unless it reaches the
-            confidence threshold of this repository.
+            {footnote ??
+              "Nothing is applied until you accept it, unless it reaches the confidence threshold of this repository."}
             <br />
             Read the{" "}
             <Link
@@ -119,10 +121,11 @@ const VexRuleRecommendationCard: FunctionComponent<
             </Link>
             .
           </span>
-          <AsyncButton size="sm" onClick={onCreateRule} variant="green">
-            {recommendation.id
-              ? "Accept recommendation"
-              : "Create VEX rule from recommendation"}
+          <AsyncButton size="sm" onClick={onCreateRule}>
+            {actionLabel ??
+              (recommendation.id
+                ? "Accept recommendation"
+                : "Create VEX rule from recommendation")}
           </AsyncButton>
         </div>
       </div>

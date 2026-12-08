@@ -19,7 +19,7 @@ import CelPlayground from "@/components/vex-rules/CelPlayground";
 import VexExportDialog from "@/components/vex-rules/VexExportDialog";
 import VexRuleRecommendationsTable from "@/components/vex-rules/VexRuleRecommendationsTable";
 import VexRulesTable from "@/components/vex-rules/VexRulesTable";
-import VexSourcesTable from "@/components/vex-rules/VexSourcesSection";
+import VexSourcesBrowser from "@/components/vex-rules/VexSourcesBrowser";
 import { isVexSourceType, type VexSource } from "@/types/view/vexRules";
 import VexUploadModal from "@/components/vex-rules/VexUploadModal";
 import useDebouncedQuerySearch from "@/hooks/useDebouncedQuerySearch";
@@ -28,31 +28,16 @@ import useFilter from "@/hooks/useFilter";
 import useRouterQuery from "@/hooks/useRouterQuery";
 import { toast } from "@/lib/toast";
 import { uploadVex } from "@/services/scanUploadService";
-import { useVexRules, useVexSources } from "@/hooks/useVexRules";
+import {
+  useVexRuleSources,
+  useVexRules,
+  useVexSources,
+} from "@/hooks/useVexRules";
 import { buildFilterSearchParams } from "@/utils/url";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState, type FunctionComponent } from "react";
 import useVexRuleRecommendations from "@/hooks/useVexRuleRecommendations";
 import { useActiveAsset } from "@/hooks/useActiveAsset";
-
-const sourcesFilterOptions = [
-  {
-    label: "Type",
-    value: "type",
-    operators: [{ value: "is" }, { value: "is not" }],
-    filterValues: [
-      { value: "cyclonedx", label: "CycloneDX VEX" },
-      { value: "csaf", label: "CSAF" },
-      { value: "openvex", label: "OpenVEX" },
-    ],
-  },
-  {
-    label: "URL",
-    value: "url",
-    operators: [{ value: "ilike", label: "contains" }],
-    filterValues: [],
-  },
-];
 
 const recommendationFilterOptions = [
   {
@@ -152,8 +137,13 @@ const VexRulesPage: FunctionComponent = () => {
     [],
   );
 
+  // the sources are tiles, there is no paging
+  const allSourcesQuery = useMemo(
+    () => new URLSearchParams({ page: "1", pageSize: "100" }),
+    [],
+  );
+
   const rulesQuery = activeTab === "rules" ? query : defaultQuery;
-  const sourcesQuery = activeTab === "sources" ? query : defaultQuery;
   const recommendationsQuery =
     activeTab === "recommendations" ? query : defaultQuery;
 
@@ -170,7 +160,8 @@ const VexRulesPage: FunctionComponent = () => {
       await uploadVex(
         {
           assetName: `${organizationSlug}/${projectSlug}/${assetSlug}`,
-          origin: "vex-upload",
+          // becomes the source of the rules, which the sources tab shows
+          origin: params.file.name,
         },
         await params.file.text(),
       );
@@ -180,7 +171,7 @@ const VexRulesPage: FunctionComponent = () => {
     }
 
     toast.success("VEX file uploaded successfully");
-    mutate();
+    refreshSources();
   };
 
   const {
@@ -204,7 +195,14 @@ const VexRulesPage: FunctionComponent = () => {
     data: vexSourcesResponse,
     isLoading: isVexSourcesLoading,
     mutate: mutateVexSources,
-  } = useVexSources(scope, sourcesQuery);
+  } = useVexSources(scope, allSourcesQuery);
+  const { mutate: mutateRuleSources } = useVexRuleSources(scope);
+
+  const refreshSources = () => {
+    mutateVexSources();
+    mutateRuleSources();
+    mutate();
+  };
 
   // The API already excludes references of type "unknown", so every returned
   // reference is a VEX source. This only narrows the type - it must not drop
@@ -329,7 +327,7 @@ const VexRulesPage: FunctionComponent = () => {
               onClick={() => handleTabChange("sources")}
               value="sources"
             >
-              Upstream VEX sources
+              Sources
               {!!vexSources?.total && (
                 <Badge variant="secondary" className="ml-2 font-medium">
                   {vexSources.total}
@@ -423,37 +421,13 @@ const VexRulesPage: FunctionComponent = () => {
           )}
 
           <TabsContent value="sources" className="mt-4">
-            <p className="mb-4 text-sm leading-6 text-muted-foreground">
-              URLs, usually provided by your suppliers, that carry VEX data for
-              the components you use. Syncing a source creates the rules listed
-              in the VEX rules tab.
-            </p>
-            <div className="mb-4 flex flex-row gap-2">
-              <Filter
-                options={sourcesFilterOptions}
-                onFilter={handleFilter}
-                onRemoveFilter={removeFilter}
-                onClearAllFilters={clearAllFilters}
-                search={{
-                  onChange: handleSearch,
-                  defaultValue: searchParams?.get("search") ?? "",
-                  placeholder: "Search upstream sources by URL...",
-                }}
-              />
-            </div>
-            <VexSourcesTable
-              sources={
-                vexSources ?? {
-                  data: [],
-                  total: 0,
-                  page: 1,
-                  pageSize: 25,
-                }
-              }
+            <VexSourcesBrowser
               scope={scope}
-              isLoading={isVexSourcesLoading}
-              onMutate={() => mutateVexSources()}
+              sources={vexSources?.data ?? []}
+              isSourcesLoading={isVexSourcesLoading}
+              onSourcesChanged={refreshSources}
               onAddSource={() => setUploadDialogOpen(true)}
+              showDatasets={canSeeRecommendations}
             />
           </TabsContent>
         </Tabs>
@@ -463,7 +437,7 @@ const VexRulesPage: FunctionComponent = () => {
         open={uploadDialogOpen}
         onOpenChange={setUploadDialogOpen}
         onUpload={handleVexUpload}
-        onSourceAdded={() => mutateVexSources()}
+        onSourceAdded={refreshSources}
       />
       <AddVexRuleDialog
         open={addRuleDialogOpen}

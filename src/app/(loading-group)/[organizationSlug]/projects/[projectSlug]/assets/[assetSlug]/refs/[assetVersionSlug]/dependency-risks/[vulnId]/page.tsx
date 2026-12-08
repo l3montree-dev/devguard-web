@@ -469,7 +469,7 @@ const Index: FunctionComponent = () => {
                 )}
               </div>
               {isVexLocked && lockingVexRule && (
-                <div className="mt-6">
+                <div className="mt-6 rounded-lg border bg-card p-5">
                   <VexRuleCard
                     vexRule={lockingVexRule}
                     vexRulesUrl={`/${activeOrg.slug}/projects/${project.slug}/assets/${asset.slug}/vex-rules`}

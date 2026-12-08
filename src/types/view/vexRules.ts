@@ -104,3 +104,16 @@ export type VexRuleRecommendation = Omit<
   assetSlug?: string;
   projectSlug?: string;
 };
+
+export type VexDataset = S["dtos.VEXDataset"];
+
+export type VexRuleSource = S["dtos.VEXRuleSource"];
+
+export type DatasetVexRule = Omit<
+  S["dtos.DatasetVEXRule"],
+  "eventType" | "confidence"
+> & {
+  eventType: VexRuleEventType;
+  // missing when the dataset is authoritative about the rule
+  confidence?: number | null;
+};
