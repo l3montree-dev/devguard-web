@@ -68,7 +68,7 @@ export class GroupFlow {
       .first()
       .click({ timeout: 10_000 });
     await this.page.getByTestId("nav-group-subgroups-repositories").click();
-    await this.page.getByTestId("nav-group-package-search").click();
+    await this.page.getByTestId("nav-group-overview").click();
     await this.page.getByTestId("nav-group-settings").click();
   }
 
@@ -76,5 +76,6 @@ export class GroupFlow {
     await this.page.getByTestId("nav-group-settings").click();
     await openSettingsSection(this.page, "danger-zone");
     await this.page.getByTestId("public-group-switch").click();
+    await this.page.getByTestId("alert-confirm-button").click();
   }
 }

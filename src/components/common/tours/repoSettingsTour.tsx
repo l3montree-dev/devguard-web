@@ -18,20 +18,6 @@ export const repoSettingsTourSteps: ConditionalStep[] = [
       "Open Vulnerability management to enable public access and share this repository's vulnerability data via a public link — no login required. This lets you share reports or dashboards with external stakeholders directly.",
   },
   {
-    selector: '[data-tour="repo-settings-webhook"]',
-    content: (
-      <>
-        Open Webhooks to copy the{" "}
-        <TourLink href={`${DOCS}/explanations/integrations/webhook-system`}>
-          Webhook URL and Secret
-        </TourLink>{" "}
-        to connect your issue tracker or CI system. DevGuard uses this to
-        receive updates — for example, when a ticket is closed — and keep
-        vulnerability states in sync.
-      </>
-    ),
-  },
-  {
     selector: '[data-tour="repo-settings-config-files"]',
     content: (
       <>
@@ -56,6 +42,20 @@ export const repoSettingsTourSteps: ConditionalStep[] = [
         caches packages from external registries, speeding up builds and
         reducing external network traffic. Configure proxy settings for this
         repository here.
+      </>
+    ),
+  },
+  {
+    selector: '[data-tour="repo-settings-webhook"]',
+    content: (
+      <>
+        Open Webhooks to copy the{" "}
+        <TourLink href={`${DOCS}/explanations/integrations/webhook-system`}>
+          Webhook URL and Secret
+        </TourLink>{" "}
+        to connect your issue tracker or CI system. DevGuard uses this to
+        receive updates — for example, when a ticket is closed — and keep
+        vulnerability states in sync.
       </>
     ),
   },

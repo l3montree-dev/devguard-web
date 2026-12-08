@@ -103,6 +103,7 @@ export class RepoFlow {
     await this.page.getByTestId("repository-settings").click();
     await openSettingsSection(this.page, "danger-zone");
     await this.page.getByTestId("publish-repo-switch").click();
+    await this.page.getByTestId("alert-confirm-button").click();
   }
 
   async publishRepoURLs() {

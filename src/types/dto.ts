@@ -11,7 +11,6 @@ export type RedmineIntegrationDTO = Schemas["dtos.RedmineIntegration"];
 export type RedmineTrackerDTO = Schemas["dtos.RedmineTracker"];
 export type RedmineStatusDTO = Schemas["dtos.RedmineStatus"];
 export type RedminePriorityDTO = Schemas["dtos.RedminePriority"];
-export type AverageVulnEventsPerWeek = Schemas["dtos.AverageVulnEventsPerWeek"];
 export type InviteRequest = Schemas["dtos.InviteRequest"];
 export type InstanceSettings = Schemas["dtos.InstanceSettings"];
 export type GitlabOAuth2Config = Schemas["dtos.GitlabOauth2Config"];
@@ -31,7 +30,6 @@ export type ComplianceComponentDetailsDTO =
   Schemas["dtos.ComplianceComponentDetails"];
 export type ComplianceComponentImplementsControlStatementDTO =
   Schemas["dtos.ComplianceComponentImplementsControlStatement"];
-export type OrgOverview = Schemas["dtos.OrgOverview"];
 export type EcosystemUsageInOrg = Schemas["dtos.EcosystemUsage"];
 export type RiskHistory = Schemas["dtos.RiskHistory"];
 export type DependencyVuln = Schemas["dtos.DependencyVuln"];
@@ -41,15 +39,18 @@ export type Exploit =
 export type ComplianceComponentImplementsControlDTO =
   Schemas["dtos.ComplianceComponentImplementsControl"];
 export type InstanceOverview = Schemas["dtos.InstanceOverview"];
+export type InstanceMaliciousPackage = Schemas["dtos.MaliciousPackage"];
 export type GitLabIntegrationDTO = Schemas["dtos.GitlabIntegration"];
 export type LicenseRiskDTO =
   Schemas["github_com_l3montree-dev_devguard_database_models.LicenseRisk"];
 export type FirstPartyVuln = Schemas["dtos.FirstPartyVuln"];
 export type CVEOccurrenceInOrg = Schemas["dtos.CVEOccurrence"];
-export type ComponentUsageInOrg = Schemas["dtos.ComponentOccurrenceAcrossOrg"];
+export type ComponentUsage = Pick<
+  Schemas["dtos.ComponentOccurrenceAcrossInstance"],
+  "purl" | "totalAmount"
+>;
 export type ExternalReference = Schemas["dtos.ExternalReference"];
 export type Relationship = Schemas["dtos.Relationship"];
-export type RemediationTypeUsage = Schemas["dtos.RemediationTypeDistribution"];
 export type WebhookDTO = Schemas["dtos.WebhookIntegration"];
 export type SecretDTO = Schemas["dtos.SecretDTO"];
 export type InstanceInfo = Omit<Schemas["dtos.InfoResponse"], "database"> & {

@@ -24,21 +24,27 @@ import { Skeleton } from "./ui/skeleton";
 // first entry is the bottom band
 // highest zIndex for "low" so empty bands above don't cover up stroke of band below
 const severityAreas = [
-  { dataKey: "cvePurlLow", severity: "low", zIndex: 104 },
-  { dataKey: "cvePurlMedium", severity: "medium", zIndex: 103 },
-  { dataKey: "cvePurlHigh", severity: "high", zIndex: 102 },
-  { dataKey: "cvePurlCritical", severity: "critical", zIndex: 101 },
+  { severity: "Low", zIndex: 104 },
+  { severity: "Medium", zIndex: 103 },
+  { severity: "High", zIndex: 102 },
+  { severity: "Critical", zIndex: 101 },
 ];
 
 export function RiskHistoryDistributionDiagram({
   data,
   mode = "risk",
+  countBy = "cvePurl",
   isLoading,
 }: {
   data: RiskHistoryPoint[];
   mode?: "risk" | "cvss";
+  countBy?: "cvePurl" | "artifact";
   isLoading: boolean;
 }) {
+  const dataKey = (severity: string) =>
+    (countBy === "artifact" ? severity.toLowerCase() : `cvePurl${severity}`) +
+    (mode === "risk" ? "" : "Cvss");
+
   return (
     <Card>
       <CardHeader>
@@ -47,7 +53,10 @@ export function RiskHistoryDistributionDiagram({
         </CardTitle>
         <CardDescription>
           How the number of vulnerabilities per{" "}
-          {mode === "risk" ? "risk" : "CVSS"} severity develops over time.
+          {mode === "risk" ? "risk" : "CVSS"} severity develops over time
+          {countBy === "artifact"
+            ? ", counted per artifact."
+            : ", the same CVE in the same package counts once."}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -65,40 +74,15 @@ export function RiskHistoryDistributionDiagram({
         ) : (
           <ChartContainer
             className="h-[300px] w-full"
-            config={{
-              cvePurlCritical: {
-                label: "Critical",
-                color: severityToColor("CRITICAL"),
-              },
-              cvePurlCriticalCvss: {
-                label: "Critical",
-                color: severityToColor("CRITICAL"),
-              },
-              cvePurlHigh: {
-                label: "High",
-                color: severityToColor("HIGH"),
-              },
-              cvePurlHighCvss: {
-                label: "High",
-                color: severityToColor("HIGH"),
-              },
-              cvePurlMedium: {
-                label: "Medium",
-                color: severityToColor("MEDIUM"),
-              },
-              cvePurlMediumCvss: {
-                label: "Medium",
-                color: severityToColor("MEDIUM"),
-              },
-              cvePurlLow: {
-                label: "Low",
-                color: severityToColor("LOW"),
-              },
-              cvePurlLowCvss: {
-                label: "Low",
-                color: severityToColor("LOW"),
-              },
-            }}
+            config={Object.fromEntries(
+              severityAreas.map(({ severity }) => [
+                dataKey(severity),
+                {
+                  label: severity,
+                  color: severityToColor(severity.toUpperCase()),
+                },
+              ]),
+            )}
           >
             <AreaChart accessibilityLayer data={data}>
               <ChartLegend
@@ -158,11 +142,11 @@ export function RiskHistoryDistributionDiagram({
                   );
                 })}
               </defs>
-              {severityAreas.map(({ dataKey, severity, zIndex }) => {
-                const seriesKey = mode === "risk" ? dataKey : dataKey + "Cvss";
+              {severityAreas.map(({ severity, zIndex }) => {
+                const seriesKey = dataKey(severity);
                 return (
                   <Area
-                    key={dataKey}
+                    key={severity}
                     dataKey={seriesKey}
                     type="monotone"
                     stackId="1"
@@ -171,7 +155,6 @@ export function RiskHistoryDistributionDiagram({
                     strokeWidth={1.5}
                     fill={`url(#fill-${severity})`}
                     dot={false}
-                    // hide dot for empty band
                     activeDot={(props) =>
                       props.payload[seriesKey] === 0 ? null : <Dot {...props} />
                     }

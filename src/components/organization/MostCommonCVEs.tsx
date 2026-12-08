@@ -25,7 +25,8 @@ const MostCommonCVEs: FunctionComponent<Props> = ({ topCVEs }) => {
       <CardHeader>
         <CardTitle className="text-base">Most Common CVEs</CardTitle>
         <CardDescription>
-          Top 5 most frequent CVEs across the organization
+          Top 5 CVEs by the number of repositories they were found in on the
+          default branch, in any state
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -37,7 +38,7 @@ const MostCommonCVEs: FunctionComponent<Props> = ({ topCVEs }) => {
               <thead className="border-b text-foreground">
                 <tr>
                   <th className="p-4 text-left font-medium">CVE</th>
-                  <th className="p-4 text-right font-medium">Amount</th>
+                  <th className="p-4 text-right font-medium">Repositories</th>
                 </tr>
               </thead>
               <tbody>

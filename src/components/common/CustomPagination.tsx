@@ -56,17 +56,24 @@ const getPaginationData = (currentPage: number, totalPages: number) => {
   };
 };
 
-interface Props extends Paged<any> {}
+interface Props extends Paged<any> {
+  onPageChange?: (page: number) => void;
+}
 const CustomPagination: FunctionComponent<Props> = ({
   page,
   pageSize,
   total,
+  onPageChange,
 }) => {
   // calculate the amount of pages
   const pages = Math.ceil(total / pageSize);
   const pushQueryParam = useRouterQuery();
 
   const navigateToPage = (page: number) => {
+    if (onPageChange) {
+      onPageChange(page);
+      return;
+    }
     pushQueryParam({
       page,
     });

@@ -9,7 +9,6 @@ import { readLocalStorage, writeLocalStorage } from "./useLocalStorage";
 const ALL_TOUR_KEYS = [
   "org-home",
   "org-settings",
-  "org-overview",
   "group-home",
   "repo-home",
   "repo-setup",

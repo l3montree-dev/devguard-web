@@ -138,5 +138,6 @@ export class OrgFlow {
     await this.page.getByTestId("nav-org-settings").click();
     await openSettingsSection(this.page, "danger-zone");
     await this.page.getByTestId("public-org-switch").click();
+    await this.page.getByTestId("alert-confirm-button").click();
   }
 }

@@ -7,8 +7,8 @@ import Alert from "@/components/common/Alert";
 import DangerZone from "@/components/common/DangerZone";
 import ExportSection from "@/components/common/data-transfer/ExportSection";
 import ListItem from "@/components/common/ListItem";
+import PublicSwitch from "@/components/common/PublicSwitch";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import {
   Tooltip,
   TooltipContent,
@@ -94,8 +94,9 @@ const OrgDangerZone = () => {
             Description={`Makes the ${org.name} organization visible to non-members. Has to be enabled so individual groups and projects can be
                       set to public.`}
             Button={
-              <Switch
-                data-testid="public-org-switch"
+              <PublicSwitch
+                name={`the ${org.name} organization`}
+                testId="public-org-switch"
                 disabled={!!publicProject || isSaving}
                 checked={isPublic}
                 onCheckedChange={handlePublicChange}

@@ -8,15 +8,14 @@ import Section from "@/components/common/Section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useActiveOrg } from "@/hooks/useActiveOrg";
-import { useActiveProject } from "@/hooks/useActiveProject";
-import { useLabels } from "@/hooks/useLabels";
+import { useLabelSource, useLabels } from "@/hooks/useLabels";
 import { toast } from "@/lib/toast";
 import type { ConfigScope } from "@/services/configFileService";
-import { deleteLabel, inheritedFrom } from "@/services/labelService";
+import { deleteLabel, isContactLabel } from "@/services/labelService";
 import { classNames } from "@/utils/common";
 import { Edit, Trash2 } from "lucide-react";
 import type { FunctionComponent } from "react";
+import LabelBadge from "./LabelBadge";
 import NewLabelDialog from "./NewLabelDialog";
 
 interface Props {
@@ -29,19 +28,11 @@ const scopeLabel: Record<ConfigScope["level"], string> = {
   asset: "Repository",
 };
 
-// black or white text depending on background color
-const textColorFor = (hex: string) => {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return (r * 299 + g * 587 + b * 114) / 1000 > 128 ? "#000000" : "#ffffff";
-};
-
 const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
-  const { data: labels = [], isLoading, mutate } = useLabels(scope);
+  const { data = [], isLoading, mutate } = useLabels(scope);
+  const labels = data.filter((label) => !isContactLabel(label));
 
-  const org = useActiveOrg();
-  const project = useActiveProject();
+  const labelSource = useLabelSource(scope);
 
   const handleDelete = async (id: string) => {
     try {
@@ -94,7 +85,7 @@ const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
                 </tr>
               ) : (
                 labels.map((label, i) => {
-                  const inherited = inheritedFrom(label, scope);
+                  const inheritedFrom = labelSource(label);
                   return (
                     <tr
                       key={label.id}
@@ -105,21 +96,13 @@ const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
                     >
                       <td className="p-4">
                         <div className="flex items-center gap-3">
-                          <Badge
-                            className="border-transparent"
-                            style={{
-                              backgroundColor: label.backgroundColor,
-                              color: textColorFor(label.backgroundColor),
-                            }}
-                          >
-                            {label.label}
-                          </Badge>
-                          {inherited && (
+                          <LabelBadge
+                            label={label.label}
+                            backgroundColor={label.backgroundColor}
+                          />
+                          {inheritedFrom && (
                             <Badge variant="secondary">
-                              Inherited from{" "}
-                              {inherited === "organization"
-                                ? org.name
-                                : project.name}
+                              Inherited from {inheritedFrom}
                             </Badge>
                           )}
                         </div>
@@ -128,7 +111,7 @@ const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
                         {label.description}
                       </td>
                       <td className="py-4 text-right">
-                        {!inherited && (
+                        {!inheritedFrom && (
                           <NewLabelDialog
                             scope={scope}
                             label={label}
@@ -146,7 +129,7 @@ const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
                         )}
                       </td>
                       <td className="py-4 px-2 text-right">
-                        {!inherited && (
+                        {!inheritedFrom && (
                           <Alert
                             onConfirm={() => handleDelete(label.id)}
                             title="Delete label"
