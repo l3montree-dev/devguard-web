@@ -5666,6 +5666,182 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/integrations/webhook/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Test webhook integration (asset) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description Test webhook data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.WebhookTestRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              message?: string;
+              payloadType?: string;
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/integrations/webhook/test-and-save": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create webhook integration (asset) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description Webhook data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.WebhookCreateRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.WebhookIntegration"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/integrations/webhook/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update webhook integration (asset) */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Webhook ID */
+          id: string;
+        };
+        cookie?: never;
+      };
+      /** @description Webhook data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.WebhookUpdateRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.WebhookIntegration"];
+          };
+        };
+      };
+    };
+    post?: never;
+    /** Delete webhook integration (asset) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Webhook ID */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/labels/": {
     parameters: {
       query?: never;
@@ -15857,6 +16033,7 @@ export interface components {
       signingPubKey: string;
       slug: string;
       state: string;
+      webhooks: components["schemas"]["dtos.WebhookIntegration"][];
     };
     "dtos.AssetDetailsWithSecrets": {
       assetVersionRetentionPolicy: string;
@@ -17512,6 +17689,7 @@ export interface components {
       type: components["schemas"]["github_com_l3montree-dev_devguard_database_models.AssetType"];
       updatedAt: string;
       webhookSecret: string;
+      webhooks: components["schemas"]["github_com_l3montree-dev_devguard_database_models.WebhookIntegration"][];
     };
     /** @enum {string} */
     "github_com_l3montree-dev_devguard_database_models.AssetState":
@@ -17928,6 +18106,8 @@ export interface components {
       vexRuleId: string;
     };
     "github_com_l3montree-dev_devguard_database_models.WebhookIntegration": {
+      asset: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Asset"];
+      assetId: string;
       createdAt: string;
       description: string;
       id: string;
@@ -18045,12 +18225,16 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000

@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
 import type { WebhookDTO } from "@/types/dto";
-import { useActiveOrg } from "@/hooks/useActiveOrg";
-import { useActiveProject } from "@/hooks/useActiveProject";
 import { useLoader } from "@/hooks/useLoader";
 import type {
   WebhookScope,
@@ -62,7 +60,7 @@ interface Props {
   onNewIntegration: (integration: WebhookDTO) => void;
   initialValues?: WebhookDTO;
   onDeleteWebhook?: (id: string) => Promise<void>;
-  projectWebhook: boolean;
+  scope: WebhookScope;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
@@ -71,7 +69,7 @@ export const WebhookIntegrationDialog: FunctionComponent<Props> = ({
   Button: Trigger,
   initialValues,
   onDeleteWebhook,
-  projectWebhook,
+  scope: webhookScope,
   open: controlledOpen,
   onOpenChange,
 }) => {
@@ -104,20 +102,10 @@ export const WebhookIntegrationDialog: FunctionComponent<Props> = ({
   }, [initialValues, form]);
 
   const { Loader, waitFor, isLoading } = useLoader();
-  const activeOrg = useActiveOrg();
-  const project = useActiveProject();
   const [internalOpen, setInternalOpen] = React.useState(false);
   const open = controlledOpen ?? internalOpen;
   const setOpen = onOpenChange ?? setInternalOpen;
   const [testLoading, setTestLoading] = React.useState(false);
-
-  const webhookScope: WebhookScope = projectWebhook
-    ? {
-        level: "project",
-        organization: activeOrg.slug,
-        projectSlug: project.slug,
-      }
-    : { level: "organization", organization: activeOrg.slug };
 
   const handleSubmit = async (params: {
     id?: string;
