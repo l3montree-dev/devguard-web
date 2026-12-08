@@ -12,6 +12,7 @@ import { classNames } from "@/utils/common";
 import { useState, type FunctionComponent, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -44,6 +45,8 @@ const TeamDialog: FunctionComponent<Props> = ({ Trigger, onSuccess, team }) => {
   const defaultObject = {
     name: team?.name ?? "",
     description: team?.description ?? "",
+    rules: team?.rules ?? "",
+    managedByRules: team?.managedByRules ?? false,
   };
   const [open, setOpen] = useState(false);
   const form = useForm<TeamRequest>({
@@ -136,6 +139,34 @@ const TeamDialog: FunctionComponent<Props> = ({ Trigger, onSuccess, team }) => {
                 </FormItem>
               )}
             />
+            {!team && (
+              <FormField
+                control={form.control}
+                name="managedByRules"
+                render={({ field }) => (
+                  <FormItem>
+                    <label className="flex cursor-pointer items-center justify-between gap-4 p-3 hover:bg-muted/40 transition-colors">
+                      <div>
+                        <p className="text-sm font-medium">
+                          Manage members via rules
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Members are added automatically based on CEL rules
+                          evaluated against their OIDC token. Members cannot be
+                          added manually. This cannot be changed later.
+                        </p>
+                      </div>
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={(e) => field.onChange(Boolean(e))}
+                        />
+                      </FormControl>
+                    </label>
+                  </FormItem>
+                )}
+              />
+            )}
             <div className="flex justify-end">
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {team ? "Save" : "Add"} team

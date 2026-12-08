@@ -5,6 +5,7 @@
 
 import Alert from "@/components/common/Alert";
 import Section from "@/components/common/Section";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useActiveOrg } from "@/hooks/useActiveOrg";
@@ -17,6 +18,7 @@ import { useSearchParams } from "next/navigation";
 import type { FunctionComponent } from "react";
 import TeamDialog from "@/components/TeamDialog";
 import TeamMembersDialog from "@/components/TeamMembersDialog";
+import TeamRulesDialog from "@/components/TeamRulesDialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -91,7 +93,14 @@ const TeamsTable: FunctionComponent = () => {
                       i % 2 !== 0 && "bg-card/75",
                     )}
                   >
-                    <td className="p-4 font-medium">{team.name}</td>
+                    <td className="p-4 font-medium">
+                      <div className="flex items-center gap-2">
+                        {team.name}
+                        {team.managedByRules && (
+                          <Badge variant="secondary">Managed By Rules</Badge>
+                        )}
+                      </div>
+                    </td>
                     <td className="p-4 px-2 text-muted-foreground">
                       {team.description}
                     </td>
@@ -114,10 +123,26 @@ const TeamsTable: FunctionComponent = () => {
                                 className="cursor-pointer"
                                 onSelect={(e) => e.preventDefault()}
                               >
-                                Manage members
+                                {team.managedByRules
+                                  ? "View members"
+                                  : "Manage members"}
                               </DropdownMenuItem>
                             }
                           />
+                          {team.managedByRules && (
+                            <TeamRulesDialog
+                              team={team}
+                              onSuccess={() => mutate()}
+                              Trigger={
+                                <DropdownMenuItem
+                                  className="cursor-pointer"
+                                  onSelect={(e) => e.preventDefault()}
+                                >
+                                  Edit rules
+                                </DropdownMenuItem>
+                              }
+                            />
+                          )}
                           <TeamDialog
                             team={team}
                             onSuccess={() => mutate()}

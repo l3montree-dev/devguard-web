@@ -2947,6 +2947,48 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export organization
+     * @description Exports the organization with all its projects and assets as an archive which can be imported into another DevGuard instance.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Export archive */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/x-tar": Record<string, never>;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/first-party-vulns": {
     parameters: {
       query?: never;
@@ -5370,6 +5412,52 @@ export interface paths {
         };
       };
     };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export asset
+     * @description Exports the asset as an archive which can be imported into another DevGuard instance.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Export archive */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/x-tar": Record<string, never>;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -10952,6 +11040,50 @@ export interface paths {
         };
       };
     };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export project
+     * @description Exports the project with all its sub projects and assets as an archive which can be imported into another DevGuard instance.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Export archive */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/x-tar": Record<string, never>;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -17743,7 +17875,9 @@ export interface components {
     };
     "dtos.TeamRequest": {
       description: string;
+      managedByRules: boolean;
       name: string;
+      rules: string;
     };
     "dtos.TeamRoleRequest": {
       /** @enum {string} */
@@ -18118,6 +18252,7 @@ export interface components {
       /** @description ID might be a PURL - but not always. Sometimes it is a file path to a binary or a "fake node" we are adding during normalization */
       id: string;
       isLicenseOverwritten: boolean;
+      /** @description nil until enriched, "unknown" if no license could be found */
       license: string;
       project: components["schemas"]["github_com_l3montree-dev_devguard_database_models.ComponentProject"];
       projectId: string;
@@ -18399,8 +18534,10 @@ export interface components {
       createdAt: string;
       description: string;
       id: string;
+      managedByRules: boolean;
       name: string;
       organizationId: string;
+      rules: string;
       updatedAt: string;
     };
     "github_com_l3montree-dev_devguard_database_models.VEXRule": {
@@ -18588,6 +18725,8 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
@@ -18599,7 +18738,6 @@ export interface components {
       | 1000000
       | 1000000000
       | 60000000000
-      | 3600000000000
       | 1
       | 1000
       | 1000000

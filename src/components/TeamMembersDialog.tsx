@@ -120,45 +120,53 @@ const TeamMembersDialog: FunctionComponent<Props> = ({
           </DialogTitle>
           <DialogDescription>
             Members get access to every project and repository this team is part
-            of. Only members of {org.name} can be added.
+            of.{" "}
+            {team.managedByRules
+              ? "Members are synced from the OIDC id token via the rules of this team and cannot be changed manually."
+              : `Only members of ${org.name} can be added.`}
           </DialogDescription>
         </DialogHeader>
 
-        <section className="flex flex-col gap-2 rounded-lg border bg-card p-4">
-          <h3 className="flex items-center gap-2 text-sm font-medium">
-            <UserPlus className="h-4 w-4" />
-            Add members
-          </h3>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <div className="flex-1">
-              <MultiselectCombobox
-                placeholder={
-                  candidates.length === 0
-                    ? "All organization members are already in this team"
-                    : "Search organization members..."
-                }
-                items={candidates.map((m) => ({ label: m.name, value: m.id }))}
-                onSelect={(item) =>
-                  setSelected((prev) =>
-                    prev.some((el) => el.value === item.value)
-                      ? prev.filter((el) => el.value !== item.value)
-                      : prev.concat(item),
-                  )
-                }
-                onRemove={(item) =>
-                  setSelected((prev) =>
-                    prev.filter((el) => el.value !== item.value),
-                  )
-                }
-                values={selected}
-                emptyMessage="No members found"
-              />
+        {!team.managedByRules && (
+          <section className="flex flex-col gap-2 rounded-lg border bg-card p-4">
+            <h3 className="flex items-center gap-2 text-sm font-medium">
+              <UserPlus className="h-4 w-4" />
+              Add members
+            </h3>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <div className="flex-1">
+                <MultiselectCombobox
+                  placeholder={
+                    candidates.length === 0
+                      ? "All organization members are already in this team"
+                      : "Search organization members..."
+                  }
+                  items={candidates.map((m) => ({
+                    label: m.name,
+                    value: m.id,
+                  }))}
+                  onSelect={(item) =>
+                    setSelected((prev) =>
+                      prev.some((el) => el.value === item.value)
+                        ? prev.filter((el) => el.value !== item.value)
+                        : prev.concat(item),
+                    )
+                  }
+                  onRemove={(item) =>
+                    setSelected((prev) =>
+                      prev.filter((el) => el.value !== item.value),
+                    )
+                  }
+                  values={selected}
+                  emptyMessage="No members found"
+                />
+              </div>
+              <Button onClick={handleAdd} disabled={selected.length === 0}>
+                {selected.length > 1 ? `Add ${selected.length}` : "Add"}
+              </Button>
             </div>
-            <Button onClick={handleAdd} disabled={selected.length === 0}>
-              {selected.length > 1 ? `Add ${selected.length}` : "Add"}
-            </Button>
-          </div>
-        </section>
+          </section>
+        )}
 
         <section className="flex flex-col gap-2">
           <div className="relative">
@@ -205,19 +213,21 @@ const TeamMembersDialog: FunctionComponent<Props> = ({
                       </Avatar>
                       <span className="font-medium">{member.name}</span>
                     </div>
-                    <Alert
-                      onConfirm={() => handleRemove(member.id)}
-                      title="Remove member"
-                      description={`${member.name} will lose the access they had through the team ${team.name}.`}
-                    >
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        aria-label={`Remove ${member.name}`}
+                    {!team.managedByRules && (
+                      <Alert
+                        onConfirm={() => handleRemove(member.id)}
+                        title="Remove member"
+                        description={`${member.name} will lose the access they had through the team ${team.name}.`}
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </Alert>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          aria-label={`Remove ${member.name}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </Alert>
+                    )}
                   </li>
                 ))
               )}
