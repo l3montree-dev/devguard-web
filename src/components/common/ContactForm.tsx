@@ -123,7 +123,12 @@ const ContactForm: FunctionComponent<Props> = ({ scope }) => {
             <FormItem>
               <FormLabel>Name</FormLabel>
               <FormControl>
-                <Input placeholder="Team Platform" maxLength={100} {...field} />
+                <Input
+                  data-testid="contact-name-input"
+                  placeholder="Team Platform"
+                  maxLength={100}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -137,6 +142,7 @@ const ContactForm: FunctionComponent<Props> = ({ scope }) => {
               <FormLabel>Description</FormLabel>
               <FormControl>
                 <Textarea
+                  data-testid="contact-description-input"
                   placeholder="How to reach the contact, e.g. the team channel"
                   maxLength={2000}
                   {...field}
@@ -152,7 +158,11 @@ const ContactForm: FunctionComponent<Props> = ({ scope }) => {
               Remove contact
             </Button>
           )}
-          <Button type="submit" disabled={form.formState.isSubmitting}>
+          <Button
+            data-testid="save-contact-button"
+            type="submit"
+            disabled={form.formState.isSubmitting}
+          >
             Save contact
           </Button>
         </div>

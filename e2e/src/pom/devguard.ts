@@ -17,6 +17,7 @@ import { suppressOverlays } from "./flows/modal-helper";
 import { AdvisoryHelper } from "./flows/advisory";
 import { ComplianceFlow } from "./flows/compliance";
 import { WebhookFlow } from "./flows/webhook";
+import { LabelFlow } from "./flows/label";
 
 export enum DevGuardNavigationLevel {
   Root = ".level-root",
@@ -75,6 +76,10 @@ export class DevGuardPOM {
 
   webhook(): WebhookFlow {
     return new WebhookFlow(this.page);
+  }
+
+  label(): LabelFlow {
+    return new LabelFlow(this.page);
   }
 
   async loadDevGuard() {

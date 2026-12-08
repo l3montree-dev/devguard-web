@@ -52,7 +52,12 @@ const LabelFilter: FunctionComponent<Props> = ({
     <div className="flex flex-wrap items-center gap-2">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button type="button" variant="outline" size="sm">
+          <Button
+            data-testid="label-filter-button"
+            type="button"
+            variant="outline"
+            size="sm"
+          >
             <ListFilter className="mr-2 h-4 w-4" />
             Filter
           </Button>

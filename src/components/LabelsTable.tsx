@@ -157,7 +157,7 @@ const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
         <NewLabelDialog
           scope={scope}
           onSuccess={() => mutate()}
-          Trigger={<Button>Add label</Button>}
+          Trigger={<Button data-testid="add-label-button">Add label</Button>}
         />
       </div>
     </Section>

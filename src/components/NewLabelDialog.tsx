@@ -113,6 +113,7 @@ const NewLabelDialog: FunctionComponent<Props> = ({
                   <FormLabel>Name</FormLabel>
                   <FormControl>
                     <Input
+                      data-testid="label-name-input"
                       required
                       maxLength={LABEL_MAX_LENGTH}
                       placeholder="e.g. production"
@@ -130,6 +131,7 @@ const NewLabelDialog: FunctionComponent<Props> = ({
                   <FormLabel>Description</FormLabel>
                   <FormControl>
                     <Textarea
+                      data-testid="label-description-input"
                       rows={2}
                       maxLength={DESCRIPTION_MAX_LENGTH}
                       placeholder="Optional"
@@ -158,7 +160,11 @@ const NewLabelDialog: FunctionComponent<Props> = ({
                   Cancel
                 </Button>
               </DialogClose>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
+              <Button
+                data-testid="submit-label-button"
+                type="submit"
+                disabled={form.formState.isSubmitting}
+              >
                 {label ? "Save changes" : "Create label"}
               </Button>
             </DialogFooter>
