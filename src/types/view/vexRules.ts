@@ -70,8 +70,10 @@ export type VexRulePrefill = {
 };
 
 // The DTO types eventType as the full VulnEventType union; a VEX rule can only
-// ever carry one of these three.
-export type VexRuleEventType = "accepted" | "falsePositive" | "reopened";
+// ever carry one of these. "comment" comes from synced VEX statements with the
+// status "affected" and leaves the state of the vulnerability as it is.
+export type VexRuleEventType =
+  "accepted" | "falsePositive" | "reopened" | "comment";
 
 export type VexRule = Omit<S["dtos.VEXRule"], "eventType"> & {
   eventType: VexRuleEventType;

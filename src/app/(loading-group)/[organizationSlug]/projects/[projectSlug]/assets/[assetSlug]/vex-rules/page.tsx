@@ -62,6 +62,7 @@ const recommendationFilterOptions = [
       { value: "accepted", label: "Accepted" },
       { value: "falsePositive", label: "False Positive" },
       { value: "reopened", label: "Reopened" },
+      { value: "comment", label: "Comment" },
     ],
   },
 ];
@@ -105,6 +106,7 @@ const filterOptions = [
       { value: "accepted", label: "Accepted" },
       { value: "falsePositive", label: "False Positive" },
       { value: "reopened", label: "Reopened" },
+      { value: "comment", label: "Comment" },
     ],
   },
 ];
