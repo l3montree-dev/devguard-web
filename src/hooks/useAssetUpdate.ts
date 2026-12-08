@@ -22,7 +22,7 @@ export const useAssetUpdate = () => {
       cvssAutomaticTicketThreshold: data.cvssAutomaticTicketThreshold?.[0],
       riskAutomaticTicketThreshold: data.riskAutomaticTicketThreshold?.[0],
     } as Partial<components["schemas"]["dtos.AssetPatchRequest"]>);
-    updateAsset(newAsset);
+    updateAsset((prev) => prev && { ...prev, ...newAsset });
     if (newAsset.slug !== asset.slug) {
       router.push(
         `/${scope.organization}/projects/${scope.projectSlug}/assets/${newAsset.slug}/settings`,
