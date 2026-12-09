@@ -265,6 +265,8 @@ const CompliancePosturesListView: FunctionComponent<Props> = ({
     [vulns?.frameworks],
   );
 
+  const hasNoCatalogs = Boolean(vulns) && frameworks.length === 0;
+
   const filterOptions = useMemo(() => {
     return [
       {
@@ -325,24 +327,26 @@ const CompliancePosturesListView: FunctionComponent<Props> = ({
     <Page title={"Compliance Postures (" + contextName + ")"}>
       <div className="flex flex-row items-center justify-between">
         {asset && <BranchTagSelector branches={branches} tags={tags} />}
-        <div className="ml-auto flex flex-row gap-2">
-          <Button
-            variant="secondary"
-            onClick={() => setShowOscalModal(true)}
-            data-testid="download-oscal-format"
-          >
-            <Download className="mr-2 h-4 w-4" />
-            Download OSCAL
-          </Button>
-          <Button
-            variant="default"
-            onClick={() => openDocumentsModal("catalogs")}
-            data-testid="manage-catalogs-and-components"
-          >
-            <Library className="mr-2 h-4 w-4" />
-            Manage frameworks
-          </Button>
-        </div>
+        {!hasNoCatalogs && (
+          <div className="ml-auto flex flex-row gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => setShowOscalModal(true)}
+              data-testid="download-oscal-format"
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Download OSCAL
+            </Button>
+            <Button
+              variant="default"
+              onClick={() => openDocumentsModal("catalogs")}
+              data-testid="manage-catalogs-and-components"
+            >
+              <Library className="mr-2 h-4 w-4" />
+              Manage frameworks
+            </Button>
+          </div>
+        )}
       </div>
       <OscalDownloadModal
         open={showOscalModal}
@@ -362,182 +366,193 @@ const CompliancePosturesListView: FunctionComponent<Props> = ({
           mutateStats();
         }}
       />
-      <Section
-        forceVertical
-        primaryHeadline
-        title="Compliance Postures Assessment"
-        description="This table shows the compliance postures."
-        className="mb-4 mt-4"
-      >
-        <div className="relative flex flex-col gap-2">
-          <FrameworkSelect frameworks={frameworks} />
-          <ComplianceStats
-            open={stats?.open ?? 0}
-            implemented={stats?.implemented ?? 0}
-            notApplicable={stats?.notApplicable ?? 0}
-            isLoading={statsLoading}
-          />
-
-          <Tabs value={params?.get("state") ?? "open"}>
-            <TabsList>
-              <TabsTrigger onClick={() => push({ state: "open" })} value="open">
-                Open
-              </TabsTrigger>
-              <TabsTrigger
-                onClick={() => push({ state: "closed" })}
-                value="closed"
-              >
-                Resolved
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-          <div className="flex flex-row items-center gap-2">
-            <div className="flex-1 space-y-2">
-              <Filter
-                options={filterOptions}
-                onFilter={handleFilter}
-                onRemoveFilter={removeFilter}
-                onClearAllFilters={clearAllFilters}
-                search={{
-                  onChange: handleSearch,
-                  defaultValue: params?.get("search") ?? "",
-                  placeholder: "Search or filter results...",
-                }}
-              />
-            </div>
-          </div>
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 ">
-            {isLoading && (
-              <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-            )}
-          </div>
-        </div>
-      </Section>
-      {!vulns?.data.length ? (
-        <div>
-          {vulns && frameworks.length === 0 ? (
-            <EmptyParty
-              title="No catalogs activated."
-              description="Activate an OSCAL catalog to track its controls as compliance postures."
-              Button={
-                <Button onClick={() => openDocumentsModal("catalogs")}>
-                  Manage catalogs
-                </Button>
-              }
-            />
-          ) : (
-            <EmptyParty
-              title="No matching results."
-              description="Try adjusting your search or filter to find what you're looking for."
-            />
-          )}
-          <div className="mt-4">{vulns && <CustomPagination {...vulns} />}</div>
-        </div>
+      {hasNoCatalogs ? (
+        <EmptyParty
+          title="No frameworks activated yet"
+          description="Activate an OSCAL catalog (e.g. ISO 27001, BSI IT-Grundschutz) to track its controls as compliance postures. Once activated, you can monitor open and resolved controls, map them to components and export OSCAL documents."
+          Button={
+            <Button
+              onClick={() => openDocumentsModal("catalogs")}
+              data-testid="manage-catalogs-and-components"
+            >
+              <Library className="mr-2 h-4 w-4" />
+              Activate a framework
+            </Button>
+          }
+        />
       ) : (
-        <div>
-          <div>
-            <div className="overflow-hidden rounded-lg border">
-              <div className="overflow-auto">
-                <table className="w-full overflow-x-auto text-sm">
-                  <thead className="border-b bg-card text-foreground">
-                    {table.getHeaderGroups().map((headerGroup) => (
-                      <tr key={headerGroup.id}>
-                        {headerGroup.headers.map((header) => (
-                          <th
-                            className="cursor-pointer whitespace-nowrap break-normal p-4 text-left"
-                            onClick={
-                              header.column.columnDef.enableSorting
-                                ? header.column.getToggleSortingHandler()
-                                : undefined
-                            }
-                            key={header.id}
-                          >
-                            <div className="flex flex-row items-center gap-2">
-                              {header.isPlaceholder
-                                ? null
-                                : flexRender(
-                                    header.column.columnDef.header,
-                                    header.getContext(),
-                                  )}
-                              {header.column.columnDef.enableSorting && (
-                                <SortingCaret
-                                  sortDirection={header.column.getIsSorted()}
-                                />
-                              )}
-                            </div>
-                          </th>
-                        ))}
-                      </tr>
-                    ))}
-                  </thead>
-                  <tbody className="text-sm text-foreground">
-                    {isLoading &&
-                      vulns?.data.length === 0 &&
-                      Array.from(Array(10).keys()).map((el, i, arr) => (
-                        <tr
-                          className={classNames(
-                            "relative cursor-pointer align-top transition-all",
-                            i === arr.length - 1 ? "" : "border-b",
-                            i % 2 !== 0 && "bg-card/50",
-                          )}
-                          key={el}
-                        >
-                          <td className="p-4">
-                            <Skeleton className="w-1/2 h-[20px]" />
-                          </td>
-                          <td className="p-4">
-                            <Skeleton className="w-full h-[20px]" />
-                          </td>
-                          <td className="p-4">
-                            <Skeleton className="w-1/2 h-[20px]" />
-                          </td>
-                          <td className="p-4">
-                            <Skeleton className="w-1/2 h-[20px]" />
-                          </td>
-                          <td className="p-4">
-                            <Skeleton className="w-1/2 h-[20px]" />
-                          </td>
-                        </tr>
-                      ))}
-                    {table.getRowModel().rows.map((row, i, arr) => (
-                      <tr
-                        onClick={() =>
-                          router?.push(
-                            pathname + "/" + row.original.controlHash,
-                          )
-                        }
-                        className={classNames(
-                          "relative cursor-pointer align-center transition-all",
-                          i === arr.length - 1 ? "" : "border-b",
-                          i % 2 != 0 && "bg-card/50",
-                          "hover:bg-muted",
-                        )}
-                        key={row.original.controlHash}
-                        data-testid="compliance-posture-row"
-                        data-control-hash={row.original.controlHash}
-                        data-framework-control-ids={row.original.frameworkControlIds?.join(
-                          " ",
-                        )}
-                      >
-                        {row.getVisibleCells().map((cell) => (
-                          <td className="p-4" key={cell.id}>
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext(),
-                            )}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+        <>
+          <Section
+            forceVertical
+            primaryHeadline
+            title="Compliance Postures Assessment"
+            description="This table shows the compliance postures."
+            className="mb-4 mt-4"
+          >
+            <div className="relative flex flex-col gap-2">
+              <FrameworkSelect frameworks={frameworks} />
+              <ComplianceStats
+                open={stats?.open ?? 0}
+                implemented={stats?.implemented ?? 0}
+                notApplicable={stats?.notApplicable ?? 0}
+                isLoading={statsLoading}
+              />
+
+              <Tabs value={params?.get("state") ?? "open"}>
+                <TabsList>
+                  <TabsTrigger
+                    onClick={() => push({ state: "open" })}
+                    value="open"
+                  >
+                    Open
+                  </TabsTrigger>
+                  <TabsTrigger
+                    onClick={() => push({ state: "closed" })}
+                    value="closed"
+                  >
+                    Resolved
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <div className="flex flex-row items-center gap-2">
+                <div className="flex-1 space-y-2">
+                  <Filter
+                    options={filterOptions}
+                    onFilter={handleFilter}
+                    onRemoveFilter={removeFilter}
+                    onClearAllFilters={clearAllFilters}
+                    search={{
+                      onChange: handleSearch,
+                      defaultValue: params?.get("search") ?? "",
+                      placeholder: "Search or filter results...",
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="absolute right-2 top-1/2 -translate-y-1/2 ">
+                {isLoading && (
+                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                )}
               </div>
             </div>
-            <div className="mt-4">
-              {vulns && <CustomPagination {...vulns} />}
+          </Section>
+          {!vulns?.data.length ? (
+            <div>
+              <EmptyParty
+                title="No matching results."
+                description="Try adjusting your search or filter to find what you're looking for."
+              />
+              <div className="mt-4">
+                {vulns && <CustomPagination {...vulns} />}
+              </div>
             </div>
-          </div>
-        </div>
+          ) : (
+            <div>
+              <div>
+                <div className="overflow-hidden rounded-lg border">
+                  <div className="overflow-auto">
+                    <table className="w-full overflow-x-auto text-sm">
+                      <thead className="border-b bg-card text-foreground">
+                        {table.getHeaderGroups().map((headerGroup) => (
+                          <tr key={headerGroup.id}>
+                            {headerGroup.headers.map((header) => (
+                              <th
+                                className="cursor-pointer whitespace-nowrap break-normal p-4 text-left"
+                                onClick={
+                                  header.column.columnDef.enableSorting
+                                    ? header.column.getToggleSortingHandler()
+                                    : undefined
+                                }
+                                key={header.id}
+                              >
+                                <div className="flex flex-row items-center gap-2">
+                                  {header.isPlaceholder
+                                    ? null
+                                    : flexRender(
+                                        header.column.columnDef.header,
+                                        header.getContext(),
+                                      )}
+                                  {header.column.columnDef.enableSorting && (
+                                    <SortingCaret
+                                      sortDirection={header.column.getIsSorted()}
+                                    />
+                                  )}
+                                </div>
+                              </th>
+                            ))}
+                          </tr>
+                        ))}
+                      </thead>
+                      <tbody className="text-sm text-foreground">
+                        {isLoading &&
+                          vulns?.data.length === 0 &&
+                          Array.from(Array(10).keys()).map((el, i, arr) => (
+                            <tr
+                              className={classNames(
+                                "relative cursor-pointer align-top transition-all",
+                                i === arr.length - 1 ? "" : "border-b",
+                                i % 2 !== 0 && "bg-card/50",
+                              )}
+                              key={el}
+                            >
+                              <td className="p-4">
+                                <Skeleton className="w-1/2 h-[20px]" />
+                              </td>
+                              <td className="p-4">
+                                <Skeleton className="w-full h-[20px]" />
+                              </td>
+                              <td className="p-4">
+                                <Skeleton className="w-1/2 h-[20px]" />
+                              </td>
+                              <td className="p-4">
+                                <Skeleton className="w-1/2 h-[20px]" />
+                              </td>
+                              <td className="p-4">
+                                <Skeleton className="w-1/2 h-[20px]" />
+                              </td>
+                            </tr>
+                          ))}
+                        {table.getRowModel().rows.map((row, i, arr) => (
+                          <tr
+                            onClick={() =>
+                              router?.push(
+                                pathname + "/" + row.original.controlHash,
+                              )
+                            }
+                            className={classNames(
+                              "relative cursor-pointer align-center transition-all",
+                              i === arr.length - 1 ? "" : "border-b",
+                              i % 2 != 0 && "bg-card/50",
+                              "hover:bg-muted",
+                            )}
+                            key={row.original.controlHash}
+                            data-testid="compliance-posture-row"
+                            data-control-hash={row.original.controlHash}
+                            data-framework-control-ids={row.original.frameworkControlIds?.join(
+                              " ",
+                            )}
+                          >
+                            {row.getVisibleCells().map((cell) => (
+                              <td className="p-4" key={cell.id}>
+                                {flexRender(
+                                  cell.column.columnDef.cell,
+                                  cell.getContext(),
+                                )}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div className="mt-4">
+                  {vulns && <CustomPagination {...vulns} />}
+                </div>
+              </div>
+            </div>
+          )}
+        </>
       )}
     </Page>
   );
