@@ -57,6 +57,7 @@ const getPaginationData = (currentPage: number, totalPages: number) => {
 };
 
 interface Props extends Paged<any> {
+  // for a list paging with local state, by default the page is a query param
   onPageChange?: (page: number) => void;
 }
 const CustomPagination: FunctionComponent<Props> = ({

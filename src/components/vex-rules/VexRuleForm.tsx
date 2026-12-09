@@ -4,9 +4,10 @@
 "use client";
 
 import CelCodeBlock from "@/components/common/CelCodeBlock";
+import { PathChip, PathConnector } from "@/components/common/DependencyPath";
 import Purl from "@/components/common/Purl";
 import { classNames } from "@/utils/common";
-import { ChevronDown, ChevronRight, Scissors } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Fragment, useMemo } from "react";
 import type { FunctionComponent } from "react";
@@ -33,57 +34,6 @@ const MarkdownEditor = dynamic(
     ssr: false,
   },
 );
-
-const PathChip: FunctionComponent<{
-  label: string;
-  vulnerable?: boolean;
-  // The rule cut the path above this node, so it is no longer reachable.
-  dismissed?: boolean;
-}> = ({ label, vulnerable, dismissed }) => {
-  return (
-    <span
-      className={classNames(
-        "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-sm",
-        dismissed
-          ? "border-dashed border-muted-foreground/30 text-muted-foreground/70 line-through"
-          : vulnerable
-            ? "border-destructive/40 text-destructive"
-            : "border-muted-foreground/40 text-foreground",
-      )}
-    >
-      <Purl purl={label} variant="compact" showQualifiers={false} />
-    </span>
-  );
-};
-
-// The connector between two path nodes: a plain arrow, a dimmed arrow (past the
-// cut), or a scissors "cut" mark where the rule severs the path.
-const PathConnector: FunctionComponent<{
-  cut?: boolean;
-  dimmed?: boolean;
-  title?: string;
-}> = ({ cut, dimmed, title }) => {
-  if (cut) {
-    return (
-      <span
-        title={title}
-        className="inline-flex items-center gap-0.5 text-destructive"
-      >
-        <span className="h-px w-2 border-t border-dashed border-destructive/60" />
-        <Scissors className="h-3.5 w-3.5" />
-        <span className="h-px w-2 border-t border-dashed border-destructive/60" />
-      </span>
-    );
-  }
-  return (
-    <ChevronRight
-      className={classNames(
-        "h-3 w-3 shrink-0",
-        dimmed ? "text-muted-foreground/40" : "text-muted-foreground",
-      )}
-    />
-  );
-};
 
 interface VexRuleFormProps {
   scope: AssetScope;

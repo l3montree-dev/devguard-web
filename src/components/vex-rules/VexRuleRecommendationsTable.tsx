@@ -5,7 +5,7 @@
 
 import CustomPagination from "@/components/common/CustomPagination";
 import SortingCaret from "@/components/common/SortingCaret";
-import { Button } from "@/components/ui/button";
+import { AsyncButton, Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import useTable, { createAppColumnHelper } from "@/hooks/useTable";
 import type { TableColumnDef } from "@/hooks/useTable";
@@ -13,15 +13,23 @@ import type { Paged } from "@/types/view/pagination";
 import type { VexRuleRecommendation } from "@/types/view/vexRules";
 import { classNames } from "@/utils/common";
 import { flexRender } from "@tanstack/react-table";
-import { VerifiedIcon } from "lucide-react";
+import { useState } from "react";
 import type { FunctionComponent } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import VexRuleRecommendationCard from "./VexRuleRecommendationCard";
+import { VexConfidenceBadge, VexDatasetBadge } from "./VexDatasetBadge";
 import VexRuleResult from "./VexRuleResult";
 
 interface VexRuleRecommendationsTableProps {
   recommendations: Paged<VexRuleRecommendation>;
   isLoading?: boolean;
   hidePagination?: boolean;
-  onCreateRule: (recommendation: VexRuleRecommendation) => void;
+  onCreateRule: (recommendation: VexRuleRecommendation) => Promise<void>;
 }
 
 const columnHelper = createAppColumnHelper<VexRuleRecommendation>();
@@ -57,6 +65,7 @@ const VexRuleRecommendationsTable: FunctionComponent<
     columnsDef,
     data: recommendations.data,
   });
+  const [selected, setSelected] = useState<VexRuleRecommendation>();
 
   return (
     <div>
@@ -120,11 +129,19 @@ const VexRuleRecommendationsTable: FunctionComponent<
                   ))
                 : table.getRowModel().rows.map((row, index) => {
                     const recommendation = row.original;
+                    // A session recommendation goes straight to the create
+                    // dialog, a stored one is shown first since accepting it
+                    // creates the rule right away.
+                    const opensDialog = !recommendation.id;
                     return (
                       <tr
                         data-testid="vex-rule-recommendation-row"
                         key={row.id}
-                        onClick={() => onCreateRule(recommendation)}
+                        onClick={() =>
+                          opensDialog
+                            ? onCreateRule(recommendation)
+                            : setSelected(recommendation)
+                        }
                         className={classNames(
                           "cursor-pointer border-b transition-colors last:border-0 hover:bg-muted/50",
                           index % 2 !== 0 && "bg-card/50",
@@ -136,15 +153,17 @@ const VexRuleRecommendationsTable: FunctionComponent<
                               Created by your organization
                             </span>
                           )}
-                          {recommendation.type === "upstream" && (
-                            <span className="flex flex-row items-center gap-1 text-xs text-muted-foreground">
-                              <VerifiedIcon size={14} /> Synced from official
-                              sources
-                              {recommendation.source && (
-                                <span>({recommendation.source})</span>
-                              )}
-                            </span>
-                          )}
+                          {recommendation.type !== "session" &&
+                            recommendation.source && (
+                              <span className="mb-1 flex flex-row flex-wrap items-center gap-1.5">
+                                <VexDatasetBadge
+                                  dataset={recommendation.source}
+                                />
+                                <VexConfidenceBadge
+                                  confidence={recommendation.confidence}
+                                />
+                              </span>
+                            )}
                           <span className="block truncate font-medium">
                             {recommendation.title}
                           </span>
@@ -162,10 +181,23 @@ const VexRuleRecommendationsTable: FunctionComponent<
                             }
                           />
                         </td>
-                        <td className="p-4">
-                          <Button size="sm" variant="secondary">
-                            Create rule
-                          </Button>
+                        <td
+                          className="p-4"
+                          onClick={(e) => !opensDialog && e.stopPropagation()}
+                        >
+                          {opensDialog ? (
+                            <Button size="sm" variant="secondary">
+                              Create rule
+                            </Button>
+                          ) : (
+                            <AsyncButton
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => onCreateRule(recommendation)}
+                            >
+                              Accept
+                            </AsyncButton>
+                          )}
                         </td>
                       </tr>
                     );
@@ -179,6 +211,25 @@ const VexRuleRecommendationsTable: FunctionComponent<
           )}
         </div>
       </div>
+      <Dialog
+        open={selected !== undefined}
+        onOpenChange={(open) => !open && setSelected(undefined)}
+      >
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>VEX rule recommendation</DialogTitle>
+          </DialogHeader>
+          {selected && (
+            <VexRuleRecommendationCard
+              recommendation={selected}
+              onCreateRule={async () => {
+                await onCreateRule(selected);
+                setSelected(undefined);
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

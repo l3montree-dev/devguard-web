@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Link2 } from "lucide-react";
 import type { FunctionComponent } from "react";
+import { VexDatasetBadge } from "./VexDatasetBadge";
 
 // What the backend stamps on rules created here; anything else is the upstream URL.
 const MANUAL_VEX_SOURCE = "manual";
@@ -16,10 +17,17 @@ const MANUAL_VEX_SOURCE = "manual";
 export const isManualVexRule = (vexSource: string): boolean =>
   vexSource === MANUAL_VEX_SOURCE;
 
-/** Own rules need no adornment; synced ones reveal their URL on hover. */
-const VexRuleSourceBadge: FunctionComponent<{ vexSource: string }> = ({
-  vexSource,
-}) => {
+/**
+ * Own rules need no adornment, synced ones reveal their URL on hover. A rule
+ * copied from a recommendation carries the name of its dataset as source.
+ */
+const VexRuleSourceBadge: FunctionComponent<{
+  vexSource: string;
+  recommended?: boolean;
+}> = ({ vexSource, recommended }) => {
+  if (recommended) {
+    return <VexDatasetBadge dataset={vexSource} />;
+  }
   if (isManualVexRule(vexSource)) {
     return <span className="text-xs text-muted-foreground">Own rule</span>;
   }
