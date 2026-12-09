@@ -711,6 +711,47 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/admin/statistics/malicious-packages/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get malicious packages across the instance */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_MaliciousPackage"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/statistics/usage/": {
     parameters: {
       query?: never;
@@ -1044,6 +1085,81 @@ export interface paths {
         };
       };
     };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/compliance-components/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List all compliance components */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/compliance-components/{complianceComponentID}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get compliance component details */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Compliance component ID */
+          complianceComponentID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1836,14 +1952,14 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/oauth2/gitlab/{integrationName}": {
+  "/oauth2/gitlab/callback/{integrationName}": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** GitLab OAuth2 login */
+    /** GitLab OAuth2 callback */
     get: {
       parameters: {
         query?: never;
@@ -1873,14 +1989,14 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/oauth2/gitlab/callback/{integrationName}": {
+  "/oauth2/gitlab/{integrationName}": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** GitLab OAuth2 callback */
+    /** GitLab OAuth2 login */
     get: {
       parameters: {
         query?: never;
@@ -2059,167 +2175,6 @@ export interface paths {
     };
     trace?: never;
   };
-  "/organizations/{organization}/compliance-components/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the compliance components which apply to the organization */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/compliance-components/{complianceComponentID}/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get compliance component details */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Compliance component ID */
-          complianceComponentID: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/compliance-components/definitions/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Upload a component definition for the organization */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-        };
-        cookie?: never;
-      };
-      /** @description OSCAL component definition */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["controllers.saveComponentDefinitionRequest"];
-        };
-      };
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/compliance-components/definitions/{name}/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Remove a component definition from the organization */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Component definition name */
-          name: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/organizations/{organization}/compliance-postures": {
     parameters: {
       query?: never;
@@ -2254,232 +2209,6 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/compliance-postures/{controlHash}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get compliance posture for a control */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Control hash */
-          controlHash: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.CompliancePostureWithDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Create a compliance posture event */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Control hash */
-          controlHash: string;
-        };
-        cookie?: never;
-      };
-      /** @description Event data */
-      requestBody: {
-        content: {
-          "application/json": {
-            justification?: string;
-            status?: string;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.CompliancePostureWithDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/compliance-postures/{controlHash}/components/{complianceComponentID}/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Create a compliance statement for a component */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Control hash */
-          controlHash: string;
-          /** @description Compliance component ID */
-          complianceComponentID: string;
-        };
-        cookie?: never;
-      };
-      /** @description Request body */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["controllers.statementPayload"];
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.ComplianceComponentImplementsControlStatement"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/compliance-postures/catalogs/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the catalogs which apply to the organization */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.ScopeFramework"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Activate or upload a catalog for the organization */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-        };
-        cookie?: never;
-      };
-      /** @description OSCAL catalog */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["controllers.saveCatalogRequest"];
-        };
-      };
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/compliance-postures/catalogs/{name}/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Remove a catalog from the organization */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Catalog name */
-          name: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
     options?: never;
     head?: never;
     patch?: never;
@@ -2634,6 +2363,128 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/compliance-postures/{frameworkControlID}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get compliance posture for a framework control */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Framework Control ID */
+          frameworkControlID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.CompliancePostureWithDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create a compliance posture event */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Framework Control ID */
+          frameworkControlID: string;
+        };
+        cookie?: never;
+      };
+      /** @description Event data */
+      requestBody: {
+        content: {
+          "application/json": {
+            justification?: string;
+            status?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.CompliancePostureWithDetails"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/compliance-postures/{frameworkControlID}/components/{complianceComponentID}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create a compliance statement for a component */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Framework control ID */
+          frameworkControlID: string;
+          /** @description Compliance component ID */
+          complianceComponentID: string;
+        };
+        cookie?: never;
+      };
+      /** @description Request body */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["controllers.statementPayload"];
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.ComplianceComponentImplementsControlStatement"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/components": {
     parameters: {
       query?: never;
@@ -2651,6 +2502,10 @@ export interface paths {
           pageSize?: number;
           /** @description Search term */
           search?: string;
+          /** @description Label texts, only artifacts which have all of them are searched, without labels all artifacts */
+          labels?: string[];
+          /** @description Sort query, e.g. sort[contact]=asc, sortable: dependencyPurl, artifactName, contact */
+          sort?: string;
         };
         header?: never;
         path: {
@@ -2989,19 +2844,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/dependency-vulns": {
+  "/organizations/{organization}/dependency-vulns/": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** List dependency vulnerabilities by organization */
+    /** Search the dependency vulnerabilities of the labeled artifacts in an organization */
     get: {
       parameters: {
         query?: {
-          /** @description Search term */
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+          /** @description CVE id or an alias of it */
           search?: string;
+          /** @description Label texts, only artifacts which have all of them are searched, without labels all artifacts */
+          labels?: string[];
+          /** @description Sort query, e.g. sort[state]=asc, sortable: cveID, artifactName, contact, state */
+          sort?: string;
         };
         header?: never;
         path: {
@@ -3018,7 +2881,155 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": Record<string, never>;
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_DependencyVulnInArtifact"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/devguard-secrets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List organization secrets */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.SecretDTO"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create organization secret */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      /** @description Request body */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.SecretCreateRequest"];
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.SecretDTO"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/devguard-secrets/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete organization secret */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Secret ID */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export organization
+     * @description Exports the organization with all its projects and assets as an archive which can be imported into another DevGuard instance.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Export archive */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/x-tar": Record<string, never>;
           };
         };
       };
@@ -3115,45 +3126,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/integrations/gitlab/{gitlab_integration_id}/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Delete a GitLab integration access token */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description GitLab integration ID */
-          gitlab_integration_id: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/organizations/{organization}/integrations/gitlab/test-and-save/": {
     parameters: {
       query?: never;
@@ -3202,7 +3174,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/integrations/jira/{jira_integration_id}/": {
+  "/organizations/{organization}/integrations/gitlab/{gitlab_integration_id}/": {
     parameters: {
       query?: never;
       header?: never;
@@ -3212,7 +3184,7 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    /** Delete a Jira integration access token */
+    /** Delete a GitLab integration access token */
     delete: {
       parameters: {
         query?: never;
@@ -3220,8 +3192,8 @@ export interface paths {
         path: {
           /** @description Organization slug */
           organization: string;
-          /** @description Jira integration ID */
-          jira_integration_id: string;
+          /** @description GitLab integration ID */
+          gitlab_integration_id: string;
         };
         cookie?: never;
       };
@@ -3290,6 +3262,229 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/integrations/jira/{jira_integration_id}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete a Jira integration access token */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Jira integration ID */
+          jira_integration_id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/integrations/redmine/test-and-save/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Test and save Redmine integration credentials */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      /** @description Redmine credentials */
+      requestBody: {
+        content: {
+          "application/json": {
+            name?: string;
+            token?: string;
+            tracker?: string;
+            url?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.RedmineIntegration"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/integrations/redmine/{redmine_integration_id}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete a Redmine integration access token */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Redmine integration ID */
+          redmine_integration_id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/integrations/redmine/{redmine_integration_id}/properties/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve Redmine integration properties (trackers, statuses, priorities) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Redmine integration ID */
+          redmine_integration_id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.RedmineIntegrationProperties"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/integrations/redmine/{redmine_integration_id}/settings/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update Redmine integration settings */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Redmine integration ID */
+          redmine_integration_id: string;
+        };
+        cookie?: never;
+      };
+      /** @description Redmine integration settings */
+      requestBody: {
+        content: {
+          "application/json": {
+            closeStatus?: number;
+            criticalPriority?: number;
+            defaultStatus?: number;
+            highPriority?: number;
+            lowPriority?: number;
+            mediumPriority?: number;
+            mermaidIntegration?: string;
+            tracker?: number;
+          };
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.RedmineIntegration"];
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/integrations/repositories": {
     parameters: {
       query?: never;
@@ -3324,75 +3519,6 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/integrations/webhook/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** Update webhook integration (org) */
-    put: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Webhook ID */
-          id: string;
-        };
-        cookie?: never;
-      };
-      /** @description Webhook data */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["dtos.WebhookUpdateRequest"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.WebhookIntegration"];
-          };
-        };
-      };
-    };
-    post?: never;
-    /** Delete webhook integration (org) */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Webhook ID */
-          id: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
     options?: never;
     head?: never;
     patch?: never;
@@ -3489,6 +3615,75 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/integrations/webhook/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update webhook integration (org) */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Webhook ID */
+          id: string;
+        };
+        cookie?: never;
+      };
+      /** @description Webhook data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.WebhookUpdateRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.WebhookIntegration"];
+          };
+        };
+      };
+    };
+    post?: never;
+    /** Delete webhook integration (org) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Webhook ID */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/invitation/{ID}": {
     parameters: {
       query?: never;
@@ -3509,6 +3704,154 @@ export interface paths {
           organization: string;
           /** @description Invitation ID */
           ID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/labels/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List labels on organization level */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.Label"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create label */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug (project and asset level) */
+          projectSlug: string;
+          /** @description Asset slug (asset level) */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description Label data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.LabelRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.Label"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/labels/{labelID}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update label */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug (project and asset level) */
+          projectSlug: string;
+          /** @description Asset slug (asset level) */
+          assetSlug: string;
+          /** @description Label ID */
+          labelID: string;
+        };
+        cookie?: never;
+      };
+      /** @description Label data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.LabelRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.Label"];
+          };
+        };
+      };
+    };
+    post?: never;
+    /** Delete label */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug (project and asset level) */
+          projectSlug: string;
+          /** @description Asset slug (asset level) */
+          assetSlug: string;
+          /** @description Label ID */
+          labelID: string;
         };
         cookie?: never;
       };
@@ -4094,6 +4437,52 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/search/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Search projects with sub-projects and assets */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Search query */
+          search?: string;
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_Project"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}": {
     parameters: {
       query?: never;
@@ -4447,299 +4836,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/compliance-components/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the compliance components which apply to the asset */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/compliance-components/{complianceComponentID}/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get compliance component details */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-          /** @description Compliance component ID */
-          complianceComponentID: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/compliance-components/definitions/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Upload a component definition for the asset */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-        };
-        cookie?: never;
-      };
-      /** @description OSCAL component definition */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["controllers.saveComponentDefinitionRequest"];
-        };
-      };
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/compliance-components/definitions/{name}/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Remove a component definition from the asset */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-          /** @description Component definition name */
-          name: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/compliance-postures/catalogs/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the catalogs which apply to the asset */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.ScopeFramework"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Activate or upload a catalog for the asset */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-        };
-        cookie?: never;
-      };
-      /** @description OSCAL catalog */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["controllers.saveCatalogRequest"];
-        };
-      };
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/compliance-postures/catalogs/{name}/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Remove a catalog from the asset */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-          /** @description Catalog name */
-          name: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/compliance/{policy}": {
     parameters: {
       query?: never;
@@ -4996,6 +5092,92 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/csaf/white/changes.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get CSAF changes CSV */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": string;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/csaf/white/index.txt": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get CSAF index file */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": string;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/csaf/white/{year}": {
     parameters: {
       query?: never;
@@ -5075,92 +5257,6 @@ export interface paths {
             [name: string]: unknown;
           };
           content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/csaf/white/changes.csv": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get CSAF changes CSV */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": string;
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/csaf/white/index.txt": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get CSAF index file */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": string;
-          };
         };
       };
     };
@@ -5256,6 +5352,170 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/devguard-secrets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List repository secrets */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.SecretDTO"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create repository secret */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description Request body */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.SecretCreateRequest"];
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.SecretDTO"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/devguard-secrets/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete repository secret */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Secret ID */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export asset
+     * @description Exports the asset as an archive which can be imported into another DevGuard instance.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Export archive */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/x-tar": Record<string, never>;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/external-references": {
     parameters: {
       query?: never;
@@ -5331,6 +5591,47 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/external-references/sync": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sync external sources for all artifacts of an asset version */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/external-references/{url}": {
     parameters: {
       query?: never;
@@ -5369,47 +5670,6 @@ export interface paths {
         };
       };
     };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/external-references/sync": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Sync external sources for all artifacts of an asset version */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -5542,6 +5802,334 @@ export interface paths {
       };
     };
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/integrations/webhook/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Test webhook integration (asset) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description Test webhook data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.WebhookTestRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              message?: string;
+              payloadType?: string;
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/integrations/webhook/test-and-save": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create webhook integration (asset) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description Webhook data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.WebhookCreateRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.WebhookIntegration"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/integrations/webhook/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update webhook integration (asset) */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Webhook ID */
+          id: string;
+        };
+        cookie?: never;
+      };
+      /** @description Webhook data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.WebhookUpdateRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.WebhookIntegration"];
+          };
+        };
+      };
+    };
+    post?: never;
+    /** Delete webhook integration (asset) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Webhook ID */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/labels/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List labels on asset level */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.Label"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create label */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug (project and asset level) */
+          projectSlug: string;
+          /** @description Asset slug (asset level) */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description Label data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.LabelRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.Label"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/labels/{labelID}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update label */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug (project and asset level) */
+          projectSlug: string;
+          /** @description Asset slug (asset level) */
+          assetSlug: string;
+          /** @description Label ID */
+          labelID: string;
+        };
+        cookie?: never;
+      };
+      /** @description Label data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.LabelRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.Label"];
+          };
+        };
+      };
+    };
+    post?: never;
+    /** Delete label */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug (project and asset level) */
+          projectSlug: string;
+          /** @description Asset slug (asset level) */
+          assetSlug: string;
+          /** @description Label ID */
+          labelID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
     options?: never;
     head?: never;
     patch?: never;
@@ -6671,6 +7259,108 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/artifacts/{artifactName}/labels/attach/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Attach label to artifact */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Asset version slug */
+          assetVersionSlug: string;
+          /** @description Artifact name */
+          artifactName: string;
+        };
+        cookie?: never;
+      };
+      /** @description Label data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.AttachLabelRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.Label"][];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/artifacts/{artifactName}/labels/detach/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Detach label from artifact */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Asset version slug */
+          assetVersionSlug: string;
+          /** @description Artifact name */
+          artifactName: string;
+        };
+        cookie?: never;
+      };
+      /** @description Label data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.AttachLabelRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/artifacts/{artifactName}/openvex.json/": {
     parameters: {
       query?: never;
@@ -7180,146 +7870,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/compliance-postures/{controlHash}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get compliance posture for a control */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-          /** @description Asset version slug */
-          assetVersionSlug: string;
-          /** @description Control hash */
-          controlHash: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.CompliancePostureWithDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Create a compliance posture event */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-          /** @description Asset version slug */
-          assetVersionSlug: string;
-          /** @description Control hash */
-          controlHash: string;
-        };
-        cookie?: never;
-      };
-      /** @description Event data */
-      requestBody: {
-        content: {
-          "application/json": {
-            justification?: string;
-            status?: string;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.CompliancePostureWithDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/compliance-postures/{controlHash}/components/{complianceComponentID}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Create a compliance statement for a component */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-          /** @description Asset version slug */
-          assetVersionSlug: string;
-          /** @description Control hash */
-          controlHash: string;
-          /** @description Compliance component ID */
-          complianceComponentID: string;
-        };
-        cookie?: never;
-      };
-      /** @description Request body */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["controllers.statementPayload"];
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.ComplianceComponentImplementsControlStatement"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/compliance-postures/components/{statementID}": {
     parameters: {
       query?: never;
@@ -7487,6 +8037,146 @@ export interface paths {
     };
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/compliance-postures/{frameworkControlID}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get compliance posture for a framework control */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Asset version slug */
+          assetVersionSlug: string;
+          /** @description Framework Control ID */
+          frameworkControlID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.CompliancePostureWithDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create a compliance posture event */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Asset version slug */
+          assetVersionSlug: string;
+          /** @description Framework Control ID */
+          frameworkControlID: string;
+        };
+        cookie?: never;
+      };
+      /** @description Event data */
+      requestBody: {
+        content: {
+          "application/json": {
+            justification?: string;
+            status?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.CompliancePostureWithDetails"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/compliance-postures/{frameworkControlID}/components/{complianceComponentID}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create a compliance statement for a component */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Asset version slug */
+          assetVersionSlug: string;
+          /** @description Framework control ID */
+          frameworkControlID: string;
+          /** @description Compliance component ID */
+          complianceComponentID: string;
+        };
+        cookie?: never;
+      };
+      /** @description Request body */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["controllers.statementPayload"];
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.ComplianceComponentImplementsControlStatement"];
+          };
+        };
+      };
+    };
     delete?: never;
     options?: never;
     head?: never;
@@ -7733,6 +8423,56 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/dependency-vulns/batch": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Batch create vulnerability events */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Asset version slug */
+          assetVersionSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description Request body */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.BatchDependencyVulnStatusRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.DetailedDependencyVuln"][];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/dependency-vulns/{dependencyVulnID}": {
     parameters: {
       query?: never;
@@ -7964,56 +8704,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/dependency-vulns/batch": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Batch create vulnerability events */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-          /** @description Asset version slug */
-          assetVersionSlug: string;
-        };
-        cookie?: never;
-      };
-      /** @description Request body */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["dtos.BatchDependencyVulnStatusRequest"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.DetailedDependencyVuln"][];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/events": {
     parameters: {
       query?: never;
@@ -8151,6 +8841,56 @@ export interface paths {
     };
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/first-party-vulns/batch": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Batch update first-party vulnerability states */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Asset version slug */
+          assetVersionSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description Request body */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.BatchFirstPartyVulnStatusRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.DetailedFirstPartyVuln"][];
+          };
+        };
+      };
+    };
     delete?: never;
     options?: never;
     head?: never;
@@ -8331,56 +9071,6 @@ export interface paths {
           };
           content: {
             "application/json": components["schemas"]["dtos.DetailedFirstPartyVuln"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/first-party-vulns/batch": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Batch update first-party vulnerability states */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-          /** @description Asset version slug */
-          assetVersionSlug: string;
-        };
-        cookie?: never;
-      };
-      /** @description Request body */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["dtos.BatchFirstPartyVulnStatusRequest"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.DetailedFirstPartyVuln"][];
           };
         };
       };
@@ -9090,6 +9780,53 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/vex-rules/recommendations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get crowdsourced VEX recommendations for all vulns of an asset */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              [
+                key: string
+              ]: components["schemas"]["dtos.VexRuleRecommendation"];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/vex.json/": {
     parameters: {
       query?: never;
@@ -9129,6 +9866,54 @@ export interface paths {
     };
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/retention-policy/test/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Test an asset version retention policy against the current asset versions without deleting anything */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description Retention policy to test */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.TestAssetVersionRetentionPolicyRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.TestAssetVersionRetentionPolicyResponse"];
+          };
+        };
+      };
+    };
     delete?: never;
     options?: never;
     head?: never;
@@ -9420,14 +10205,17 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/{ruleId}": {
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/datasets": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** Get a VEX rule */
+    /**
+     * List VEX datasets
+     * @description Lists the datasets whose rules are recommended to the assets of this instance.
+     */
     get: {
       parameters: {
         query?: never;
@@ -9439,8 +10227,6 @@ export interface paths {
           projectSlug: string;
           /** @description Asset slug */
           assetSlug: string;
-          /** @description Rule ID */
-          ruleId: string;
         };
         cookie?: never;
       };
@@ -9452,17 +10238,37 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["dtos.VEXRule"];
+            "application/json": components["schemas"]["dtos.VEXDataset"][];
           };
         };
       };
     };
     put?: never;
     post?: never;
-    /** Delete a VEX rule */
-    delete: {
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/datasets/{dataset}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the rules of a VEX dataset */
+    get: {
       parameters: {
-        query?: never;
+        query?: {
+          /** @description Page number (default: 1) */
+          page?: number;
+          /** @description Page size (default: 10, max: 100) */
+          pageSize?: number;
+          /** @description Search term for the vulnerability or purl */
+          search?: string;
+        };
         header?: never;
         path: {
           /** @description Organization slug */
@@ -9471,22 +10277,32 @@ export interface paths {
           projectSlug: string;
           /** @description Asset slug */
           assetSlug: string;
-          /** @description Rule ID */
-          ruleId: string;
+          /** @description Dataset name */
+          dataset: string;
         };
         cookie?: never;
       };
       requestBody?: never;
       responses: {
-        /** @description No Content */
-        204: {
+        /** @description OK */
+        200: {
           headers: {
             [name: string]: unknown;
           };
-          content?: never;
+          content: {
+            "application/json": {
+              data?: components["schemas"]["dtos.DatasetVEXRule"][];
+              page?: number;
+              pageSize?: number;
+              total?: number;
+            };
+          };
         };
       };
     };
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -9598,6 +10414,116 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/recommendations/{recommendationId}/accept": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Accept a VEX rule recommendation
+     * @description Copies the dataset rule of the recommendation into the rules of the asset, like the automatic apply does. A rule that exists already is returned unchanged.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Recommendation ID */
+          recommendationId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.VEXRule"];
+          };
+        };
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.VEXRule"];
+          };
+        };
+        /** @description Recommendation not found */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/sources": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the sources of the VEX rules of an asset
+     * @description Groups the rules of the asset by their source, an uploaded VEX document, an upstream URL or, for recommended rules, a dataset. Manual rules are left out.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.VEXRuleSource"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/test": {
     parameters: {
       query?: never;
@@ -9648,6 +10574,112 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/{ruleId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a VEX rule */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Rule ID */
+          ruleId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.VEXRule"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    /** Delete a VEX rule */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Rule ID */
+          ruleId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    /** Enable or disable a VEX rule */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Rule ID */
+          ruleId: string;
+        };
+        cookie?: never;
+      };
+      /** @description Rule data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.UpdateVEXRuleRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.VEXRule"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/compliance": {
     parameters: {
       query?: never;
@@ -9689,175 +10721,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/compliance-components/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the compliance components which apply to the project */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/compliance-components/{complianceComponentID}/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get compliance component details */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Compliance component ID */
-          complianceComponentID: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/compliance-components/definitions/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Upload a component definition for the project */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-        };
-        cookie?: never;
-      };
-      /** @description OSCAL component definition */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["controllers.saveComponentDefinitionRequest"];
-        };
-      };
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/compliance-components/definitions/{name}/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Remove a component definition from the project */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Component definition name */
-          name: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/organizations/{organization}/projects/{projectSlug}/compliance-postures": {
     parameters: {
       query?: never;
@@ -9894,244 +10757,6 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/compliance-postures/{controlHash}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get compliance posture for a control */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Control hash */
-          controlHash: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.CompliancePostureWithDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Create a compliance posture event */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Control hash */
-          controlHash: string;
-        };
-        cookie?: never;
-      };
-      /** @description Event data */
-      requestBody: {
-        content: {
-          "application/json": {
-            justification?: string;
-            status?: string;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.CompliancePostureWithDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/compliance-postures/{controlHash}/components/{complianceComponentID}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Create a compliance statement for a component */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Control hash */
-          controlHash: string;
-          /** @description Compliance component ID */
-          complianceComponentID: string;
-        };
-        cookie?: never;
-      };
-      /** @description Request body */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["controllers.statementPayload"];
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.ComplianceComponentImplementsControlStatement"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/compliance-postures/catalogs/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the catalogs which apply to the project */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.ScopeFramework"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Activate or upload a catalog for the project */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-        };
-        cookie?: never;
-      };
-      /** @description OSCAL catalog */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["controllers.saveCatalogRequest"];
-        };
-      };
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/compliance-postures/catalogs/{name}/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Remove a catalog from the project */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Catalog name */
-          name: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
     options?: never;
     head?: never;
     patch?: never;
@@ -10294,6 +10919,134 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/compliance-postures/{frameworkControlID}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get compliance posture for a framework control */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Framework Control ID */
+          frameworkControlID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.CompliancePostureWithDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create a compliance posture event */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Framework Control ID */
+          frameworkControlID: string;
+        };
+        cookie?: never;
+      };
+      /** @description Event data */
+      requestBody: {
+        content: {
+          "application/json": {
+            justification?: string;
+            status?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.CompliancePostureWithDetails"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/compliance-postures/{frameworkControlID}/components/{complianceComponentID}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create a compliance statement for a component */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Framework control ID */
+          frameworkControlID: string;
+          /** @description Compliance component ID */
+          complianceComponentID: string;
+        };
+        cookie?: never;
+      };
+      /** @description Request body */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["controllers.statementPayload"];
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.ComplianceComponentImplementsControlStatement"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/components": {
     parameters: {
       query?: never;
@@ -10304,7 +11057,18 @@ export interface paths {
     /** Search component occurrences within a project */
     get: {
       parameters: {
-        query?: never;
+        query?: {
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+          /** @description Search term */
+          search?: string;
+          /** @description Label texts, only artifacts which have all of them are searched, without labels all artifacts */
+          labels?: string[];
+          /** @description Sort query, e.g. sort[contact]=asc, sortable: dependencyPurl, artifactName, contact */
+          sort?: string;
+        };
         header?: never;
         path: {
           /** @description Organization slug */
@@ -10492,19 +11256,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/dependency-vulns": {
+  "/organizations/{organization}/projects/{projectSlug}/dependency-vulns/": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** List dependency vulnerabilities by project */
+    /** Search the dependency vulnerabilities of the labeled artifacts in a project */
     get: {
       parameters: {
         query?: {
-          /** @description Search term */
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+          /** @description CVE id or an alias of it */
           search?: string;
+          /** @description Label texts, only artifacts which have all of them are searched, without labels all artifacts */
+          labels?: string[];
+          /** @description Sort query, e.g. sort[state]=asc, sortable: cveID, artifactName, contact, state */
+          sort?: string;
         };
         header?: never;
         path: {
@@ -10523,7 +11295,163 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": Record<string, never>;
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_DependencyVulnInArtifact"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/devguard-secrets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List project secrets */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.SecretDTO"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create project secret */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description Request body */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.SecretCreateRequest"];
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.SecretDTO"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/devguard-secrets/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete project secret */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Secret ID */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export project
+     * @description Exports the project with all its sub projects and assets as an archive which can be imported into another DevGuard instance.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Export archive */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/x-tar": Record<string, never>;
           };
         };
       };
@@ -10610,79 +11538,6 @@ export interface paths {
       };
     };
     delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/integrations/webhook/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** Update webhook integration (project) */
-    put: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Webhook ID */
-          id: string;
-        };
-        cookie?: never;
-      };
-      /** @description Webhook data */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["dtos.WebhookUpdateRequest"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.WebhookIntegration"];
-          };
-        };
-      };
-    };
-    post?: never;
-    /** Delete webhook integration (project) */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Webhook ID */
-          id: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
     options?: never;
     head?: never;
     patch?: never;
@@ -10778,6 +11633,229 @@ export interface paths {
       };
     };
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/integrations/webhook/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update webhook integration (project) */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Webhook ID */
+          id: string;
+        };
+        cookie?: never;
+      };
+      /** @description Webhook data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.WebhookUpdateRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.WebhookIntegration"];
+          };
+        };
+      };
+    };
+    post?: never;
+    /** Delete webhook integration (project) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Webhook ID */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/labels/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List labels on project level */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.Label"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create label */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug (project and asset level) */
+          projectSlug: string;
+          /** @description Asset slug (asset level) */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description Label data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.LabelRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.Label"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/labels/{labelID}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update label */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug (project and asset level) */
+          projectSlug: string;
+          /** @description Asset slug (asset level) */
+          assetSlug: string;
+          /** @description Label ID */
+          labelID: string;
+        };
+        cookie?: never;
+      };
+      /** @description Label data */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.LabelRequest"];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.Label"];
+          };
+        };
+      };
+    };
+    post?: never;
+    /** Delete label */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug (project and asset level) */
+          projectSlug: string;
+          /** @description Asset slug (asset level) */
+          assetSlug: string;
+          /** @description Label ID */
+          labelID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
     options?: never;
     head?: never;
     patch?: never;
@@ -11268,6 +12346,50 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/releases/candidates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List release candidates */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Release ID */
+          releaseID?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.CandidatesResponse"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/releases/{releaseID}": {
     parameters: {
       query?: never;
@@ -11655,97 +12777,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/releases/{releaseID}/stats/average-fixing-time/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get average remediation times for a release */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Release ID */
-          releaseID: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.RemediationTimeAverages"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/releases/{releaseID}/stats/risk-history/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get risk history for a release */
-    get: {
-      parameters: {
-        query: {
-          /** @description Start date (YYYY-MM-DD) */
-          start: string;
-          /** @description End date (YYYY-MM-DD) */
-          end: string;
-        };
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Release ID */
-          releaseID: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.RiskHistory"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/organizations/{organization}/projects/{projectSlug}/releases/{releaseID}/vex.json": {
     parameters: {
       query?: never;
@@ -11832,50 +12863,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/releases/candidates": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List release candidates */
-    get: {
-      parameters: {
-        query?: {
-          /** @description Release ID */
-          releaseID?: string;
-        };
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.CandidatesResponse"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/organizations/{organization}/projects/{projectSlug}/resources": {
     parameters: {
       query?: never;
@@ -11922,28 +12909,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/search/": {
+  "/organizations/{organization}/projects/{projectSlug}/stats/label-statistics/": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** Search projects with sub-projects and assets */
+    /** Get statistics of all artifacts with the given labels in a project */
     get: {
       parameters: {
-        query?: {
-          /** @description Search query */
-          search?: string;
-          /** @description Page number */
-          page?: number;
-          /** @description Page size */
-          pageSize?: number;
+        query: {
+          /** @description Label texts, an artifact has to have all of them */
+          labels: string[];
+          /** @description Start date (YYYY-MM-DD) */
+          start: string;
+          /** @description End date (YYYY-MM-DD) */
+          end: string;
         };
         header?: never;
         path: {
           /** @description Organization slug */
           organization: string;
+          /** @description Project slug */
+          projectSlug: string;
         };
         cookie?: never;
       };
@@ -11955,7 +12944,248 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_Project"];
+            "application/json": components["schemas"]["dtos.LabelStatistics"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/stats/label-statistics/artifacts/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the artifacts with the given labels in a project and their open vulnerabilities */
+    get: {
+      parameters: {
+        query: {
+          /** @description Label texts, an artifact has to have all of them */
+          labels: string[];
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+          /** @description Artifact or repository name */
+          search?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_ArtifactStatistics"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/stats/label-statistics/known-exploited-vulns/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the open known exploited vulnerabilities of the artifacts with the given labels in a project */
+    get: {
+      parameters: {
+        query: {
+          /** @description Label texts, an artifact has to have all of them */
+          labels: string[];
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+          /** @description CVE id, package or artifact name */
+          search?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_KnownExploitedVuln"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/stats/label-statistics/malicious-packages/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the malicious packages in the dependencies of the artifacts with the given labels in a project */
+    get: {
+      parameters: {
+        query: {
+          /** @description Label texts, an artifact has to have all of them */
+          labels: string[];
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+          /** @description Package, malicious package id or repository name */
+          search?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_MaliciousPackageInOrg"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/stats/label-statistics/outdated-artifacts/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the artifacts with the given labels in a project without an SBOM in the last 30 days */
+    get: {
+      parameters: {
+        query: {
+          /** @description Label texts, an artifact has to have all of them */
+          labels: string[];
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+          /** @description Artifact or repository name */
+          search?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_OutdatedArtifact"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/stats/labels/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the labels of a project and its sub projects, one per text */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.Label"][];
           };
         };
       };
@@ -12007,30 +13237,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/stats/vuln-statistics/": {
+  "/organizations/{organization}/stats/label-statistics/": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /**
-     * Get organization statistics overview
-     * @description Returns aggregated security statistics for an organization, including vulnerability distribution, top vulnerable projects/assets/artifacts, most used components, common CVEs, risk history, remediation metrics, and ecosystem usage. All queries are executed in parallel.
-     */
+    /** Get statistics of all artifacts with the given labels in an organization */
     get: {
       parameters: {
-        query?: {
-          /** @description Max number of top vulnerable projects/assets/artifacts to return (default: 5) */
-          orgComponentsLimit?: number;
-          /** @description Max number of top CVEs to return (default: 5) */
-          topCVEsLimit?: number;
-          /** @description Max number of top components to return (default: 5) */
-          topComponentsLimit?: number;
-          /** @description Max number of top ecosystems to return (default: 5) */
-          topEcosystemsLimit?: number;
-          /** @description Bypass the 15 minute statistics cache */
-          forceRefresh?: boolean;
+        query: {
+          /** @description Label texts, an artifact has to have all of them */
+          labels: string[];
+          /** @description Start date (YYYY-MM-DD) */
+          start: string;
+          /** @description End date (YYYY-MM-DD) */
+          end: string;
         };
         header?: never;
         path: {
@@ -12047,7 +13270,238 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["dtos.OrgOverview"];
+            "application/json": components["schemas"]["dtos.LabelStatistics"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/stats/label-statistics/artifacts/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the artifacts with the given labels in an organization and their open vulnerabilities */
+    get: {
+      parameters: {
+        query: {
+          /** @description Label texts, an artifact has to have all of them */
+          labels: string[];
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+          /** @description Artifact or repository name */
+          search?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_ArtifactStatistics"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/stats/label-statistics/known-exploited-vulns/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the open known exploited vulnerabilities of the artifacts with the given labels in an organization */
+    get: {
+      parameters: {
+        query: {
+          /** @description Label texts, an artifact has to have all of them */
+          labels: string[];
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+          /** @description CVE id, package or artifact name */
+          search?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_KnownExploitedVuln"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/stats/label-statistics/malicious-packages/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the malicious packages in the dependencies of the artifacts with the given labels in an organization */
+    get: {
+      parameters: {
+        query: {
+          /** @description Label texts, an artifact has to have all of them */
+          labels: string[];
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+          /** @description Package, malicious package id or repository name */
+          search?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_MaliciousPackageInOrg"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/stats/label-statistics/outdated-artifacts/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the artifacts with the given labels in an organization without an SBOM in the last 30 days */
+    get: {
+      parameters: {
+        query: {
+          /** @description Label texts, an artifact has to have all of them */
+          labels: string[];
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+          /** @description Artifact or repository name */
+          search?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_OutdatedArtifact"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/stats/labels/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the labels of an organization, one per text */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.Label"][];
           };
         };
       };
@@ -12175,43 +13629,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/pats/{tokenID}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Delete personal access token */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Token ID */
-          tokenID: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/pats/revoke-by-private-key": {
     parameters: {
       query?: never;
@@ -12246,6 +13663,43 @@ export interface paths {
       };
     };
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/pats/{tokenID}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete personal access token */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Token ID */
+          tokenID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
     options?: never;
     head?: never;
     patch?: never;
@@ -13645,66 +15099,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/vulndb/{cveID}/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get a specific CVE by ID
-     * @description Retrieve details of a specific CVE by its ID, including risk and vector calculations
-     */
-    get: {
-      parameters: {
-        query?: {
-          /** @description Confidentiality Requirements (low, medium, high), default is medium */
-          confidentialityRequirements?: string;
-          /** @description Integrity Requirements (low, medium, high), default is medium */
-          integrityRequirements?: string;
-          /** @description Availability Requirements (low, medium, high), default is medium */
-          availabilityRequirements?: string;
-        };
-        header?: never;
-        path: {
-          /** @description CVE ID */
-          cveID: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Details of the specified CVE" and optional advisories */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.CVE"];
-          };
-        };
-        /** @description Internal server error */
-        500: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              message?: string;
-            };
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/vulndb/cve-ecosystem-distribution": {
     parameters: {
       query?: never;
@@ -13855,6 +15249,66 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/vulndb/{cveID}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a specific CVE by ID
+     * @description Retrieve details of a specific CVE by its ID, including risk and vector calculations
+     */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Confidentiality Requirements (low, medium, high), default is medium */
+          confidentialityRequirements?: string;
+          /** @description Integrity Requirements (low, medium, high), default is medium */
+          integrityRequirements?: string;
+          /** @description Availability Requirements (low, medium, high), default is medium */
+          availabilityRequirements?: string;
+        };
+        header?: never;
+        path: {
+          /** @description CVE ID */
+          cveID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Details of the specified CVE" and optional advisories */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.CVE"];
+          };
+        };
+        /** @description Internal server error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              message?: string;
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/webhook": {
     parameters: {
       query?: never;
@@ -13982,16 +15436,6 @@ export interface components {
     "controllers.licenseResponse": {
       count: number;
       license: components["schemas"]["licenses.License"];
-    };
-    "controllers.saveCatalogRequest": {
-      catalog: Record<string, never>;
-      /** @description optional, defaults to the title of the catalog */
-      name: string;
-    };
-    "controllers.saveComponentDefinitionRequest": {
-      componentDefinition: Record<string, never>;
-      /** @description optional, defaults to the title of the component definition */
-      name: string;
     };
     "controllers.statementPayload": {
       description: string;
@@ -15383,22 +16827,29 @@ export interface components {
       assetVersionId: string;
       assetVersionName: string;
       id: string;
+      labels: components["schemas"]["dtos.Label"][];
     };
-    "dtos.ArtifactVulnDistribution": {
+    "dtos.ArtifactStatistics": {
+      artifactName: string;
+      assetName: string;
       assetSlug: string;
       assetVersionName: string;
-      critical: number;
-      criticalCvss: number;
-      high: number;
-      highCvss: number;
-      low: number;
-      lowCvss: number;
-      medium: number;
-      mediumCvss: number;
-      name: string;
+      assetVersionSlug: string;
+      fixable: number;
+      knownExploitedVulns: number;
+      openVulnDistribution: components["schemas"]["dtos.VulnSeverityDistribution"];
+      openVulns: number;
       projectSlug: string;
+      quickFixable: number;
+    };
+    "dtos.ArtifactStructureDistribution": {
+      numArtifacts: number;
+      numAssetVersions: number;
+      numAssets: number;
+      numProjects: number;
     };
     "dtos.Asset": {
+      assetVersionRetentionPolicy: string;
       availabilityRequirement: components["schemas"]["dtos.RequirementLevel"];
       avatar: string;
       centralDependencyVulnManagement: boolean;
@@ -15423,6 +16874,7 @@ export interface components {
       name: string;
       paranoidMode: boolean;
       projectId: string;
+      recommendationConfidenceThreshold: number;
       refs: components["schemas"]["dtos.AssetVersion"][];
       repositoryId: string;
       repositoryName: string;
@@ -15463,6 +16915,7 @@ export interface components {
       riskAutomaticTicketThreshold: number;
     };
     "dtos.AssetDetails": {
+      assetVersionRetentionPolicy: string;
       availabilityRequirement: components["schemas"]["dtos.RequirementLevel"];
       avatar: string;
       centralDependencyVulnManagement: boolean;
@@ -15488,6 +16941,7 @@ export interface components {
       name: string;
       paranoidMode: boolean;
       projectId: string;
+      recommendationConfidenceThreshold: number;
       refs: components["schemas"]["dtos.AssetVersion"][];
       repositoryId: string;
       repositoryName: string;
@@ -15497,8 +16951,10 @@ export interface components {
       signingPubKey: string;
       slug: string;
       state: string;
+      webhooks: components["schemas"]["dtos.WebhookIntegration"][];
     };
     "dtos.AssetDetailsWithSecrets": {
+      assetVersionRetentionPolicy: string;
       availabilityRequirement: components["schemas"]["dtos.RequirementLevel"];
       avatar: string;
       centralDependencyVulnManagement: boolean;
@@ -15524,6 +16980,7 @@ export interface components {
       name: string;
       paranoidMode: boolean;
       projectId: string;
+      recommendationConfidenceThreshold: number;
       refs: components["schemas"]["dtos.AssetVersion"][];
       repositoryId: string;
       repositoryName: string;
@@ -15544,6 +17001,8 @@ export interface components {
       ids: string[];
     };
     "dtos.AssetPatchRequest": {
+      /** @description an empty string resets to the default policy */
+      assetVersionRetentionPolicy: string;
       availabilityRequirement: components["schemas"]["dtos.RequirementLevel"];
       centralDependencyVulnManagement: boolean;
       confidentialityRequirement: components["schemas"]["dtos.RequirementLevel"];
@@ -15565,6 +17024,8 @@ export interface components {
       modifiedUserInteraction: components["schemas"]["dtos.ModifiedUserInteraction"];
       name: string;
       paranoidMode: boolean;
+      /** @description null turns the automatic apply of recommendations off, a missing field keeps the threshold */
+      recommendationConfidenceThreshold: number;
       repositoryId: string;
       repositoryName: string;
       /**
@@ -15580,7 +17041,7 @@ export interface components {
       assetId: string;
       createdAt: string;
       defaultBranch: boolean;
-      lastAccessedAt: string;
+      lastUploadAt: string;
       metadata: {
         [key: string]: unknown;
       };
@@ -15594,45 +17055,8 @@ export interface components {
       artifacts: string[];
       assetVersionName: string;
     };
-    "dtos.AssetVulnDistribution": {
-      critical: number;
-      criticalCvss: number;
-      high: number;
-      highCvss: number;
-      low: number;
-      lowCvss: number;
-      medium: number;
-      mediumCvss: number;
-      name: string;
-      projectSlug: string;
-      slug: string;
-    };
-    "dtos.AverageRemediationTimes": {
-      criticalCVSSOpen: number;
-      criticalCVSSRemediated: number;
-      criticalRiskOpen: number;
-      criticalRiskRemediated: number;
-      highCVSSOpen: number;
-      highCVSSRemediated: number;
-      highRiskOpen: number;
-      highRiskRemediated: number;
-      lowCVSSOpen: number;
-      lowCVSSRemediated: number;
-      /** @description average age of non remediated (open) vulns */
-      lowRiskOpen: number;
-      /** @description average time until vulns are remediated */
-      lowRiskRemediated: number;
-      mediumCVSSOpen: number;
-      mediumCVSSRemediated: number;
-      mediumRiskOpen: number;
-      mediumRiskRemediated: number;
-    };
-    "dtos.AverageVulnEventsPerWeek": {
-      averageAcceptedEvents: number;
-      averageDetectedEvents: number;
-      averageFalsePositiveEvents: number;
-      averageFixedEvents: number;
-      averageReopenedEvents: number;
+    "dtos.AttachLabelRequest": {
+      label: string[];
     };
     "dtos.BatchDependencyVulnStatusRequest": {
       justification: string;
@@ -15689,12 +17113,8 @@ export interface components {
       releases: components["schemas"]["dtos.Release"][];
     };
     "dtos.ComplianceComponentDetails": {
-      assetId: string;
-      componentDefinition: string;
       description: string;
-      id: string;
       implementedControls: components["schemas"]["dtos.ComplianceComponentImplementsControl"][];
-      projectId: string;
       title: string;
       uuid: string;
     };
@@ -15725,14 +17145,14 @@ export interface components {
       assetVersionName: string;
       class: string;
       compliancePostureId: string;
-      controlHash: string;
       controlId: string;
       description: string;
-      frameworkControlIds: string[];
-      frameworks: string[];
+      framework: string;
+      frameworkControlId: string;
       importance: string;
+      mappedControls: components["schemas"]["dtos.MappedControl"][];
       orgId: string;
-      parentControlId: string;
+      parentFrameworkControlId: string;
       projectId: string;
       securityLevel: string;
       state: components["schemas"]["dtos.VulnState"];
@@ -15747,15 +17167,15 @@ export interface components {
       byComponents: components["schemas"]["dtos.ComplianceComponentImplementsControlStatement"][];
       class: string;
       compliancePostureId: string;
-      controlHash: string;
       controlId: string;
       description: string;
       events: components["schemas"]["dtos.VulnEvent"][];
-      frameworkControlIds: string[];
-      frameworks: string[];
+      framework: string;
+      frameworkControlId: string;
       importance: string;
+      mappedControls: components["schemas"]["dtos.MappedControl"][];
       orgId: string;
-      parentControlId: string;
+      parentFrameworkControlId: string;
       projectId: string;
       securityLevel: string;
       state: components["schemas"]["dtos.VulnState"];
@@ -15799,6 +17219,8 @@ export interface components {
       componentDependencyId: string;
       componentPurl: string;
       componentVersion: string;
+      contact: string;
+      contactDescription: string;
       dependencyPurl: string;
       organizationId: string;
       organizationName: string;
@@ -15809,10 +17231,6 @@ export interface components {
     "dtos.ComponentOccurrenceAcrossInstance": {
       purl: string;
       relativeAmount: number;
-      totalAmount: number;
-    };
-    "dtos.ComponentOccurrenceAcrossOrg": {
-      purl: string;
       totalAmount: number;
     };
     "dtos.ComponentProject": {
@@ -15870,7 +17288,6 @@ export interface components {
       justification: string;
       mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
       title: string;
-      wasRecommended: boolean;
     };
     "dtos.DatabaseInfo": {
       error: string;
@@ -15893,6 +17310,33 @@ export interface components {
     "dtos.DatabaseSpecifics": {
       /** @description array of cwe ids associated with this vulnerability */
       cwe_ids: string[];
+    };
+    "dtos.DatasetVEXRule": {
+      /** @description Metrics */
+      appliesToAmountOfDependencyVulns: number;
+      /** @description Composite key components */
+      assetId: string;
+      celExpression: string;
+      confidence: number;
+      createdAt: string;
+      createdById: string;
+      cveId: string;
+      enabled: boolean;
+      eventType: components["schemas"]["dtos.VulnEventType"];
+      /** @description Primary key */
+      id: string;
+      justification: string;
+      mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
+      pathPattern: string[];
+      recommendedRule: boolean;
+      /** @description Rule data */
+      title: string;
+      /**
+       * @description pathPattern or cel, a path pattern rule also carries its pathPattern. The cveId is empty for a CEL rule checking
+       *     more than a single vulnerability
+       */
+      type: string;
+      vexSource: string;
     };
     "dtos.DependencyVuln": {
       artifacts: components["schemas"]["dtos.Artifact"][];
@@ -15918,6 +17362,22 @@ export interface components {
       ticketId: string;
       ticketUrl: string;
       vulnerabilityPath: string[];
+    };
+    "dtos.DependencyVulnInArtifact": {
+      artifactName: string;
+      assetName: string;
+      assetSlug: string;
+      assetVersionName: string;
+      assetVersionSlug: string;
+      componentPurl: string;
+      contact: string;
+      contactDescription: string;
+      cveID: string;
+      cvss: number;
+      id: string;
+      projectSlug: string;
+      risk: number;
+      state: components["schemas"]["dtos.VulnState"];
     };
     "dtos.DetailedDependencyVuln": {
       artifacts: components["schemas"]["dtos.Artifact"][];
@@ -16147,7 +17607,6 @@ export interface components {
     "dtos.InstanceOverview": {
       averageOpenCodeRisks: number;
       averageOpenVulnsPerOrg: components["schemas"]["dtos.OrgVulnAverage"];
-      maliciousPackages: components["schemas"]["dtos.MaliciousPackage"][];
       topCVEs: components["schemas"]["dtos.CVEOccurrence"][];
       topComponents: components["schemas"]["dtos.ComponentOccurrenceAcrossInstance"][];
       topVulnerableProjects: components["schemas"]["dtos.ProjectVulnDistribution"][];
@@ -16175,6 +17634,53 @@ export interface components {
       obfuscatedToken: string;
       url: string;
       userEmail: string;
+    };
+    "dtos.KnownExploitedVuln": {
+      artifactName: string;
+      assetName: string;
+      assetSlug: string;
+      assetVersionSlug: string;
+      componentPurl: string;
+      cveID: string;
+      cvss: number;
+      id: string;
+      projectSlug: string;
+      risk: number;
+    };
+    "dtos.Label": {
+      assetID: string;
+      backgroundColor: string;
+      createdAt: string;
+      description: string;
+      id: string;
+      label: string;
+      organizationID: string;
+      projectID: string;
+    };
+    "dtos.LabelRequest": {
+      backgroundColor: string;
+      description: string;
+      label: string;
+    };
+    "dtos.LabelStatistics": {
+      assetsWithContact: number;
+      averageAgeOfDependencies: number;
+      averageRemediationTimes: components["schemas"]["dtos.RemediationTimeAverages"];
+      averageScorecardScore: number;
+      closedVulns: components["schemas"]["dtos.VulnSeverityDistribution"];
+      ecosystems: components["schemas"]["dtos.EcosystemUsage"][];
+      fixable: number;
+      numDependencies: number;
+      numDependenciesWithAge: number;
+      numDependenciesWithScorecard: number;
+      openedVulns: components["schemas"]["dtos.VulnSeverityDistribution"];
+      previousAverageRemediationTimes: components["schemas"]["dtos.RemediationTimeAverages"];
+      previousClosedVulns: components["schemas"]["dtos.VulnSeverityDistribution"];
+      previousOpenedVulns: components["schemas"]["dtos.VulnSeverityDistribution"];
+      quickFixable: number;
+      riskHistory: components["schemas"]["dtos.OrgRiskHistory"][];
+      scannedArtifacts: number;
+      structure: components["schemas"]["dtos.ArtifactStructureDistribution"];
     };
     "dtos.LicenseRiskArtifact": {
       artifactName: string;
@@ -16219,6 +17725,12 @@ export interface components {
       component: string;
       maliciousPackageID: string;
       projectName: string;
+    };
+    "dtos.MappedControl": {
+      frameworkControlId: string;
+      relatedControlId: string;
+      relatedFramework: string;
+      relationship: string;
     };
     /** @enum {string} */
     "dtos.MechanicalJustificationType":
@@ -16287,6 +17799,7 @@ export interface components {
       nist: boolean;
       numberOfEmployees: number;
       projects: components["schemas"]["dtos.Project"][];
+      redmineIntegrations: components["schemas"]["dtos.RedmineIntegration"][];
       sharesVulnInformation: boolean;
       slug: string;
       updatedAt: string;
@@ -16333,29 +17846,13 @@ export interface components {
       nist: boolean;
       numberOfEmployees: number;
       projects: components["schemas"]["dtos.Project"][];
+      redmineIntegrations: components["schemas"]["dtos.RedmineIntegration"][];
       sharesVulnInformation: boolean;
       slug: string;
       updatedAt: string;
     };
     "dtos.OrgInformation": {
       owner_mail: string;
-    };
-    "dtos.OrgOverview": {
-      averageAgeOfDependencies: number;
-      averageOpenCodeRisksPerProject: number;
-      averageRemediationTimes: components["schemas"]["dtos.AverageRemediationTimes"];
-      maliciousPackages: components["schemas"]["dtos.MaliciousPackageInOrg"][];
-      orgRiskHistory: components["schemas"]["dtos.OrgRiskHistory"][];
-      remediationTypeDistribution: components["schemas"]["dtos.RemediationTypeDistribution"];
-      structure: components["schemas"]["dtos.OrgStructureDistribution"];
-      topArtifacts: components["schemas"]["dtos.ArtifactVulnDistribution"][];
-      topAssets: components["schemas"]["dtos.AssetVulnDistribution"][];
-      topCVEs: components["schemas"]["dtos.CVEOccurrence"][];
-      topComponents: components["schemas"]["dtos.ComponentOccurrenceAcrossOrg"][];
-      topEcosystems: components["schemas"]["dtos.EcosystemUsage"][];
-      topProjects: components["schemas"]["dtos.ProjectVulnDistribution"][];
-      vulnDistribution: components["schemas"]["dtos.VulnSeverityDistribution"];
-      vulnEventAverage: components["schemas"]["dtos.AverageVulnEventsPerWeek"];
     };
     "dtos.OrgPatchRequest": {
       configFiles: {
@@ -16435,15 +17932,11 @@ export interface components {
       nist: boolean;
       numberOfEmployees: number;
       projects: components["schemas"]["dtos.Project"][];
+      redmineIntegrations: components["schemas"]["dtos.RedmineIntegration"][];
       sharesVulnInformation: boolean;
       slug: string;
       updatedAt: string;
       webhooks: components["schemas"]["dtos.WebhookIntegration"][];
-    };
-    "dtos.OrgStructureDistribution": {
-      numArtifacts: number;
-      numAssets: number;
-      numProjects: number;
     };
     "dtos.OrgVulnAverage": {
       cvssAvgCritical: number;
@@ -16455,6 +17948,14 @@ export interface components {
       riskAvgLow: number;
       riskAvgMedium: number;
     };
+    "dtos.OutdatedArtifact": {
+      artifactName: string;
+      assetName: string;
+      assetSlug: string;
+      assetVersionSlug: string;
+      lastSbomAt: string;
+      projectSlug: string;
+    };
     "dtos.PAT": {
       createdAt: string;
       description: string;
@@ -16462,6 +17963,7 @@ export interface components {
       fingerprint: string;
       id: string;
       lastUsedAt: string;
+      pubKey: string;
       scopes: string;
     };
     "dtos.PATCreateResponse": {
@@ -16472,6 +17974,7 @@ export interface components {
       fingerprint: string;
       id: string;
       lastUsedAt: string;
+      pubKey: string;
       scopes: string;
     };
     "dtos.Package": {
@@ -16629,6 +18132,37 @@ export interface components {
     "dtos.Recommendation": {
       recommendedVersion: string;
     };
+    "dtos.RedmineIntegration": {
+      closeStatusId: number;
+      criticalPriorityId: number;
+      defaultStatusId: number;
+      highPriorityId: number;
+      id: string;
+      lowPriorityId: number;
+      mediumPriorityId: number;
+      mermaidIntegration: string;
+      name: string;
+      obfuscatedToken: string;
+      trackerId: number;
+      url: string;
+    };
+    "dtos.RedmineIntegrationProperties": {
+      priorities: components["schemas"]["dtos.RedminePriority"][];
+      statuses: components["schemas"]["dtos.RedmineStatus"][];
+      trackers: components["schemas"]["dtos.RedmineTracker"][];
+    };
+    "dtos.RedminePriority": {
+      id: number;
+      name: string;
+    };
+    "dtos.RedmineStatus": {
+      id: number;
+      name: string;
+    };
+    "dtos.RedmineTracker": {
+      id: number;
+      name: string;
+    };
     "dtos.Relationship": {
       relationshipType: string;
       targetCve: string;
@@ -16670,11 +18204,6 @@ export interface components {
       riskAvgHigh: number;
       riskAvgLow: number;
       riskAvgMedium: number;
-    };
-    "dtos.RemediationTypeDistribution": {
-      acceptedPercentage: number;
-      falsePositivePercentage: number;
-      fixedPercentage: number;
     };
     /** @enum {string} */
     "dtos.RequirementLevel": "low" | "medium" | "high";
@@ -16798,11 +18327,18 @@ export interface components {
       amountOpened: number;
       dependencyVulns: components["schemas"]["dtos.DependencyVuln"][];
     };
-    "dtos.ScopeFramework": {
-      assetId: string;
-      framework: string;
-      projectId: string;
+    "dtos.SecretCreateRequest": {
+      name: string;
+      value: string;
     };
+    "dtos.SecretDTO": {
+      id: string;
+      inheritedFrom: string;
+      name: string;
+      scope: components["schemas"]["dtos.SecretScope"];
+    };
+    /** @enum {string} */
+    "dtos.SecretScope": "organization" | "project" | "asset";
     "dtos.SemverEvent": {
       fixed: string;
       introduced: string;
@@ -16821,6 +18357,13 @@ export interface components {
       subProjectExternalEntityId: string;
       subProjectName: string;
     };
+    "dtos.TestAssetVersionRetentionPolicyRequest": {
+      assetVersionRetentionPolicy: string;
+    };
+    "dtos.TestAssetVersionRetentionPolicyResponse": {
+      kept: components["schemas"]["dtos.AssetVersion"][];
+      toDelete: components["schemas"]["dtos.AssetVersion"][];
+    };
     "dtos.TestVEXRulesRequest": {
       celExpression: string[];
       /** @enum {unknown} */
@@ -16833,11 +18376,19 @@ export interface components {
       /** @description pointer makes it nil-able so we can distinguish a missing/ incorrectly parsed value (rather than the default value = false) */
       disable_org_creation: boolean;
     };
+    "dtos.UpdateVEXRuleRequest": {
+      enabled: boolean;
+    };
     "dtos.User": {
       avatarUrl: string;
       id: string;
       name: string;
       role: string;
+    };
+    "dtos.VEXDataset": {
+      name: string;
+      ruleCount: number;
+      updatedAt: string;
     };
     "dtos.VEXRule": {
       /** @description Metrics */
@@ -16848,14 +18399,27 @@ export interface components {
       createdAt: string;
       createdById: string;
       cveId: string;
+      enabled: boolean;
       eventType: components["schemas"]["dtos.VulnEventType"];
       /** @description Primary key */
       id: string;
       justification: string;
       mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
       pathPattern: string[];
+      recommendedRule: boolean;
       /** @description Rule data */
       title: string;
+      /**
+       * @description pathPattern or cel, a path pattern rule also carries its pathPattern. The cveId is empty for a CEL rule checking
+       *     more than a single vulnerability
+       */
+      type: string;
+      vexSource: string;
+    };
+    "dtos.VEXRuleSource": {
+      recommended: boolean;
+      ruleCount: number;
+      updatedAt: string;
       vexSource: string;
     };
     "dtos.VexRuleRecommendation": {
@@ -16867,6 +18431,8 @@ export interface components {
       /** @example 0 */
       dependencyVulnSignature: string;
       eventType: components["schemas"]["dtos.VulnEventType"];
+      /** @description empty for session recommendations, those are no stored recommendations and cannot be accepted */
+      id: string;
       justification: string;
       mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
       /**
@@ -16885,6 +18451,7 @@ export interface components {
     /** @enum {string} */
     "dtos.VexRuleRecommendationType": "session" | "crowdsourced" | "upstream";
     "dtos.VulnEvent": {
+      artifactId: string;
       createdAt: string;
       createdByVexRule: boolean;
       id: string;
@@ -16920,6 +18487,8 @@ export interface components {
       | "attachedComplianceComponent"
       | "removedComplianceComponent"
       | "detected"
+      | "detectedInArtifact"
+      | "fixedInArtifact"
       | "rawRiskAssessmentUpdated";
     "dtos.VulnInPackage": {
       cveId: string;
@@ -17039,63 +18608,13 @@ export interface components {
       createdAt: string;
       dependencyVulns: components["schemas"]["github_com_l3montree-dev_devguard_database_models.DependencyVuln"][];
       id: string;
-      lastHistoryUpdate: string;
+      labels: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Label"][];
       licenseRisks: components["schemas"]["github_com_l3montree-dev_devguard_database_models.LicenseRisk"][];
-      riskHistories: components["schemas"]["github_com_l3montree-dev_devguard_database_models.ArtifactRiskHistory"][];
       vulnAssetId: string;
     };
-    "github_com_l3montree-dev_devguard_database_models.ArtifactRiskHistory": {
-      artifactId: string;
-      /** @description not stored in this table, filled by joining artifacts and asset_versions */
-      artifactName: string;
-      assetId: string;
-      assetVersionName: string;
-      averageClosedRisk: number;
-      averageOpenRisk: number;
-      critical: number;
-      criticalCvss: number;
-      cvePurlCritical: number;
-      cvePurlCriticalCvss: number;
-      cvePurlFixableCritical: number;
-      cvePurlFixableCriticalCvss: number;
-      cvePurlFixableHigh: number;
-      cvePurlFixableHighCvss: number;
-      cvePurlFixableLow: number;
-      cvePurlFixableLowCvss: number;
-      cvePurlFixableMedium: number;
-      cvePurlFixableMediumCvss: number;
-      cvePurlHigh: number;
-      cvePurlHighCvss: number;
-      cvePurlLow: number;
-      cvePurlLowCvss: number;
-      cvePurlMedium: number;
-      cvePurlMediumCvss: number;
-      /** @description on the day 2024-08-12 the asset had a sumRisk of 25. */
-      day: string;
-      fixableCritical: number;
-      fixableCriticalCvss: number;
-      fixableHigh: number;
-      fixableHighCvss: number;
-      fixableLow: number;
-      fixableLowCvss: number;
-      fixableMedium: number;
-      fixableMediumCvss: number;
-      fixedDependencyVulns: number;
-      high: number;
-      highCvss: number;
-      low: number;
-      lowCvss: number;
-      maxClosedRisk: number;
-      maxOpenRisk: number;
-      medium: number;
-      mediumCvss: number;
-      minClosedRisk: number;
-      minOpenRisk: number;
-      openDependencyVulns: number;
-      sumClosedRisk: number;
-      sumOpenRisk: number;
-    };
     "github_com_l3montree-dev_devguard_database_models.Asset": {
+      /** @description the default lives in the database, see celrules.DefaultAssetVersionRetentionPolicy */
+      assetVersionRetentionPolicy: string;
       availabilityRequirement: components["schemas"]["dtos.RequirementLevel"];
       avatar: string;
       confidentialityRequirement: components["schemas"]["dtos.RequirementLevel"];
@@ -17122,6 +18641,11 @@ export interface components {
       paranoidMode: boolean;
       project: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Project"];
       projectId: string;
+      /**
+       * @description recommendations reaching it are applied automatically, a recommendation without confidence always does. Without
+       *     a threshold none is applied.
+       */
+      recommendationConfidenceThreshold: number;
       refs: components["schemas"]["github_com_l3montree-dev_devguard_database_models.AssetVersion"][];
       /** @description the id will be prefixed with the provider name, e.g. github:<github app installation id>:123456 */
       repositoryId: string;
@@ -17135,6 +18659,7 @@ export interface components {
       type: components["schemas"]["github_com_l3montree-dev_devguard_database_models.AssetType"];
       updatedAt: string;
       webhookSecret: string;
+      webhooks: components["schemas"]["github_com_l3montree-dev_devguard_database_models.WebhookIntegration"][];
     };
     /** @enum {string} */
     "github_com_l3montree-dev_devguard_database_models.AssetState":
@@ -17150,7 +18675,11 @@ export interface components {
       defaultBranch: boolean;
       dependencyVulns: components["schemas"]["github_com_l3montree-dev_devguard_database_models.DependencyVuln"][];
       id: string;
-      lastAccessedAt: string;
+      /**
+       * @description only set by scans uploaded by a client - background rescans of upstream SBOMs do not count
+       *     includes both sbom and sarif imports
+       */
+      lastUploadAt: string;
       metadata: components["schemas"]["github_com_l3montree-dev_devguard_database_types.JSONB"];
       name: string;
       signingPubKey: string;
@@ -17199,7 +18728,6 @@ export interface components {
       relationships: components["schemas"]["github_com_l3montree-dev_devguard_database_models.CVERelationship"][];
       risk: components["schemas"]["dtos.RiskMetrics"];
       vector: string;
-      weaknesses: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Weakness"][];
       withdrawn: string;
     };
     "github_com_l3montree-dev_devguard_database_models.CVERelationship": {
@@ -17219,6 +18747,7 @@ export interface components {
       /** @description ID might be a PURL - but not always. Sometimes it is a file path to a binary or a "fake node" we are adding during normalization */
       id: string;
       isLicenseOverwritten: boolean;
+      /** @description nil until enriched, "unknown" if no license could be found */
       license: string;
       project: components["schemas"]["github_com_l3montree-dev_devguard_database_models.ComponentProject"];
       projectId: string;
@@ -17344,6 +18873,17 @@ export interface components {
       url: string;
       userEmail: string;
     };
+    "github_com_l3montree-dev_devguard_database_models.Label": {
+      artifacts: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Artifact"][];
+      assetID: string;
+      backgroundColor: string;
+      createdAt: string;
+      description: string;
+      id: string;
+      label: string;
+      organizationID: string;
+      projectID: string;
+    };
     "github_com_l3montree-dev_devguard_database_models.LicenseRisk": {
       artifacts: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Artifact"][];
       assetVersion: components["schemas"]["github_com_l3montree-dev_devguard_database_models.AssetVersion"];
@@ -17366,6 +18906,9 @@ export interface components {
       updatedAt: string;
       vulnAssetId: string;
     };
+    /** @enum {string} */
+    "github_com_l3montree-dev_devguard_database_models.MermaidIntegrationType":
+      "none" | "macro" | "commonmark";
     "github_com_l3montree-dev_devguard_database_models.Org": {
       configFiles: components["schemas"]["github_com_l3montree-dev_devguard_database_types.JSONB"];
       contactPhoneNumber: string;
@@ -17387,6 +18930,7 @@ export interface components {
       nist: boolean;
       numberOfEmployees: number;
       projects: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Project"][];
+      redmineIntegrations: components["schemas"]["github_com_l3montree-dev_devguard_database_models.RedmineIntegration"][];
       sharesVulnInformation: boolean;
       slug: string;
       updatedAt: string;
@@ -17451,6 +18995,23 @@ export interface components {
     /** @enum {string} */
     "github_com_l3montree-dev_devguard_database_models.ProjectType":
       "default" | "dynamic";
+    "github_com_l3montree-dev_devguard_database_models.RedmineIntegration": {
+      closeStatusId: number;
+      createdAt: string;
+      criticalPriorityId: number;
+      defaultStatusId: number;
+      highPriorityId: number;
+      id: string;
+      lowPriorityId: number;
+      mediumPriorityId: number;
+      mermaidIntegration: components["schemas"]["github_com_l3montree-dev_devguard_database_models.MermaidIntegrationType"];
+      name: string;
+      org: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Org"];
+      orgId: string;
+      trackerId: number;
+      updatedAt: string;
+      url: string;
+    };
     "github_com_l3montree-dev_devguard_database_models.SupplyChain": {
       assetId: string;
       assetVersion: components["schemas"]["github_com_l3montree-dev_devguard_database_models.AssetVersion"];
@@ -17462,33 +19023,28 @@ export interface components {
       verified: boolean;
     };
     "github_com_l3montree-dev_devguard_database_models.VEXRule": {
-      /** @description Relationships */
       asset: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Asset"];
-      /** @description Composite key components (for indexing and queries) */
+      /** @description a rule of a VEX document has no asset until it is stored for one */
       assetId: string;
       celExpression: string;
       createdAt: string;
       createdById: string;
-      /** @description optional CVE scope for filtering */
-      cveScope: string;
-      /**
-       * @description Enabled indicates whether this rule should be applied to matching vulnerabilities.
-       *     When false, the rule exists but does not create events or modify vulnerability state.
-       *     Rules are disabled when uploaded in ParanoidMode, requiring manual review/enabling.
-       */
+      /** @description Rules are disabled when uploaded in ParanoidMode, requiring manual review/enabling. */
       enabled: boolean;
       eventType: components["schemas"]["dtos.VulnEventType"];
-      /** @description Single primary key - hash of composite components */
       id: string;
       justification: string;
       mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
-      /** @description this will be set, when the rule was recommended by the crowdsourced vexing algorithm. */
+      pathPattern: string[];
+      /** @description copied from a recommendation, deleting it only disables it, the next run would copy it again */
       recommendedRule: boolean;
-      /** @description Rule data */
       title: string;
       vexSource: string;
+      /** @description a CEL rule checking a single vulnerability is only evaluated for its vulns */
+      vulnerability: string;
     };
     "github_com_l3montree-dev_devguard_database_models.VulnEvent": {
+      artifactId: string;
       /**
        * @description set instead of DependencyVulnID for a group event applying to every
        *     DependencyVuln sharing this AssetSignature.
@@ -17511,13 +19067,9 @@ export interface components {
       vexRule: components["schemas"]["github_com_l3montree-dev_devguard_database_models.VEXRule"];
       vexRuleId: string;
     };
-    "github_com_l3montree-dev_devguard_database_models.Weakness": {
-      cve: string;
-      cwe: string;
-      source: string;
-      type: string;
-    };
     "github_com_l3montree-dev_devguard_database_models.WebhookIntegration": {
+      asset: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Asset"];
+      assetId: string;
       createdAt: string;
       description: string;
       id: string;
@@ -17534,6 +19086,12 @@ export interface components {
     };
     "github_com_l3montree-dev_devguard_database_types.JSONB": {
       [key: string]: unknown;
+    };
+    "github_com_l3montree-dev_devguard_shared.Paged-dtos_ArtifactStatistics": {
+      data: components["schemas"]["dtos.ArtifactStatistics"][];
+      page: number;
+      pageSize: number;
+      total: number;
     };
     "github_com_l3montree-dev_devguard_shared.Paged-dtos_CompliancePostureWithControl": {
       data: components["schemas"]["dtos.CompliancePostureWithControl"][];
@@ -17553,8 +19111,38 @@ export interface components {
       pageSize: number;
       total: number;
     };
+    "github_com_l3montree-dev_devguard_shared.Paged-dtos_DependencyVulnInArtifact": {
+      data: components["schemas"]["dtos.DependencyVulnInArtifact"][];
+      page: number;
+      pageSize: number;
+      total: number;
+    };
+    "github_com_l3montree-dev_devguard_shared.Paged-dtos_KnownExploitedVuln": {
+      data: components["schemas"]["dtos.KnownExploitedVuln"][];
+      page: number;
+      pageSize: number;
+      total: number;
+    };
     "github_com_l3montree-dev_devguard_shared.Paged-dtos_Log": {
       data: components["schemas"]["dtos.Log"][];
+      page: number;
+      pageSize: number;
+      total: number;
+    };
+    "github_com_l3montree-dev_devguard_shared.Paged-dtos_MaliciousPackage": {
+      data: components["schemas"]["dtos.MaliciousPackage"][];
+      page: number;
+      pageSize: number;
+      total: number;
+    };
+    "github_com_l3montree-dev_devguard_shared.Paged-dtos_MaliciousPackageInOrg": {
+      data: components["schemas"]["dtos.MaliciousPackageInOrg"][];
+      page: number;
+      pageSize: number;
+      total: number;
+    };
+    "github_com_l3montree-dev_devguard_shared.Paged-dtos_OutdatedArtifact": {
+      data: components["schemas"]["dtos.OutdatedArtifact"][];
       page: number;
       pageSize: number;
       total: number;
@@ -17635,48 +19223,36 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
       | 1
       | 1000
       | 1000000

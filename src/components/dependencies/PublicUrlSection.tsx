@@ -37,7 +37,7 @@ export function usePublicSharing() {
         updated = null;
       }
       if (updated) {
-        updateAsset(updated);
+        updateAsset((prev) => prev && { ...prev, ...updated });
       } else {
         toast.error("Failed to update public access setting.");
       }

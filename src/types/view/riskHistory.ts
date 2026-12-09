@@ -10,6 +10,14 @@ type S = components["schemas"];
 export type RiskHistoryPoint = Pick<
   S["dtos.OrgRiskHistory"],
   | "day"
+  | "low"
+  | "medium"
+  | "high"
+  | "critical"
+  | "lowCvss"
+  | "mediumCvss"
+  | "highCvss"
+  | "criticalCvss"
   | "cvePurlLow"
   | "cvePurlMedium"
   | "cvePurlHigh"
@@ -27,17 +35,3 @@ export type RiskHistoryPoint = Pick<
   | "cvePurlFixableHighCvss"
   | "cvePurlFixableCriticalCvss"
 >;
-
-// The three top-* lists address their target differently: projects carry a
-// slug, assets a projectSlug plus slug, artifacts the asset version they
-// belong to.
-export type VulnDistributionInStructure = Omit<
-  S["dtos.ProjectVulnDistribution"],
-  "name" | "slug"
-> & {
-  name: string;
-  slug?: string;
-  projectSlug?: string;
-  assetSlug?: string;
-  assetVersionName?: string;
-};

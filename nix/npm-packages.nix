@@ -10,7 +10,7 @@
         ../package-lock.json
       ];
     };
-    hash = "sha256-siyAXI1qqW5qd2yXfiT+efN/2wW2hhp4iDWz0Q+LpMo=";
+    hash = "sha256-QkpWd/vjmKERtrA+txqz47NWlz3LE8coa9zUfwU2/D4=";
   };
 
   node_modules = pkgs.runCommand "node-modules" {

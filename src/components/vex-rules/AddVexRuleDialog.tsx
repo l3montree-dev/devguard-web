@@ -195,7 +195,6 @@ const AddVexRuleDialog: FunctionComponent<AddVexRuleDialogProps> = ({
       // Only a false positive carries a mechanical justification.
       mechanicalJustification:
         eventType === "falsePositive" ? selectedOption : undefined,
-      wasRecommended: prefill?.wasRecommended,
     };
 
     try {

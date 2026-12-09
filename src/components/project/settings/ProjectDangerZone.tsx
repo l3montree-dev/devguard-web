@@ -5,9 +5,10 @@
 
 import Alert from "@/components/common/Alert";
 import DangerZone from "@/components/common/DangerZone";
+import ExportSection from "@/components/common/data-transfer/ExportSection";
 import ListItem from "@/components/common/ListItem";
+import PublicSwitch from "@/components/common/PublicSwitch";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import {
   Tooltip,
   TooltipContent,
@@ -51,6 +52,7 @@ const ProjectDangerZone = () => {
     false,
   );
   const publicChild = isPublic ? publicChildren?.data[0] : undefined;
+  const projectPath = `/organizations/${scope.organization}/projects/${scope.projectSlug}`;
 
   const handlePublicChange = async (checked: boolean) => {
     setIsPublic(checked);
@@ -100,8 +102,9 @@ const ProjectDangerZone = () => {
             }
             Description={`Makes the ${project.name} ${isSubGroup ? "sub-group" : "group"} visible to non-members of the ${org.name} organization. Has to be enabled so individual sub-groups and projects can be set to public.`}
             Button={
-              <Switch
-                data-testid="public-group-switch"
+              <PublicSwitch
+                name={`the ${project.name} ${isSubGroup ? "sub-group" : "group"}`}
+                testId="public-group-switch"
                 disabled={!canBePublic || !!publicChild || isSaving}
                 checked={isPublic}
                 onCheckedChange={handlePublicChange}
@@ -154,6 +157,22 @@ const ProjectDangerZone = () => {
             </Link>
           </div>
         )}
+        <ExportSection
+          title="Export Group"
+          description={`Downloads the ${project.name} group with all of its sub-groups and repositories as an archive that can be imported into another DevGuard instance.`}
+          resourcePath={projectPath}
+        />
+        {/* The import is only available through the devguard-cli for now, see dataTransferService.
+        <ImportSection
+          title="Import Group"
+          description={`Imports a group archive as a sub-group of the ${project.name} group.`}
+          importPath={`${projectPath}/import/`}
+        />
+        <ImportSection
+          title="Import Repository"
+          description={`Imports a repository archive into the ${project.name} group.`}
+          importPath={`${projectPath}/import/`}
+        /> */}
         {project.externalEntityProviderId ? null : (
           <ListItem
             Title="Delete Group"

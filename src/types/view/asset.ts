@@ -12,7 +12,8 @@ export type AssetFormValues = Modify<
     riskAutomaticTicketThreshold: number[];
     enableTicketRange: boolean;
     enableExposureMetrics: boolean;
-    keepOriginalSbomRootComponent: boolean;
+    // null turns the automatic apply of recommendations off
+    recommendationConfidenceThreshold: number | null;
   }
 >;
 

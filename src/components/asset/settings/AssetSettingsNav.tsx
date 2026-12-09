@@ -10,9 +10,12 @@ import { useActiveAsset } from "@/hooks/useActiveAsset";
 import { useAssetScope } from "@/hooks/useAssetScope";
 import {
   Bug,
+  Contact,
   FileCog,
   FolderGit2,
+  History,
   KeyRound,
+  LockKeyhole,
   BrickWallFireIcon,
   ScrollText,
   Settings,
@@ -21,10 +24,16 @@ import {
   Users,
   Webhook,
   Workflow,
+  Tag,
 } from "lucide-react";
 
 const groups: SettingsNavGroup[] = [
-  { items: [{ title: "General", segment: "", Icon: Settings }] },
+  {
+    items: [
+      { title: "General", segment: "", Icon: Settings },
+      { title: "Contact", segment: "contact", Icon: Contact },
+    ],
+  },
   {
     title: "Access",
     items: [
@@ -49,6 +58,30 @@ const groups: SettingsNavGroup[] = [
     ],
   },
   {
+    title: "Configuration",
+    items: [
+      { title: "Secrets", segment: "secrets", Icon: LockKeyhole },
+      { title: "Labels", segment: "labels", Icon: Tag },
+      {
+        title: "Configuration files",
+        segment: "config",
+        Icon: FileCog,
+        tour: "repo-settings-config-files",
+      },
+      {
+        title: "Dependency proxy",
+        segment: "dependency-proxy",
+        Icon: BrickWallFireIcon,
+        tour: "repo-settings-dependency-proxy",
+      },
+      {
+        title: "Branch and tag retention",
+        segment: "retention",
+        Icon: History,
+      },
+    ],
+  },
+  {
     title: "Integrations",
     items: [
       { title: "Repository", segment: "repository", Icon: FolderGit2 },
@@ -62,26 +95,9 @@ const groups: SettingsNavGroup[] = [
     ],
   },
   {
-    title: "Configuration",
-    items: [
-      {
-        title: "Configuration files",
-        segment: "config",
-        Icon: FileCog,
-        tour: "repo-settings-config-files",
-      },
-      {
-        title: "Dependency proxy",
-        segment: "dependency-proxy",
-        Icon: BrickWallFireIcon,
-        tour: "repo-settings-dependency-proxy",
-      },
-      { title: "Logs", segment: "logs", Icon: ScrollText },
-    ],
-  },
-  {
     title: "Advanced",
     items: [
+      { title: "Logs", segment: "logs", Icon: ScrollText },
       {
         title: "Danger zone",
         segment: "danger-zone",

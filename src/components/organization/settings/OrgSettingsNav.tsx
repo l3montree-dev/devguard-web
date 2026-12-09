@@ -9,23 +9,50 @@ import SettingsNav, {
 import { useActiveOrg } from "@/hooks/useActiveOrg";
 import {
   Blocks,
+  Contact,
   FileCog,
   KeyRound,
+  LockKeyhole,
   BrickWallFireIcon,
   ScrollText,
   Settings,
   TriangleAlert,
   Users,
   Webhook,
+  Tag,
 } from "lucide-react";
 
 const groups: SettingsNavGroup[] = [
-  { items: [{ title: "General", segment: "", Icon: Settings }] },
+  {
+    items: [
+      { title: "General", segment: "", Icon: Settings },
+      { title: "Contact", segment: "contact", Icon: Contact },
+    ],
+  },
   {
     title: "Access",
     items: [
       { title: "Members", segment: "members", Icon: Users },
       { title: "Access tokens", segment: "access-tokens", Icon: KeyRound },
+    ],
+  },
+  {
+    title: "Configuration",
+    items: [
+      { title: "Secrets", segment: "secrets", Icon: LockKeyhole },
+      { title: "Labels", segment: "labels", Icon: Tag },
+      {
+        title: "Configuration files",
+        segment: "config",
+        Icon: FileCog,
+        tour: "config-file",
+      },
+      {
+        title: "Dependency proxy",
+        segment: "dependency-proxy",
+        Icon: BrickWallFireIcon,
+        tour: "dependency-proxy",
+      },
     ],
   },
   {
@@ -46,26 +73,9 @@ const groups: SettingsNavGroup[] = [
     ],
   },
   {
-    title: "Configuration",
-    items: [
-      {
-        title: "Configuration files",
-        segment: "config",
-        Icon: FileCog,
-        tour: "config-file",
-      },
-      {
-        title: "Dependency proxy",
-        segment: "dependency-proxy",
-        Icon: BrickWallFireIcon,
-        tour: "dependency-proxy",
-      },
-      { title: "Logs", segment: "logs", Icon: ScrollText },
-    ],
-  },
-  {
     title: "Advanced",
     items: [
+      { title: "Logs", segment: "logs", Icon: ScrollText },
       {
         title: "Danger zone",
         segment: "danger-zone",

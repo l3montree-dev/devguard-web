@@ -3,7 +3,6 @@
 
 "use client";
 
-import BackgroundJobsDebug from "@/components/asset/settings/BackgroundJobsDebug";
 import GeneralSettings from "@/components/asset/settings/GeneralSettings";
 import Section from "@/components/common/Section";
 import { repoSettingsTourSteps } from "@/components/common/tours/repoSettingsTour";
@@ -13,16 +12,13 @@ export default function GeneralSettingsPage() {
   useAutoTour("repo-settings", repoSettingsTourSteps);
 
   return (
-    <>
-      <Section
-        forceVertical
-        primaryHeadline
-        title="General"
-        description="The name, description and repository provider of this repository."
-      >
-        <GeneralSettings />
-      </Section>
-      <BackgroundJobsDebug />
-    </>
+    <Section
+      forceVertical
+      primaryHeadline
+      title="General"
+      description="The name, description and repository provider of this repository."
+    >
+      <GeneralSettings />
+    </Section>
   );
 }

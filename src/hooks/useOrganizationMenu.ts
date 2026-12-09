@@ -1,19 +1,16 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 import { createElement } from "react";
-import { CogIcon, ListBulletIcon } from "@heroicons/react/24/outline";
 import {
-  ChartBarIcon,
-  ShieldCheck,
-  BrickWallFireIcon,
-  type LucideProps,
-  FolderSearch,
-} from "lucide-react";
+  ChartBarSquareIcon,
+  CogIcon,
+  ListBulletIcon,
+} from "@heroicons/react/24/outline";
+import { ShieldCheck, BrickWallFireIcon, type LucideProps } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useActiveOrg } from "./useActiveOrg";
 import useDecodedParams from "./useDecodedParams";
 import { isAdmin, useCurrentUserRole } from "./useUserRole";
-import useDecodedPathname from "./useDecodedPathname";
 
 export const ThinBrickWallFireIcon = (props: LucideProps) =>
   createElement(BrickWallFireIcon, { strokeWidth: 1.75, ...props });
@@ -29,7 +26,6 @@ export const useOrganizationMenu = () => {
   // decode the path name and the org slug
   const decodedPathName = decodeURIComponent(pathName);
   const decodedOrgSlug = decodeURIComponent(orgSlug);
-  const pathname = useDecodedPathname();
   const org = useActiveOrg();
   const menu = [];
 
@@ -37,7 +33,7 @@ export const useOrganizationMenu = () => {
     menu.push({
       title: "Overview",
       href: "/" + decodedOrgSlug + "/overview",
-      Icon: ChartBarIcon,
+      Icon: ChartBarSquareIcon,
       isActive: decodedPathName === "/" + decodedOrgSlug + "/overview",
       testId: "nav-org-overview",
     });
@@ -62,13 +58,6 @@ export const useOrganizationMenu = () => {
             "/" + decodedOrgSlug + "/compliance-postures",
           ),
           testId: "nav-org-compliance-postures",
-        },
-        {
-          title: "Package Search",
-          href: "/" + orgSlug + "/dependency-search",
-          Icon: FolderSearch,
-          isActive: pathname === `/${orgSlug}/dependency-search`,
-          testId: "nav-group-package-search",
         },
         {
           title: "Dependency Proxy",

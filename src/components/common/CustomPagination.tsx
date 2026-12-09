@@ -56,17 +56,25 @@ const getPaginationData = (currentPage: number, totalPages: number) => {
   };
 };
 
-interface Props extends Paged<any> {}
+interface Props extends Paged<any> {
+  // for a list paging with local state, by default the page is a query param
+  onPageChange?: (page: number) => void;
+}
 const CustomPagination: FunctionComponent<Props> = ({
   page,
   pageSize,
   total,
+  onPageChange,
 }) => {
   // calculate the amount of pages
   const pages = Math.ceil(total / pageSize);
   const pushQueryParam = useRouterQuery();
 
   const navigateToPage = (page: number) => {
+    if (onPageChange) {
+      onPageChange(page);
+      return;
+    }
     pushQueryParam({
       page,
     });

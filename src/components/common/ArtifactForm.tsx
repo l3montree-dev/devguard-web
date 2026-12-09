@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
 import type { ArtifactRequest } from "@/services/artifactService";
+import type { Label } from "@/services/labelService";
 import { AlertTriangle, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useFieldArray } from "react-hook-form";
@@ -16,18 +17,27 @@ import {
   FormMessage,
 } from "../ui/form";
 import { Input } from "../ui/input";
-import Callout from "./Callout";
 
 import { validateArtifactNameAgainstPurlSpec } from "../../utils/common";
 import { documentationLinks } from "@/const/documentationLinks";
 import { Alert, AlertDescription } from "../ui/alert";
+import LabelPicker from "./LabelPicker";
+
+export type ArtifactFormValues = ArtifactRequest & { labelIDs?: string[] };
 
 interface Props {
-  form: UseFormReturn<ArtifactRequest>;
+  form: UseFormReturn<ArtifactFormValues>;
   isEditMode?: boolean;
+  labels?: Label[];
+  onNavigate?: () => void;
 }
 
-const ArtifactForm = ({ form, isEditMode = false }: Props) => {
+const ArtifactForm = ({
+  form,
+  isEditMode = false,
+  labels,
+  onNavigate,
+}: Props) => {
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: "informationSources" as const,
@@ -48,7 +58,7 @@ const ArtifactForm = ({ form, isEditMode = false }: Props) => {
             !value?.includes("@") || "You shall not enter a version/branch",
         }}
         render={({ field }) => (
-          <FormItem>
+          <FormItem className="mt-2">
             <FormLabel>Artifact Name</FormLabel>
             <FormControl>
               <Input
@@ -107,7 +117,25 @@ const ArtifactForm = ({ form, isEditMode = false }: Props) => {
         </Alert>
       )}
 
-      <div className="space-y-4">
+      {labels && (
+        <FormField
+          control={form.control}
+          name="labelIDs"
+          render={({ field }) => (
+            <FormItem className="py-4">
+              <FormLabel>Labels</FormLabel>
+              <LabelPicker
+                labels={labels}
+                value={field.value ?? []}
+                onChange={field.onChange}
+                onNavigate={onNavigate}
+              />
+            </FormItem>
+          )}
+        />
+      )}
+
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
           <FormLabel>SBOM Sources/ Origins</FormLabel>
           <Button
@@ -121,58 +149,41 @@ const ArtifactForm = ({ form, isEditMode = false }: Props) => {
             Add SBOM URL
           </Button>
         </div>
+        <p className="text-sm text-muted-foreground">
+          DevGuard periodically fetches SBOMs from these publicly reachable URLs
+          and adds each one as a source/ origin of this artifact.
+        </p>
 
-        {fields.length === 0 && (
-          <p className="text-sm text-muted-foreground">
-            No upstream URLs added yet. Click &quot;Add URL&quot; to add one.
-          </p>
-        )}
-
-        <Callout intent={"info"} showIcon>
-          <span className="text-sm flex items-center">
-            To manage SBOMs inside your repository effectively, you can have
-            several artifacts. For each artifact, there can be various SBOM
-            sources or sometimes called origins (set during SBOM upload). You
-            can add external SBOM URLs here to have DevGuard periodically fetch
-            and sync SBOMs from these locations. External SBOMs are added as
-            SBOM source/ origin to one artifact. The SBOM URL must be publicly
-            reachable.
-          </span>
-        </Callout>
-
-        {fields.map((field, index) => {
-          return (
-            <div key={field.id} className="space-y-1 pl-3">
-              <div className="flex items-start space-x-2">
-                <div className="flex-1 flex-col flex">
-                  <FormField
-                    control={form.control}
-                    name={`informationSources.${index}.url`}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <Input
-                            data-testid="upstream-url-field"
-                            placeholder="Enter upstream URL (e.g., https://example.com/sbom.json)"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => remove(index)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          );
-        })}
+        {fields.map((field, index) => (
+          <div key={field.id} className="flex items-start gap-2">
+            <FormField
+              control={form.control}
+              name={`informationSources.${index}.url`}
+              render={({ field }) => (
+                <FormItem className="flex-1">
+                  <FormControl>
+                    <Input
+                      data-testid="upstream-url-field"
+                      placeholder="https://example.com/sbom.json"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Remove SBOM URL"
+              className="text-muted-foreground"
+              onClick={() => remove(index)}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        ))}
       </div>
     </>
   );
