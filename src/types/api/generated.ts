@@ -1091,81 +1091,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/compliance-components/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List all compliance components */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/compliance-components/{complianceComponentID}/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get compliance component details */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Compliance component ID */
-          complianceComponentID: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/dependency-proxy/{secret}/apk/{path}": {
     parameters: {
       query?: never;
@@ -2175,6 +2100,135 @@ export interface paths {
     };
     trace?: never;
   };
+  "/organizations/{organization}/compliance-components/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the compliance components which apply to the organization */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Upload the components of an OSCAL component definition to the organization */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      /** @description OSCAL component definition */
+      requestBody: {
+        content: {
+          "text/plain": Record<string, never>;
+        };
+      };
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/compliance-components/{complianceComponentID}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get compliance component details */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Compliance component ID */
+          complianceComponentID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    /** Remove a compliance component from the organization */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Compliance component ID */
+          complianceComponentID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/compliance-postures": {
     parameters: {
       query?: never;
@@ -2209,6 +2263,110 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/compliance-postures/catalogs/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the catalogs which apply to the organization */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.Framework"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Activate or upload a catalog for the organization */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      /** @description OSCAL catalog */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["controllers.saveCatalogRequest"];
+        };
+      };
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/compliance-postures/catalogs/{name}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove a catalog from the organization */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Catalog name */
+          name: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
     options?: never;
     head?: never;
     patch?: never;
@@ -2363,14 +2521,14 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/compliance-postures/{frameworkControlID}": {
+  "/organizations/{organization}/compliance-postures/{controlHash}": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** Get compliance posture for a framework control */
+    /** Get compliance posture for a control */
     get: {
       parameters: {
         query?: never;
@@ -2378,8 +2536,8 @@ export interface paths {
         path: {
           /** @description Organization slug */
           organization: string;
-          /** @description Framework Control ID */
-          frameworkControlID: string;
+          /** @description Control hash */
+          controlHash: string;
         };
         cookie?: never;
       };
@@ -2405,8 +2563,8 @@ export interface paths {
         path: {
           /** @description Organization slug */
           organization: string;
-          /** @description Framework Control ID */
-          frameworkControlID: string;
+          /** @description Control hash */
+          controlHash: string;
         };
         cookie?: never;
       };
@@ -2437,7 +2595,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/compliance-postures/{frameworkControlID}/components/{complianceComponentID}/": {
+  "/organizations/{organization}/compliance-postures/{controlHash}/components/{complianceComponentID}/": {
     parameters: {
       query?: never;
       header?: never;
@@ -2454,8 +2612,8 @@ export interface paths {
         path: {
           /** @description Organization slug */
           organization: string;
-          /** @description Framework control ID */
-          frameworkControlID: string;
+          /** @description Control hash */
+          controlHash: string;
           /** @description Compliance component ID */
           complianceComponentID: string;
         };
@@ -4831,6 +4989,267 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/compliance-components/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the compliance components which apply to the asset */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Upload the components of an OSCAL component definition to the asset */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description OSCAL component definition */
+      requestBody: {
+        content: {
+          "text/plain": Record<string, never>;
+        };
+      };
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/compliance-components/{complianceComponentID}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get compliance component details */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Compliance component ID */
+          complianceComponentID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    /** Remove a compliance component from the asset */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Compliance component ID */
+          complianceComponentID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/compliance-postures/catalogs/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the catalogs which apply to the asset */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.Framework"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Activate or upload a catalog for the asset */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description OSCAL catalog */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["controllers.saveCatalogRequest"];
+        };
+      };
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/compliance-postures/catalogs/{name}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove a catalog from the asset */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Catalog name */
+          name: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
     options?: never;
     head?: never;
     patch?: never;
@@ -8043,14 +8462,14 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/compliance-postures/{frameworkControlID}": {
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/compliance-postures/{controlHash}": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** Get compliance posture for a framework control */
+    /** Get compliance posture for a control */
     get: {
       parameters: {
         query?: never;
@@ -8064,8 +8483,8 @@ export interface paths {
           assetSlug: string;
           /** @description Asset version slug */
           assetVersionSlug: string;
-          /** @description Framework Control ID */
-          frameworkControlID: string;
+          /** @description Control hash */
+          controlHash: string;
         };
         cookie?: never;
       };
@@ -8097,8 +8516,8 @@ export interface paths {
           assetSlug: string;
           /** @description Asset version slug */
           assetVersionSlug: string;
-          /** @description Framework Control ID */
-          frameworkControlID: string;
+          /** @description Control hash */
+          controlHash: string;
         };
         cookie?: never;
       };
@@ -8129,7 +8548,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/compliance-postures/{frameworkControlID}/components/{complianceComponentID}": {
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/compliance-postures/{controlHash}/components/{complianceComponentID}": {
     parameters: {
       query?: never;
       header?: never;
@@ -8152,8 +8571,8 @@ export interface paths {
           assetSlug: string;
           /** @description Asset version slug */
           assetVersionSlug: string;
-          /** @description Framework control ID */
-          frameworkControlID: string;
+          /** @description Control hash */
+          controlHash: string;
           /** @description Compliance component ID */
           complianceComponentID: string;
         };
@@ -10721,6 +11140,143 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/compliance-components/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the compliance components which apply to the project */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Upload the components of an OSCAL component definition to the project */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description OSCAL component definition */
+      requestBody: {
+        content: {
+          "text/plain": Record<string, never>;
+        };
+      };
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/compliance-components/{complianceComponentID}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get compliance component details */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Compliance component ID */
+          complianceComponentID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.ComplianceComponentDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    /** Remove a compliance component from the project */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Compliance component ID */
+          complianceComponentID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/compliance-postures": {
     parameters: {
       query?: never;
@@ -10757,6 +11313,116 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/compliance-postures/catalogs/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the catalogs which apply to the project */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.Framework"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Activate or upload a catalog for the project */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description OSCAL catalog */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["controllers.saveCatalogRequest"];
+        };
+      };
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/compliance-postures/catalogs/{name}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove a catalog from the project */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Catalog name */
+          name: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
     options?: never;
     head?: never;
     patch?: never;
@@ -10919,14 +11585,14 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/compliance-postures/{frameworkControlID}": {
+  "/organizations/{organization}/projects/{projectSlug}/compliance-postures/{controlHash}": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** Get compliance posture for a framework control */
+    /** Get compliance posture for a control */
     get: {
       parameters: {
         query?: never;
@@ -10936,8 +11602,8 @@ export interface paths {
           organization: string;
           /** @description Project slug */
           projectSlug: string;
-          /** @description Framework Control ID */
-          frameworkControlID: string;
+          /** @description Control hash */
+          controlHash: string;
         };
         cookie?: never;
       };
@@ -10965,8 +11631,8 @@ export interface paths {
           organization: string;
           /** @description Project slug */
           projectSlug: string;
-          /** @description Framework Control ID */
-          frameworkControlID: string;
+          /** @description Control hash */
+          controlHash: string;
         };
         cookie?: never;
       };
@@ -10997,7 +11663,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/compliance-postures/{frameworkControlID}/components/{complianceComponentID}": {
+  "/organizations/{organization}/projects/{projectSlug}/compliance-postures/{controlHash}/components/{complianceComponentID}": {
     parameters: {
       query?: never;
       header?: never;
@@ -11016,8 +11682,8 @@ export interface paths {
           organization: string;
           /** @description Project slug */
           projectSlug: string;
-          /** @description Framework control ID */
-          frameworkControlID: string;
+          /** @description Control hash */
+          controlHash: string;
           /** @description Compliance component ID */
           complianceComponentID: string;
         };
@@ -15437,6 +16103,11 @@ export interface components {
       count: number;
       license: components["schemas"]["licenses.License"];
     };
+    "controllers.saveCatalogRequest": {
+      catalog: Record<string, never>;
+      /** @description optional, defaults to the title of the catalog */
+      name: string;
+    };
     "controllers.statementPayload": {
       description: string;
       implementationStatus: string;
@@ -17113,24 +17784,29 @@ export interface components {
       releases: components["schemas"]["dtos.Release"][];
     };
     "dtos.ComplianceComponentDetails": {
+      assetId: string;
       description: string;
+      id: string;
       implementedControls: components["schemas"]["dtos.ComplianceComponentImplementsControl"][];
+      projectId: string;
       title: string;
       uuid: string;
     };
     "dtos.ComplianceComponentImplementsControl": {
       complianceComponentId: string;
       complianceComponentTitle: string;
+      controlId: string;
       description: string;
-      frameworkControlId: string;
+      documentId: string;
     };
     "dtos.ComplianceComponentImplementsControlStatement": {
       complianceComponentDescription: string;
       complianceComponentId: string;
       complianceComponentTitle: string;
       compliancePostureId: string;
+      controlId: string;
       description: string;
-      frameworkControlId: string;
+      documentId: string;
       id: string;
       implementationStatus: string;
     };
@@ -17145,14 +17821,15 @@ export interface components {
       assetVersionName: string;
       class: string;
       compliancePostureId: string;
+      controlHash: string;
       controlId: string;
       description: string;
-      framework: string;
-      frameworkControlId: string;
+      /** @description DocumentIDs[i] is the document-id of Frameworks[i] */
+      documentIds: string[];
+      frameworks: string[];
       importance: string;
-      mappedControls: components["schemas"]["dtos.MappedControl"][];
       orgId: string;
-      parentFrameworkControlId: string;
+      parentControlId: string;
       projectId: string;
       securityLevel: string;
       state: components["schemas"]["dtos.VulnState"];
@@ -17167,15 +17844,16 @@ export interface components {
       byComponents: components["schemas"]["dtos.ComplianceComponentImplementsControlStatement"][];
       class: string;
       compliancePostureId: string;
+      controlHash: string;
       controlId: string;
       description: string;
+      /** @description DocumentIDs[i] is the document-id of Frameworks[i] */
+      documentIds: string[];
       events: components["schemas"]["dtos.VulnEvent"][];
-      framework: string;
-      frameworkControlId: string;
+      frameworks: string[];
       importance: string;
-      mappedControls: components["schemas"]["dtos.MappedControl"][];
       orgId: string;
-      parentFrameworkControlId: string;
+      parentControlId: string;
       projectId: string;
       securityLevel: string;
       state: components["schemas"]["dtos.VulnState"];
@@ -17569,6 +18247,12 @@ export interface components {
       mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
       status: string;
     };
+    "dtos.Framework": {
+      assetId: string;
+      documentId: string;
+      framework: string;
+      projectId: string;
+    };
     "dtos.GitRepository": {
       description: string;
       gitProvider: string;
@@ -17725,12 +18409,6 @@ export interface components {
       component: string;
       maliciousPackageID: string;
       projectName: string;
-    };
-    "dtos.MappedControl": {
-      frameworkControlId: string;
-      relatedControlId: string;
-      relatedFramework: string;
-      relationship: string;
     };
     /** @enum {string} */
     "dtos.MechanicalJustificationType":
@@ -19223,36 +19901,32 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
-      | 1
-      | 1000
-      | 1000000
-      | 1000000000
-      | 60000000000
-      | 3600000000000
-      | 1
-      | 1000
-      | 1000000
-      | 1000000000
-      | 60000000000
-      | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000

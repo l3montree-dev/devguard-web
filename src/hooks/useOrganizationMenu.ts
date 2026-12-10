@@ -6,7 +6,13 @@ import {
   CogIcon,
   ListBulletIcon,
 } from "@heroicons/react/24/outline";
-import { ShieldCheck, BrickWallFireIcon, type LucideProps } from "lucide-react";
+import {
+  ShieldCheck,
+  BrickWallFireIcon,
+  Component,
+  Library,
+  type LucideProps,
+} from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useActiveOrg } from "./useActiveOrg";
 import useDecodedParams from "./useDecodedParams";
@@ -58,6 +64,41 @@ export const useOrganizationMenu = () => {
             "/" + decodedOrgSlug + "/compliance-postures",
           ),
           testId: "nav-org-compliance-postures",
+          children: [
+            {
+              title: "Postures",
+              href: "/" + decodedOrgSlug + "/compliance-postures",
+              Icon: ShieldCheck,
+              isActive:
+                decodedPathName.startsWith(
+                  "/" + decodedOrgSlug + "/compliance-postures",
+                ) &&
+                !/\/compliance-postures\/(frameworks|components)/.test(
+                  decodedPathName,
+                ),
+              testId: "nav-org-compliance-postures",
+            },
+            {
+              title: "Frameworks",
+              href:
+                "/" + decodedOrgSlug + "/compliance-postures" + "/frameworks",
+              Icon: Library,
+              isActive: decodedPathName.includes(
+                "/compliance-postures/frameworks",
+              ),
+              testId: "nav-org-compliance-frameworks",
+            },
+            {
+              title: "Components",
+              href:
+                "/" + decodedOrgSlug + "/compliance-postures" + "/components",
+              Icon: Component,
+              isActive: decodedPathName.includes(
+                "/compliance-postures/components",
+              ),
+              testId: "nav-org-compliance-components",
+            },
+          ],
         },
         {
           title: "Dependency Proxy",

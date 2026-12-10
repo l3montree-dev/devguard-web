@@ -31,11 +31,17 @@ export class ComplianceFlow {
     );
   }
 
+  // catalogs are not seeded, a new org has no postures until one is activated
+  async activateDefaultCatalog(name: string) {
+    await this.page.getByTestId(`activate-${name}`).click({ timeout: 10_000 });
+    await expect(this.page.getByTestId("framework-select")).toBeVisible({
+      timeout: 60_000,
+    });
+  }
+
   async openCompliancePostureWithPlusInControlID() {
     const row = this.page
-      .locator(
-        '[data-testid="compliance-posture-row"][data-framework-control-id*="+"]',
-      )
+      .locator('[data-testid="compliance-posture-row"][data-frameworks*="+"]')
       .first();
     await row.waitFor({ state: "visible", timeout: 10_000 });
 

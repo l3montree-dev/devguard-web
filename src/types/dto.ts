@@ -28,6 +28,7 @@ export type CompliancePostureWithControlDTO =
   Schemas["dtos.CompliancePostureWithControl"];
 export type ComplianceComponentDetailsDTO =
   Schemas["dtos.ComplianceComponentDetails"];
+export type FrameworkDTO = Schemas["dtos.Framework"];
 export type ComplianceComponentImplementsControlStatementDTO =
   Schemas["dtos.ComplianceComponentImplementsControlStatement"];
 export type EcosystemUsageInOrg = Schemas["dtos.EcosystemUsage"];

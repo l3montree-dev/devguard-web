@@ -6,7 +6,7 @@ import {
   CogIcon,
   ListBulletIcon,
 } from "@heroicons/react/24/outline";
-import { ShieldCheck } from "lucide-react";
+import { Component, Library, ShieldCheck } from "lucide-react";
 import { useProject } from "../context/ProjectContext";
 import useDecodedParams from "./useDecodedParams";
 import useDecodedPathname from "./useDecodedPathname";
@@ -51,6 +51,45 @@ export const useProjectMenu = () => {
       `/${orgSlug}/projects/${projectSlug}/compliance-postures`,
     ),
     testId: "nav-group-compliance-postures",
+    children: [
+      {
+        title: "Postures",
+        href:
+          "/" + orgSlug + "/projects/" + projectSlug + "/compliance-postures",
+        Icon: ShieldCheck,
+        isActive:
+          pathname.startsWith(
+            `/${orgSlug}/projects/${projectSlug}/compliance-postures`,
+          ) && !/\/compliance-postures\/(frameworks|components)/.test(pathname),
+        testId: "nav-group-compliance-postures",
+      },
+      {
+        title: "Frameworks",
+        href:
+          "/" +
+          orgSlug +
+          "/projects/" +
+          projectSlug +
+          "/compliance-postures" +
+          "/frameworks",
+        Icon: Library,
+        isActive: pathname.includes("/compliance-postures/frameworks"),
+        testId: "nav-group-compliance-frameworks",
+      },
+      {
+        title: "Components",
+        href:
+          "/" +
+          orgSlug +
+          "/projects/" +
+          projectSlug +
+          "/compliance-postures" +
+          "/components",
+        Icon: Component,
+        isActive: pathname.includes("/compliance-postures/components"),
+        testId: "nav-group-compliance-components",
+      },
+    ],
   });
 
   if (isAdmin(currentUserRole)) {
