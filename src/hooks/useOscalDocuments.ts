@@ -7,9 +7,11 @@ import useSWR from "swr";
 import { fetcher } from "@/data-fetcher/fetcher";
 import { useActiveAsset } from "@/hooks/useActiveAsset";
 import { useActiveProject } from "@/hooks/useActiveProject";
-import { useComplianceComponents } from "@/hooks/useCompliancePostures";
 import type { ComplianceScope } from "@/services/compliancePostureService";
-import { catalogsUrl } from "@/services/oscalDocumentService";
+import {
+  catalogsUrl,
+  fetchDefaultComponents,
+} from "@/services/oscalDocumentService";
 import type { ScopeFrameworkDTO } from "@/types/dto";
 
 // "own" documents were activated on the current level and can be removed here,
@@ -21,7 +23,7 @@ export interface OscalDocumentEntry {
   origin: OscalDocumentOrigin;
 }
 
-const useDocumentOrigin = (scope: ComplianceScope) => {
+export const useDocumentOrigin = (scope: ComplianceScope) => {
   const project = useActiveProject();
   const asset = useActiveAsset();
 
@@ -65,23 +67,5 @@ export const useCatalogs = (scope: ComplianceScope) => {
   return { data: catalogs, isLoading, mutate };
 };
 
-// There is no list route for component definitions, they are derived from the
-// components which apply to the scope.
-export const useComponentDefinitions = (scope: ComplianceScope) => {
-  const origin = useDocumentOrigin(scope);
-  const { data, isLoading, mutate } = useComplianceComponents(scope);
-  const definitions = useMemo<OscalDocumentEntry[]>(() => {
-    const byName = new Map<string, OscalDocumentEntry>();
-    for (const component of data ?? []) {
-      if (!component.componentDefinition) continue;
-      if (!byName.has(component.componentDefinition)) {
-        byName.set(component.componentDefinition, {
-          name: component.componentDefinition,
-          origin: origin(component),
-        });
-      }
-    }
-    return [...byName.values()];
-  }, [data, origin]);
-  return { data: definitions, isLoading, mutate };
-};
+export const useDefaultComponents = () =>
+  useSWR("default-compliance-components", fetchDefaultComponents);

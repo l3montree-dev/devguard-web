@@ -67,7 +67,7 @@ const ComplianceComponentDetailView: FunctionComponent<Props> = ({
       ) : !component ? (
         <EmptyParty
           title="Component not found."
-          description="It might have been removed together with its component definition."
+          description="It might have been removed."
         />
       ) : (
         <Section

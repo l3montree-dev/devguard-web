@@ -22,8 +22,7 @@ import type { DefaultOscalDocument } from "@/services/oscalDocumentService";
 import { capitalize } from "lodash";
 import { FileUp, Trash2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { FunctionComponent, ReactNode } from "react";
-import { Fragment } from "react";
+import type { FunctionComponent } from "react";
 import Image from "next/image";
 import { classNames } from "@/utils/common";
 
@@ -50,16 +49,30 @@ interface Props {
   // the name of an uploaded document is the title of the document
   onUpload: (document: unknown) => Promise<void>;
   onDelete: (name: string) => Promise<void>;
-  // replaces the tile of an active document, e.g. by the tiles of the
-  // components a component definition contains
-  renderActiveEntry?: (
-    entry: OscalDocumentEntry,
-    remove: () => Promise<void>,
-  ) => ReactNode;
 }
 
-const errorMessage = (e: unknown) =>
+export const errorMessage = (e: unknown) =>
   e instanceof Error ? e.message : "Please try again later.";
+
+export const DefaultDocumentLogo: FunctionComponent<{
+  document: DefaultOscalDocument;
+  fallback: LucideIcon;
+}> = ({ document, fallback: Fallback }) =>
+  document.logo ? (
+    <Image
+      src={document.logo}
+      alt=""
+      width={24}
+      height={24}
+      className={classNames(
+        "h-6 w-6 object-contain",
+        document.logoNeedsLightBackground &&
+          "dark:rounded-sm dark:bg-white dark:p-0.5",
+      )}
+    />
+  ) : (
+    <Fallback className="h-4 w-4" />
+  );
 
 // Lists the default and uploaded OSCAL documents of a scope and lets admins
 // activate, upload and remove them.
@@ -74,7 +87,6 @@ const OscalDocumentsPanel: FunctionComponent<Props> = ({
   onActivateDefault,
   onUpload,
   onDelete,
-  renderActiveEntry,
 }) => {
   const entryByName = new Map(entries.map((e) => [e.name, e]));
   const defaultNames = new Set(defaults.map((d) => d.name));
@@ -202,34 +214,11 @@ const OscalDocumentsPanel: FunctionComponent<Props> = ({
         <TileGrid>
           {defaults.map((d) => {
             const entry = entryByName.get(d.name);
-            if (entry && renderActiveEntry) {
-              return (
-                <Fragment key={d.name}>
-                  {renderActiveEntry(entry, () => handleDelete(d.name))}
-                </Fragment>
-              );
-            }
             return (
               <Tile
                 key={d.name}
                 data-testid="oscal-document-tile"
-                icon={
-                  d.logo ? (
-                    <Image
-                      src={d.logo}
-                      alt=""
-                      width={24}
-                      height={24}
-                      className={classNames(
-                        "h-6 w-6 object-contain",
-                        d.logoNeedsLightBackground &&
-                          "dark:rounded-sm dark:bg-white dark:p-0.5",
-                      )}
-                    />
-                  ) : (
-                    <Icon className="h-4 w-4" />
-                  )
-                }
+                icon={<DefaultDocumentLogo document={d} fallback={Icon} />}
                 title={d.name}
                 subtitle={`${capitalize(documentLabel)} · ${d.publisher}`}
                 description={d.description}
@@ -238,24 +227,18 @@ const OscalDocumentsPanel: FunctionComponent<Props> = ({
               />
             );
           })}
-          {customEntries.map((e) =>
-            renderActiveEntry ? (
-              <Fragment key={e.name}>
-                {renderActiveEntry(e, () => handleDelete(e.name))}
-              </Fragment>
-            ) : (
-              <Tile
-                key={e.name}
-                data-testid="oscal-document-tile"
-                icon={<FileUp className="h-4 w-4" />}
-                title={e.name}
-                subtitle={`Uploaded ${documentLabel}`}
-                description={`An uploaded OSCAL ${oscalType}.`}
-                action={renderAction(e, e.name)}
-                footer={renderStatus(e)}
-              />
-            ),
-          )}
+          {customEntries.map((e) => (
+            <Tile
+              key={e.name}
+              data-testid="oscal-document-tile"
+              icon={<FileUp className="h-4 w-4" />}
+              title={e.name}
+              subtitle={`Uploaded ${documentLabel}`}
+              description={`An uploaded OSCAL ${oscalType}.`}
+              action={renderAction(e, e.name)}
+              footer={renderStatus(e)}
+            />
+          ))}
           <AuthGuard require="admin">
             <UploadTile
               label={`Upload your own ${documentLabel}`}

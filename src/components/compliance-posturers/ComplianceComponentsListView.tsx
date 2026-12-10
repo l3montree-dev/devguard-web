@@ -11,7 +11,7 @@ import type { FunctionComponent } from "react";
 import InfoTooltip from "../common/InfoTooltip";
 import { OSCAL_COMPONENT_EXPLANATION } from "./oscalGlossary";
 import { usePathname, useRouter } from "next/navigation";
-import ComponentDefinitionPanel from "./ComponentDefinitionPanel";
+import ComplianceComponentsPanel from "./ComplianceComponentsPanel";
 
 interface Props {
   scope: ComplianceScope;
@@ -39,7 +39,7 @@ const ComplianceComponentsListView: FunctionComponent<Props> = ({
         description="Attach a component to a control from that control's details page to record its implementation status."
         className="mb-4 mt-4"
       >
-        <ComponentDefinitionPanel
+        <ComplianceComponentsPanel
           scope={scope}
           onOpenComponent={(id) => router.push(`${pathname}/${id}`)}
         />

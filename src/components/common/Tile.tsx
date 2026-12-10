@@ -42,8 +42,9 @@ export const Tile: FunctionComponent<{
       if (onSelect && (e.key === "Enter" || e.key === " ")) onSelect();
     }}
     className={classNames(
-      "flex h-full flex-col gap-3 rounded-lg border bg-card p-4 text-left hyphens-none transition-colors",
-      onSelect && "cursor-pointer hover:bg-muted/50",
+      "flex h-full flex-col gap-3 rounded-lg border bg-card p-4 text-left hyphens-none transition-all",
+      onSelect &&
+        "cursor-pointer hover:-translate-y-0.5 hover:border-primary/60 hover:bg-muted/40 focus-visible:border-primary/60 focus-visible:outline-none",
       selected && "border-primary",
     )}
   >

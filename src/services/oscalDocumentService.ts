@@ -44,22 +44,14 @@ export const DEFAULT_CATALOGS: DefaultOscalDocument[] = [
   },
 ];
 
-export const DEFAULT_COMPONENT_DEFINITIONS: DefaultOscalDocument[] = [
-  {
-    name: "Grundschutz++ Compliance Mapping",
-    publisher: "DevGuard",
-    logo: "/logo_icon.svg",
-    description:
-      "Maps the components of DevGuard to the Grundschutz++ controls they implement.",
-    url: "/oscal/component-definition-gs-mapping.json",
-  },
-];
+// the OSCAL data of the default compliance components
+const DEFAULT_COMPONENTS_URL = "/oscal/default-compliance-components.json";
 
 export const catalogsUrl = (scope: ComplianceScope) =>
   `${complianceScopeBaseUrl(scope)}compliance-postures/catalogs/`;
 
-const componentDefinitionsUrl = (scope: ComplianceScope) =>
-  `${complianceScopeBaseUrl(scope)}compliance-components/definitions/`;
+const complianceComponentsUrl = (scope: ComplianceScope) =>
+  `${complianceScopeBaseUrl(scope)}compliance-components/`;
 
 const send = async (path: string, init: RequestInit) => {
   const resp = await apiFetch(path, init);
@@ -91,20 +83,55 @@ export const deleteCatalog = (scope: ComplianceScope, name: string) =>
     method: "DELETE",
   });
 
-export const saveComponentDefinition = (
+export const uploadComponents = (
   scope: ComplianceScope,
-  name: string | undefined,
-  componentDefinition: unknown,
+  oscalDocument: unknown,
 ) =>
-  send(componentDefinitionsUrl(scope), {
+  send(complianceComponentsUrl(scope), {
     method: "POST",
-    body: JSON.stringify({ name, componentDefinition }),
+    body: JSON.stringify(oscalDocument),
   });
 
-export const deleteComponentDefinition = (
+export const deleteComplianceComponent = (
   scope: ComplianceScope,
-  name: string,
+  componentId: string,
 ) =>
-  send(`${componentDefinitionsUrl(scope)}${encodeURIComponent(name)}/`, {
+  send(`${complianceComponentsUrl(scope)}${componentId}/`, {
     method: "DELETE",
   });
+
+export interface DefaultComplianceComponent {
+  uuid: string;
+  title: string;
+  description: string;
+  implementedControlCount: number;
+  // what the backend expects when the component is activated
+  oscalDocument: unknown;
+}
+
+interface OscalComponent {
+  uuid: string;
+  title: string;
+  description: string;
+  "control-implementations"?: { "implemented-requirements"?: unknown[] }[];
+}
+
+export const fetchDefaultComponents = async (): Promise<
+  DefaultComplianceComponent[]
+> => {
+  const document = (await fetchOscalDocument(DEFAULT_COMPONENTS_URL)) as {
+    "component-definition"?: { components?: OscalComponent[] };
+  };
+  const oscal = document["component-definition"];
+  return (oscal?.components ?? []).map((component) => ({
+    uuid: component.uuid,
+    title: component.title,
+    description: component.description,
+    implementedControlCount: (component["control-implementations"] ?? [])
+      .map((ci) => ci["implemented-requirements"]?.length ?? 0)
+      .reduce((a, b) => a + b, 0),
+    oscalDocument: {
+      "component-definition": { ...oscal, components: [component] },
+    },
+  }));
+};
