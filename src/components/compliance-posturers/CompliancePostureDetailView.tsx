@@ -12,6 +12,7 @@ import {
   toComplianceScope,
 } from "@/services/compliancePostureService";
 import {
+  implementsControl,
   useComplianceComponentsForControl,
   useCompliancePosture,
 } from "@/hooks/useCompliancePosture";
@@ -113,7 +114,7 @@ const MarkdownEditor = dynamic(
 // where the default catalogs come from and under which license they are published
 const frameworkSources: Record<string, { href: string; license: string }> = {
   "Grundschutz++": {
-    href: "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/Anwenderkataloge/Grundschutz%2B%2B",
+    href: "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/control_layer/Grundschutz%2B%2B",
     license: "CC-BY-4.0",
   },
   "BSI-Anforderungen-zum-Risikomanagement": {
@@ -196,7 +197,7 @@ const CompliancePostureDetailView = ({ scope, vulnId }: Props) => {
 
   const { data: availableComponents } = useComplianceComponentsForControl(
     toComplianceScope(scope),
-    vuln?.frameworkControlIds,
+    vuln,
   );
 
   const attachedComponentIds = useMemo(
@@ -364,9 +365,13 @@ const CompliancePostureDetailView = ({ scope, vulnId }: Props) => {
           throw new Error("Failed to update vulnerability");
         }
 
+        // the response is built from an unpreloaded posture - control
+        // details and byComponents are empty, so only take what the event changed
         return {
           ...current!,
-          ...json,
+          state: json.state,
+          ticketId: json.ticketId,
+          ticketUrl: json.ticketUrl,
           events: current!.events.concat([json.events.slice(-1)[0]]),
         };
       },
@@ -515,10 +520,7 @@ const CompliancePostureDetailView = ({ scope, vulnId }: Props) => {
                               <div className="flex mt-2 flex-wrap gap-2">
                                 {availableComponents.map((c) => {
                                   const claim = c.implementedControls?.find(
-                                    (ic) =>
-                                      vuln.frameworkControlIds?.includes(
-                                        ic.frameworkControlId,
-                                      ),
+                                    (ic) => implementsControl(ic, vuln),
                                   );
                                   return (
                                     <Tooltip key={c.id}>
@@ -557,8 +559,8 @@ const CompliancePostureDetailView = ({ scope, vulnId }: Props) => {
 
                           const control = component?.implementedControls?.find(
                             (ic) =>
-                              ic.frameworkControlId ===
-                              statement.frameworkControlId,
+                              ic.documentId === statement.documentId &&
+                              ic.controlId === statement.controlId,
                           );
                           if (!control || !component) return null;
 
@@ -613,7 +615,7 @@ const CompliancePostureDetailView = ({ scope, vulnId }: Props) => {
                     setOpen={setShowAddComponent}
                     scope={scope}
                     controlHash={vuln.controlHash}
-                    frameworkControlIds={vuln.frameworkControlIds ?? []}
+                    control={vuln}
                     attachedComponentIds={(vuln.byComponents ?? []).map(
                       (s) => s.complianceComponentId,
                     )}

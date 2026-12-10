@@ -9,8 +9,7 @@ import type { CompliancePostureWithControlDTO } from "@/types/dto";
 import { flexRender } from "@tanstack/react-table";
 
 import { useRouter } from "next/navigation";
-import { uniqBy } from "lodash";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import type { FunctionComponent } from "react";
 import { classNames } from "@/utils/common";
 import { BranchTagSelector } from "@/components/BranchTagSelector";
@@ -32,6 +31,8 @@ import {
   useComplianceComponents,
   useCompliancePostures,
 } from "@/hooks/useCompliancePostures";
+import type { ControlOfFrameworks } from "@/hooks/useCompliancePosture";
+import { implementsControl } from "@/hooks/useCompliancePosture";
 import { useAssetBranchesAndTags } from "@/hooks/useActiveAssetVersion";
 import useDebouncedQuerySearch from "@/hooks/useDebouncedQuerySearch";
 import useRouterQuery from "@/hooks/useRouterQuery";
@@ -76,24 +77,24 @@ const CompliancePosturesListView: FunctionComponent<Props> = ({
     toComplianceScope(scope),
   );
 
-  const componentsByControl = useMemo(() => {
-    const map = new Map<
-      string,
-      { id: string; title: string; description: string }[]
-    >();
-    for (const component of components ?? []) {
-      for (const ic of component.implementedControls) {
-        const existing = map.get(ic.frameworkControlId) ?? [];
-        existing.push({
-          id: component.id,
-          title: component.title,
-          description: ic.description,
-        });
-        map.set(ic.frameworkControlId, existing);
-      }
-    }
-    return map;
-  }, [components]);
+  const componentsOf = useCallback(
+    (control: ControlOfFrameworks) =>
+      (components ?? []).flatMap((component) => {
+        const ic = component.implementedControls.find((ic) =>
+          implementsControl(ic, control),
+        );
+        return ic
+          ? [
+              {
+                id: component.id,
+                title: component.title,
+                description: ic.description,
+              },
+            ]
+          : [];
+      }),
+    [components],
+  );
 
   const columnsDef: TableColumnDef<CompliancePostureWithControlDTO, any>[] =
     useMemo(
@@ -177,18 +178,12 @@ const CompliancePosturesListView: FunctionComponent<Props> = ({
               </div>
             ),
         }),
-        columnHelper.accessor("frameworkControlIds", {
+        columnHelper.accessor("documentIds", {
           header: "Component",
           id: "component",
           enableSorting: false,
           cell: (info) => {
-            const solvingComponents = uniqBy(
-              (info.getValue() as string[]).flatMap(
-                (frameworkControlId) =>
-                  componentsByControl.get(frameworkControlId) ?? [],
-              ),
-              "id",
-            );
+            const solvingComponents = componentsOf(info.row.original);
             if (!solvingComponents.length) {
               return <span className="text-muted-foreground"></span>;
             }
@@ -217,7 +212,7 @@ const CompliancePosturesListView: FunctionComponent<Props> = ({
         }),
       ],
 
-      [componentsByControl],
+      [componentsOf],
     );
 
   const query = useMemo(() => {
@@ -501,9 +496,7 @@ const CompliancePosturesListView: FunctionComponent<Props> = ({
                             key={row.original.controlHash}
                             data-testid="compliance-posture-row"
                             data-control-hash={row.original.controlHash}
-                            data-framework-control-ids={row.original.frameworkControlIds?.join(
-                              " ",
-                            )}
+                            data-frameworks={row.original.frameworks?.join(" ")}
                           >
                             {row.getVisibleCells().map((cell) => (
                               <td className="p-4" key={cell.id}>

@@ -9,6 +9,7 @@ import Section from "@/components/common/Section";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useComplianceComponent } from "@/hooks/useCompliancePostures";
+import { useCatalogName } from "@/hooks/useOscalDocuments";
 import type { ComplianceScope } from "@/services/compliancePostureService";
 import { classNames } from "@/utils/common";
 import type { FunctionComponent } from "react";
@@ -36,6 +37,7 @@ const ComplianceComponentDetailView: FunctionComponent<Props> = ({
     componentId,
   );
   const controls = component?.implementedControls ?? [];
+  const catalogName = useCatalogName(scope);
   const pathname = usePathname() ?? "";
   const componentsHref = pathname.replace(/\/[^/]+$/, "");
   const [page, setPage] = useState(1);
@@ -105,11 +107,10 @@ const ComplianceComponentDetailView: FunctionComponent<Props> = ({
                   </thead>
                   <tbody className="text-foreground">
                     {visibleControls.map((ic, i, arr) => {
-                      const [framework, control] =
-                        ic.frameworkControlId.split(":");
+                      const framework = catalogName(ic.documentId);
                       return (
                         <tr
-                          key={ic.frameworkControlId}
+                          key={`${ic.documentId}/${ic.controlId}`}
                           data-testid="compliance-component-control-row"
                           className={classNames(
                             "align-top",
@@ -130,7 +131,7 @@ const ComplianceComponentDetailView: FunctionComponent<Props> = ({
                               variant="outline"
                               className="whitespace-nowrap font-mono text-xs"
                             >
-                              {control}
+                              {ic.controlId}
                             </Badge>
                           </td>
                           <td className="p-4 text-muted-foreground">

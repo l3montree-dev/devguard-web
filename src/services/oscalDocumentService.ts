@@ -24,7 +24,7 @@ export const DEFAULT_CATALOGS: DefaultOscalDocument[] = [
     logoNeedsLightBackground: true,
     description:
       "The modernised IT-Grundschutz of the German Federal Office for Information Security as a machine-readable catalog.",
-    url: "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/10b43f9031a4e55ee60ddee43ad3ff1fe448a483/Anwenderkataloge/Grundschutz%2B%2B/Grundschutz%2B%2B-catalog.json",
+    url: "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/685defc38c3ecbe5534bee922244c4b105c7d218/control_layer/Grundschutz%2B%2B/Grundschutz%2B%2B-resolved_catalog.json",
   },
   {
     name: "BSI-Anforderungen-zum-Risikomanagement",

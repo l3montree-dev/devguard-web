@@ -13,7 +13,11 @@ import {
   complianceScopeBaseUrl,
   readPosture,
 } from "@/services/compliancePostureService";
-import type { ComplianceComponentDetailsDTO } from "@/types/dto";
+import type {
+  ComplianceComponentDetailsDTO,
+  ComplianceComponentImplementsControlDTO,
+  CompliancePostureWithControlDTO,
+} from "@/types/dto";
 import type { DetailedComplianceRiskDTO } from "@/types/view/vulnEvents";
 
 export const useCompliancePosture = (
@@ -29,25 +33,36 @@ export const useCompliancePosture = (
       )) as unknown as DetailedComplianceRiskDTO,
   );
 
+export type ControlOfFrameworks = Pick<
+  CompliancePostureWithControlDTO,
+  "controlId" | "documentIds"
+>;
+
+export const implementsControl = (
+  ic: ComplianceComponentImplementsControlDTO,
+  control: ControlOfFrameworks,
+) =>
+  ic.controlId === control.controlId &&
+  (control.documentIds ?? []).includes(ic.documentId);
+
 // The compliance components of the scope which implement the control in one of its frameworks.
 export const useComplianceComponentsForControl = (
   scope: ComplianceScope,
-  frameworkControlIds: string[] | undefined,
+  control: ControlOfFrameworks | undefined,
 ) => {
   const { data } = useSWR<ComplianceComponentDetailsDTO[]>(
-    frameworkControlIds
-      ? `${complianceScopeBaseUrl(scope)}compliance-components/`
-      : null,
+    control ? `${complianceScopeBaseUrl(scope)}compliance-components/` : null,
     fetcher,
   );
   const components = useMemo(
     () =>
+      control &&
       data?.filter((c) =>
         (c.implementedControls ?? []).some((ic) =>
-          frameworkControlIds?.includes(ic.frameworkControlId),
+          implementsControl(ic, control),
         ),
       ),
-    [data, frameworkControlIds],
+    [data, control],
   );
   return { data: components };
 };

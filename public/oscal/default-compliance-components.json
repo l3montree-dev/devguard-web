@@ -16,7 +16,7 @@
                 "control-implementations": [
                     {
                         "uuid": "929ae1c7-528d-54c3-9f44-0a1d8c51deee",
-                        "source": "Grundschutz++",
+                        "source": "#13c3871e-515a-4272-8fe8-b385155c41f9",
                         "description": "Control implementation for openCode, extracted from the Grundschutz++ compliance mapping table.",
                         "implemented-requirements": [
                             {
@@ -28,11 +28,6 @@
                                 "uuid": "78811a36-e791-5ed9-bc5b-e7b06abe279c",
                                 "control-id": "UMS.4.1",
                                 "description": "Tagging durch openCode Funktionen möglich."
-                            },
-                            {
-                                "uuid": "e7a3dc5f-6099-556f-ad98-3b25d7296ddf",
-                                "control-id": "UMS.4.2",
-                                "description": "Einsetzen von Deadlines für Issues/ Workitems durch openCode Funktionen möglich."
                             },
                             {
                                 "uuid": "bc9b996e-86af-543c-8bba-c93436a872cb",
@@ -161,18 +156,13 @@
                 "control-implementations": [
                     {
                         "uuid": "0f2fe4eb-efb9-5188-a386-eb2a0c62503a",
-                        "source": "Grundschutz++",
+                        "source": "#13c3871e-515a-4272-8fe8-b385155c41f9",
                         "description": "Control implementation for DevGuard, extracted from the Grundschutz++ compliance mapping table.",
                         "implemented-requirements": [
                             {
                                 "uuid": "8e95a141-1140-5841-8e95-54fed64dc96c",
                                 "control-id": "STM.4.1",
                                 "description": "DevGuard erfasst Software-Assets automatisch in einer Organisationshierarchie (Organisation → Projekt → Repository → Asset-Version) mit versionierten SBOMs und Schwachstellenzustand je Branch/Tag. Bildet technische Grundlage für das Softwarekomponenten-Inventar."
-                            },
-                            {
-                                "uuid": "ed099176-7337-570a-a9c3-df875db838af",
-                                "control-id": "STM.4.2",
-                                "description": "DevGuard dokumentiert alle Asset-Versionen mit maschinenlesbarer CycloneDX-SBOM (Komponentenname, Version, Lizenz, PURL) und verknüpftem Schwachstellenstatus. Export für Auditoren und Behörden auf Anforderung."
                             },
                             {
                                 "uuid": "7086c301-a16a-5a60-96a0-1ad79ae9edcf",
@@ -193,11 +183,6 @@
                                 "uuid": "0629bb0f-82d3-5919-975a-e5ff05c1510d",
                                 "control-id": "PERF.4.1",
                                 "description": "DevGuard generiert revisionssichere Audit-Evidenz: CI/CD-Scan-Reports, Vulnerability-Triage-Historien (Identität, Zeitstempel, Begründung), SBOM-Exports, CSAF-Advisories und Compliance-Dashboard-Snapshots als direkte Grundlage für Auditberichte."
-                            },
-                            {
-                                "uuid": "e8fe0443-890e-5e6d-b976-4c43b39fb48d",
-                                "control-id": "PERF.6.1",
-                                "description": "DevGuard's Webhook-Integration (4 Event-Typen: SBOM generiert, Dependency-Schwachstellen erkannt, SAST-Findings erkannt, Test-Event; HMAC-verifiziert; 3 automatische Wiederholungen) ermöglicht strukturierte Anbindung an SIEM-Systeme und Incident-Management-Plattformen."
                             },
                             {
                                 "uuid": "0319ac7d-7a27-5906-97ed-95d4483425da",
@@ -278,11 +263,6 @@
                                 "uuid": "f32b6778-a9e6-51bc-8eab-eec51565ec02",
                                 "control-id": "BER.5.4",
                                 "description": "DevGuard's Secret Scanning (Gitleaks) erkennt versehentlich eingecheckte Credentials, API-Keys, Tokens und Passwörter im Quellcode. CI/CD-Pipeline-Blocking verhindert Releases mit gefundenen kompromittierten Berechtigungsmitteln."
-                            },
-                            {
-                                "uuid": "20d24676-ca34-5ee3-9ee6-a4c3556632ce",
-                                "control-id": "BER.6.10",
-                                "description": "DevGuard's Secret Scanning überwacht kontinuierlich Quellcode-Repositories auf exponierte Zugangsdaten, API-Schlüssel und Tokens (Gitleaks). Scheduled Rescans erkennen auch nachträglich identifizierte Leak-Muster."
                             },
                             {
                                 "uuid": "46dc0539-2eaa-5f55-9651-ed5046a4f113",
@@ -466,7 +446,7 @@
                 "control-implementations": [
                     {
                         "uuid": "e3252cb9-990c-56bd-b6d7-8c34f63fa4ac",
-                        "source": "Grundschutz++",
+                        "source": "#13c3871e-515a-4272-8fe8-b385155c41f9",
                         "description": "Control implementation for container.gov.de, extracted from the Grundschutz++ compliance mapping table.",
                         "implemented-requirements": [
                             {
@@ -546,7 +526,7 @@
                 "control-implementations": [
                     {
                         "uuid": "8001b7ba-e908-5814-a79e-8554307bcb3f",
-                        "source": "Grundschutz++",
+                        "source": "#13c3871e-515a-4272-8fe8-b385155c41f9",
                         "description": "Control implementation for Badge-Programm, extracted from the Grundschutz++ compliance mapping table.",
                         "implemented-requirements": [
                             {
@@ -558,11 +538,6 @@
                                 "uuid": "fff902f5-2daa-5e8f-be01-22bb75a9b3c1",
                                 "control-id": "UMS.3.1",
                                 "description": "Anzeigen der \"Low Hanging Fruits\" denkbar"
-                            },
-                            {
-                                "uuid": "102943e1-8942-563b-ba5f-cc9e0e24d393",
-                                "control-id": "UMS.3.2",
-                                "description": "Das Badge Programm könnte den Nutzenden anzeigen die fehlenden Maßnahmen anzeigen und hier die Priorisierung \"leicht\" unterstützen."
                             },
                             {
                                 "uuid": "6afea8a6-2edc-51a5-98b9-2fa7aca26c4f",
@@ -623,6 +598,26 @@
                     }
                 ]
             }
-        ]
+        ],
+        "back-matter": {
+            "resources": [
+                {
+                    "uuid": "13c3871e-515a-4272-8fe8-b385155c41f9",
+                    "title": "Anwenderkatalog Grundschutz++",
+                    "document-ids": [
+                        {
+                            "scheme": "https://www.ietf.org/rfc/rfc9562",
+                            "identifier": "ebe77c16-3ddc-42ce-8d53-eff5b6e23334"
+                        }
+                    ],
+                    "rlinks": [
+                        {
+                            "href": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/685defc38c3ecbe5534bee922244c4b105c7d218/control_layer/Grundschutz%2B%2B/Grundschutz%2B%2B-resolved_catalog.json",
+                            "media-type": "application/oscal.catalog+json"
+                        }
+                    ]
+                }
+            ]
+        }
     }
 }

@@ -12,7 +12,7 @@ import {
   catalogsUrl,
   fetchDefaultComponents,
 } from "@/services/oscalDocumentService";
-import type { ScopeFrameworkDTO } from "@/types/dto";
+import type { FrameworkDTO } from "@/types/dto";
 
 // "own" documents were activated on the current level and can be removed here,
 // all others are inherited from the named level.
@@ -55,7 +55,7 @@ export const useDocumentOrigin = (scope: ComplianceScope) => {
 
 export const useCatalogs = (scope: ComplianceScope) => {
   const origin = useDocumentOrigin(scope);
-  const { data, isLoading, mutate } = useSWR<ScopeFrameworkDTO[]>(
+  const { data, isLoading, mutate } = useSWR<FrameworkDTO[]>(
     catalogsUrl(scope),
     fetcher,
   );
@@ -65,6 +65,16 @@ export const useCatalogs = (scope: ComplianceScope) => {
     [data, origin],
   );
   return { data: catalogs, isLoading, mutate };
+};
+
+// components reference a catalog by its document-id, which is only meaningful to the user as the name of the catalog
+export const useCatalogName = (scope: ComplianceScope) => {
+  const { data } = useSWR<FrameworkDTO[]>(catalogsUrl(scope), fetcher);
+  return useCallback(
+    (documentId: string) =>
+      data?.find((sf) => sf.documentId === documentId)?.framework ?? documentId,
+    [data],
+  );
 };
 
 export const useDefaultComponents = () =>

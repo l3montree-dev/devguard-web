@@ -3,7 +3,11 @@
 
 "use client";
 
-import { useComplianceComponentsForControl } from "@/hooks/useCompliancePosture";
+import type { ControlOfFrameworks } from "@/hooks/useCompliancePosture";
+import {
+  implementsControl,
+  useComplianceComponentsForControl,
+} from "@/hooks/useCompliancePosture";
 import { AsyncButton } from "@/components/ui/button";
 import {
   Dialog,
@@ -54,7 +58,7 @@ interface Props {
   setOpen: Dispatch<SetStateAction<boolean>>;
   scope: PostureScope;
   controlHash: string;
-  frameworkControlIds: string[];
+  control: ControlOfFrameworks;
   attachedComponentIds: string[];
   onCreated: (
     statement: ComplianceComponentImplementsControlStatementDTO,
@@ -66,13 +70,13 @@ const AddComplianceComponentStatementDialog: FunctionComponent<Props> = ({
   setOpen,
   scope,
   controlHash,
-  frameworkControlIds,
+  control,
   attachedComponentIds,
   onCreated,
 }) => {
   const { data: allComponents } = useComplianceComponentsForControl(
     toComplianceScope(scope),
-    open ? frameworkControlIds : undefined,
+    open ? control : undefined,
   );
 
   const components = useMemo(
@@ -94,9 +98,9 @@ const AddComplianceComponentStatementDialog: FunctionComponent<Props> = ({
   const implementsControlDescription = useMemo(
     () =>
       selectedComponent?.implementedControls?.find((ic) =>
-        frameworkControlIds.includes(ic.frameworkControlId),
+        implementsControl(ic, control),
       )?.description,
-    [selectedComponent, frameworkControlIds],
+    [selectedComponent, control],
   );
 
   const reset = () => {
