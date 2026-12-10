@@ -39,15 +39,14 @@ import useTable from "@/hooks/useTable";
 import { createAppColumnHelper } from "@/hooks/useTable";
 import type { TableColumnDef } from "@/hooks/useTable";
 import { buildFilterSearchParams } from "@/utils/url";
-import { Loader2, Download, Library } from "lucide-react";
+import { Loader2, Download } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import FrameworkSelect from "./FrameworkSelect";
 import FrameworkIcon from "./FrameworkIcon";
 import ComplianceStats from "./ComplianceStats";
 import { useActiveAsset } from "@/hooks/useActiveAsset";
 import OscalDownloadModal from "./OscalDownloadModal";
-import ComplianceDocumentsModal from "./ComplianceDocumentsModal";
-import type { ComplianceDocumentsTab } from "./ComplianceDocumentsModal";
+import CatalogPanel from "./CatalogPanel";
 import { useState } from "react";
 import { FlatBadge } from "../common/Severity";
 import { importanceVariant } from "./CompliancePostureDetailView";
@@ -248,13 +247,6 @@ const CompliancePosturesListView: FunctionComponent<Props> = ({
 
   const { branches, tags } = useAssetBranchesAndTags();
   const [showOscalModal, setShowOscalModal] = useState(false);
-  const [showDocumentsModal, setShowDocumentsModal] = useState(false);
-  const [documentsTab, setDocumentsTab] =
-    useState<ComplianceDocumentsTab>("catalogs");
-  const openDocumentsModal = (tab: ComplianceDocumentsTab) => {
-    setDocumentsTab(tab);
-    setShowDocumentsModal(true);
-  };
 
   const params = useSearchParams();
   const pathname = usePathname();
@@ -325,27 +317,18 @@ const CompliancePosturesListView: FunctionComponent<Props> = ({
 
   return (
     <Page title={"Compliance Postures (" + contextName + ")"}>
-      <div className="flex flex-row items-center justify-between">
+      <div className="flex flex-row items-center gap-4">
         {asset && <BranchTagSelector branches={branches} tags={tags} />}
         {!hasNoCatalogs && (
-          <div className="ml-auto flex flex-row gap-2">
-            <Button
-              variant="secondary"
-              onClick={() => setShowOscalModal(true)}
-              data-testid="download-oscal-format"
-            >
-              <Download className="mr-2 h-4 w-4" />
-              Download OSCAL
-            </Button>
-            <Button
-              variant="default"
-              onClick={() => openDocumentsModal("catalogs")}
-              data-testid="manage-catalogs-and-components"
-            >
-              <Library className="mr-2 h-4 w-4" />
-              Manage frameworks
-            </Button>
-          </div>
+          <Button
+            className="ml-auto"
+            variant="secondary"
+            onClick={() => setShowOscalModal(true)}
+            data-testid="download-oscal-format"
+          >
+            <Download className="mr-2 h-4 w-4" />
+            Download OSCAL
+          </Button>
         )}
       </div>
       <OscalDownloadModal
@@ -354,39 +337,29 @@ const CompliancePosturesListView: FunctionComponent<Props> = ({
         oscalBaseUrl={TUNNEL_BASE_URL + postureBaseUrl(scope) + `oscal/`}
         frameworks={frameworks}
       />
-      <ComplianceDocumentsModal
-        open={showDocumentsModal}
-        setOpen={setShowDocumentsModal}
-        tab={documentsTab}
-        setTab={setDocumentsTab}
-        scope={toComplianceScope(scope)}
-        componentsHref={`${pathname}/components`}
-        onChange={() => {
-          mutatePostures();
-          mutateStats();
-        }}
-      />
       {hasNoCatalogs ? (
-        <EmptyParty
-          title="No frameworks activated yet"
-          description="Activate an OSCAL catalog (e.g. ISO 27001, BSI IT-Grundschutz) to track its controls as compliance postures. Once activated, you can monitor open and resolved controls, map them to components and export OSCAL documents."
-          Button={
-            <Button
-              onClick={() => openDocumentsModal("catalogs")}
-              data-testid="manage-catalogs-and-components"
-            >
-              <Library className="mr-2 h-4 w-4" />
-              Activate a framework
-            </Button>
-          }
-        />
+        <Section
+          forceVertical
+          primaryHeadline
+          title="Activate a framework to get started"
+          description="Every control of an activated framework is tracked as a compliance posture. You can then monitor open and resolved controls, map them to components and export OSCAL documents."
+          className="mb-4 mt-4"
+        >
+          <CatalogPanel
+            scope={toComplianceScope(scope)}
+            onChange={() => {
+              mutatePostures();
+              mutateStats();
+            }}
+          />
+        </Section>
       ) : (
         <>
           <Section
             forceVertical
             primaryHeadline
             title="Compliance Postures Assessment"
-            description="This table shows the compliance postures."
+            description="Each posture is a control of an activated framework. It is resolved once it is marked as implemented or not applicable."
             className="mb-4 mt-4"
           >
             <div className="relative flex flex-col gap-2">

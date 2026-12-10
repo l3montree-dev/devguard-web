@@ -25,6 +25,15 @@ export const useComplianceComponents = (scope: ComplianceScope) =>
     fetcher,
   );
 
+export const useComplianceComponent = (
+  scope: ComplianceScope,
+  componentId: string,
+) =>
+  useSWR<ComplianceComponentDetailsDTO>(
+    `${complianceScopeBaseUrl(scope)}compliance-components/${componentId}/`,
+    fetcher,
+  );
+
 // Not on the generated client: the list and stats routes take dynamic
 // filterQuery[field][op] keys, which OpenAPI cannot express.
 export const useCompliancePostures = (

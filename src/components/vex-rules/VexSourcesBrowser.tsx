@@ -4,6 +4,7 @@
 "use client";
 
 import AuthGuard from "@/components/AuthGuard";
+import { AddTile, Tile, TileGrid } from "@/components/common/Tile";
 import CustomPagination from "@/components/common/CustomPagination";
 import { PathPattern } from "@/components/common/DependencyPath";
 import { Badge } from "@/components/ui/badge";
@@ -41,9 +42,9 @@ import VexRuleCard from "./VexRuleCard";
 import VexRuleRecommendationCard from "./VexRuleRecommendationCard";
 import { classNames } from "@/utils/common";
 import { formatDate } from "@/utils/format";
-import { FileUp, Link2, Loader2, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { FileUp, Link2, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import type { FunctionComponent, ReactNode } from "react";
+import type { FunctionComponent } from "react";
 import {
   VexConfidenceBadge,
   VexDatasetLegal,
@@ -193,73 +194,6 @@ const hostnameOf = (url: string) => {
     return url;
   }
 };
-
-// Every source fills the same slots, so the tiles of a row line up: a header,
-// a description of two lines and a footer pinned to the bottom.
-const Tile: FunctionComponent<{
-  icon: ReactNode;
-  title: string;
-  subtitle: string;
-  description: ReactNode;
-  footer: ReactNode;
-  selected: boolean;
-  onSelect: () => void;
-  action?: ReactNode;
-}> = ({
-  icon,
-  title,
-  subtitle,
-  description,
-  footer,
-  selected,
-  onSelect,
-  action,
-}) => (
-  <div
-    role="button"
-    tabIndex={0}
-    data-testid="vex-source-tile"
-    onClick={onSelect}
-    onKeyDown={(e) => {
-      if (e.key === "Enter" || e.key === " ") onSelect();
-    }}
-    className={classNames(
-      "flex h-full cursor-pointer flex-col gap-3 rounded-lg border bg-card p-4 text-left hyphens-none transition-colors hover:bg-muted/50",
-      selected && "border-primary",
-    )}
-  >
-    <div className="flex flex-row items-center gap-3">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border bg-background text-foreground">
-        {icon}
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span title={title} className="truncate font-semibold leading-5">
-          {title}
-        </span>
-        <span className="truncate text-xs text-muted-foreground">
-          {subtitle}
-        </span>
-      </div>
-      {action && (
-        <div onClick={(e) => e.stopPropagation()} className="shrink-0">
-          {action}
-        </div>
-      )}
-    </div>
-    <div className="line-clamp-2 min-h-8 text-xs leading-4 text-muted-foreground">
-      {description}
-    </div>
-    <div className="mt-auto flex flex-col gap-2 border-t pt-3 text-xs text-muted-foreground">
-      {footer}
-    </div>
-  </div>
-);
-
-const TileGrid: FunctionComponent<{ children: ReactNode }> = ({ children }) => (
-  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    {children}
-  </div>
-);
 
 interface Props {
   scope: AssetScope;
@@ -446,6 +380,7 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
               };
               return (
                 <Tile
+                  data-testid="vex-source-tile"
                   key={source.url}
                   icon={<Link2 className="h-4 w-4" />}
                   title={hostnameOf(source.url)}
@@ -497,6 +432,7 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
               };
               return (
                 <Tile
+                  data-testid="vex-source-tile"
                   key={upload.vexSource}
                   icon={<FileUp className="h-4 w-4" />}
                   title={
@@ -531,6 +467,7 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
                 };
                 return (
                   <Tile
+                    data-testid="vex-source-tile"
                     key={dataset.name}
                     icon={<Icon className="h-5 w-5" />}
                     title={label}
@@ -555,15 +492,11 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
                 );
               })}
             <AuthGuard require="member">
-              <button
-                type="button"
+              <AddTile
+                label="Add a VEX file or URL"
                 data-testid="vex-sources-add-button"
                 onClick={onAddSource}
-                className="flex h-full min-h-36 flex-row items-center justify-center gap-2 rounded-lg border border-dashed p-4 text-sm text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
-              >
-                <Plus className="h-4 w-4" />
-                Add a VEX file or URL
-              </button>
+              />
             </AuthGuard>
           </TileGrid>
         )}

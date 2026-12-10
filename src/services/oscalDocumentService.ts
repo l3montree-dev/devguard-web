@@ -8,19 +8,38 @@ import { complianceScopeBaseUrl } from "@/services/compliancePostureService";
 export interface DefaultOscalDocument {
   name: string;
   url: string;
+  publisher: string;
+  description: string;
+  // a logo in public/
+  logo?: string;
+  // logos with black parts that must not be inverted, like the federal eagle
+  logoNeedsLightBackground?: boolean;
 }
 
 export const DEFAULT_CATALOGS: DefaultOscalDocument[] = [
   {
     name: "Grundschutz++",
+    publisher: "BSI",
+    logo: "/assets/bsi.svg",
+    logoNeedsLightBackground: true,
+    description:
+      "The modernised IT-Grundschutz of the German Federal Office for Information Security as a machine-readable catalog.",
     url: "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/10b43f9031a4e55ee60ddee43ad3ff1fe448a483/Anwenderkataloge/Grundschutz%2B%2B/Grundschutz%2B%2B-catalog.json",
   },
   {
     name: "BSI-Anforderungen-zum-Risikomanagement",
+    publisher: "BSI",
+    logo: "/assets/bsi.svg",
+    logoNeedsLightBackground: true,
+    description: "Requirements of the BSI for risk management.",
     url: "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/13f3b11dbd5c6947155abc8bcc14877749542f2c/control_layer/Risikomanagement/BSI-Anforderungen-zum-Risikomanagement-catalog.json",
   },
   {
     name: "Lieferkettensicherheit",
+    publisher: "BSI",
+    logo: "/assets/bsi.svg",
+    logoNeedsLightBackground: true,
+    description: "Requirements of the BSI for supply chain security.",
     url: "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/13f3b11dbd5c6947155abc8bcc14877749542f2c/control_layer/Lieferkettensicherheit/Lieferkettensicherheit-resolved_catalog.json",
   },
 ];
@@ -28,6 +47,10 @@ export const DEFAULT_CATALOGS: DefaultOscalDocument[] = [
 export const DEFAULT_COMPONENT_DEFINITIONS: DefaultOscalDocument[] = [
   {
     name: "Grundschutz++ Compliance Mapping",
+    publisher: "DevGuard",
+    logo: "/logo_icon.svg",
+    description:
+      "Maps the components of DevGuard to the Grundschutz++ controls they implement.",
     url: "/oscal/component-definition-gs-mapping.json",
   },
 ];

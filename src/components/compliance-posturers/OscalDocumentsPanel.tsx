@@ -4,8 +4,7 @@
 "use client";
 
 import AuthGuard from "@/components/AuthGuard";
-import FileUpload from "@/components/FileUpload";
-import ListItem from "@/components/common/ListItem";
+import { Tile, TileGrid, UploadTile } from "@/components/common/Tile";
 import { Badge } from "@/components/ui/badge";
 import { AsyncButton, Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,11 +19,18 @@ import type {
 } from "@/hooks/useOscalDocuments";
 import { toast } from "@/lib/toast";
 import type { DefaultOscalDocument } from "@/services/oscalDocumentService";
+import { capitalize } from "lodash";
+import { FileUp, Trash2 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import type { FunctionComponent, ReactNode } from "react";
-import { useState } from "react";
-import { useDropzone } from "react-dropzone";
+import { Fragment } from "react";
+import Image from "next/image";
+import { classNames } from "@/utils/common";
 
-const inheritedLabel: Record<Exclude<OscalDocumentOrigin, "own">, string> = {
+export const inheritedLabel: Record<
+  Exclude<OscalDocumentOrigin, "own">,
+  string
+> = {
   organization: "Inherited from the organization",
   project: "Inherited from a project",
   asset: "Inherited from the repository",
@@ -32,8 +38,11 @@ const inheritedLabel: Record<Exclude<OscalDocumentOrigin, "own">, string> = {
 
 interface Props {
   description: string;
-  // e.g. "catalog", used in messages
+  // e.g. "framework", used in messages
   documentLabel: string;
+  // the OSCAL model of the documents, e.g. "catalog"
+  oscalType: string;
+  icon: LucideIcon;
   defaults: DefaultOscalDocument[];
   entries: OscalDocumentEntry[];
   isLoading: boolean;
@@ -41,8 +50,12 @@ interface Props {
   // the name of an uploaded document is the title of the document
   onUpload: (document: unknown) => Promise<void>;
   onDelete: (name: string) => Promise<void>;
-  // rendered below the description, e.g. a link to a page with more details
-  headerAction?: ReactNode;
+  // replaces the tile of an active document, e.g. by the tiles of the
+  // components a component definition contains
+  renderActiveEntry?: (
+    entry: OscalDocumentEntry,
+    remove: () => Promise<void>,
+  ) => ReactNode;
 }
 
 const errorMessage = (e: unknown) =>
@@ -53,26 +66,16 @@ const errorMessage = (e: unknown) =>
 const OscalDocumentsPanel: FunctionComponent<Props> = ({
   description,
   documentLabel,
+  oscalType,
+  icon: Icon,
   defaults,
   entries,
   isLoading,
   onActivateDefault,
   onUpload,
   onDelete,
-  headerAction,
+  renderActiveEntry,
 }) => {
-  const [file, setFile] = useState<File | null>(null);
-
-  const dropzone = useDropzone({
-    onDrop: (acceptedFiles) => {
-      if (acceptedFiles.length > 0) {
-        setFile(acceptedFiles[0]);
-      }
-    },
-    accept: { "application/json": [".json"] },
-    maxFiles: 1,
-  });
-
   const entryByName = new Map(entries.map((e) => [e.name, e]));
   const defaultNames = new Set(defaults.map((d) => d.name));
   const customEntries = entries.filter((e) => !defaultNames.has(e.name));
@@ -99,8 +102,7 @@ const OscalDocumentsPanel: FunctionComponent<Props> = ({
     }
   };
 
-  const handleUpload = async () => {
-    if (!file) return;
+  const handleUpload = async (file: File) => {
     let document: unknown;
     try {
       document = JSON.parse(await file.text());
@@ -111,7 +113,6 @@ const OscalDocumentsPanel: FunctionComponent<Props> = ({
     try {
       await onUpload(document);
       toast.success(`${file.name} uploaded`);
-      setFile(null);
     } catch (e) {
       toast.error(`Could not upload the ${documentLabel}`, {
         description: errorMessage(e),
@@ -119,22 +120,39 @@ const OscalDocumentsPanel: FunctionComponent<Props> = ({
     }
   };
 
+  const renderStatus = (entry: OscalDocumentEntry | undefined) => {
+    if (!entry) return <span>Not activated</span>;
+    if (entry.origin !== "own") {
+      return (
+        <div>
+          <Badge variant="secondary">{inheritedLabel[entry.origin]}</Badge>
+        </div>
+      );
+    }
+    return (
+      <div>
+        <Badge variant="success">Active here</Badge>
+      </div>
+    );
+  };
+
   const renderAction = (
     entry: OscalDocumentEntry | undefined,
     documentName: string,
     defaultDocument?: DefaultOscalDocument,
   ) => {
-    if (entry && entry.origin !== "own") {
-      return <Badge variant="secondary">{inheritedLabel[entry.origin]}</Badge>;
-    }
+    if (entry && entry.origin !== "own") return null;
     if (entry) {
       return (
         <AuthGuard require="admin">
           <AsyncButton
-            variant="secondary"
+            variant="ghost"
+            size="sm"
+            aria-label={`Remove ${documentName}`}
+            data-testid={`remove-${documentName}`}
             onClick={() => handleDelete(documentName)}
           >
-            Remove
+            <Trash2 className="h-4 w-4 text-destructive" />
           </AsyncButton>
         </AuthGuard>
       );
@@ -145,7 +163,7 @@ const OscalDocumentsPanel: FunctionComponent<Props> = ({
         <Tooltip>
           <TooltipTrigger asChild>
             <span>
-              <Button variant="secondary" disabled>
+              <Button variant="secondary" size="sm" disabled>
                 Activate
               </Button>
             </span>
@@ -160,6 +178,7 @@ const OscalDocumentsPanel: FunctionComponent<Props> = ({
       <AuthGuard require="admin">
         <AsyncButton
           variant="secondary"
+          size="sm"
           data-testid={`activate-${defaultDocument.name}`}
           onClick={() => handleActivate(defaultDocument)}
         >
@@ -170,56 +189,83 @@ const OscalDocumentsPanel: FunctionComponent<Props> = ({
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <p className="text-sm text-muted-foreground">{description}</p>
-        {headerAction}
-      </div>
+    <div className="flex flex-col gap-3">
+      <p className="text-sm text-muted-foreground">{description}</p>
 
       {isLoading ? (
-        <div className="flex flex-col gap-2">
+        <TileGrid>
           {Array.from(Array(3).keys()).map((i) => (
-            <Skeleton key={i} className="h-14 w-full" />
+            <Skeleton key={i} className="h-36 w-full" />
           ))}
-        </div>
+        </TileGrid>
       ) : (
-        <div className="flex flex-col gap-2">
-          {defaults.map((d) => (
-            <ListItem
-              key={d.name}
-              Title={d.name}
-              Description={entryByName.has(d.name) ? "Active" : "Not activated"}
-              Button={renderAction(entryByName.get(d.name), d.name, d)}
+        <TileGrid>
+          {defaults.map((d) => {
+            const entry = entryByName.get(d.name);
+            if (entry && renderActiveEntry) {
+              return (
+                <Fragment key={d.name}>
+                  {renderActiveEntry(entry, () => handleDelete(d.name))}
+                </Fragment>
+              );
+            }
+            return (
+              <Tile
+                key={d.name}
+                data-testid="oscal-document-tile"
+                icon={
+                  d.logo ? (
+                    <Image
+                      src={d.logo}
+                      alt=""
+                      width={24}
+                      height={24}
+                      className={classNames(
+                        "h-6 w-6 object-contain",
+                        d.logoNeedsLightBackground &&
+                          "dark:rounded-sm dark:bg-white dark:p-0.5",
+                      )}
+                    />
+                  ) : (
+                    <Icon className="h-4 w-4" />
+                  )
+                }
+                title={d.name}
+                subtitle={`${capitalize(documentLabel)} · ${d.publisher}`}
+                description={d.description}
+                action={renderAction(entry, d.name, d)}
+                footer={renderStatus(entry)}
+              />
+            );
+          })}
+          {customEntries.map((e) =>
+            renderActiveEntry ? (
+              <Fragment key={e.name}>
+                {renderActiveEntry(e, () => handleDelete(e.name))}
+              </Fragment>
+            ) : (
+              <Tile
+                key={e.name}
+                data-testid="oscal-document-tile"
+                icon={<FileUp className="h-4 w-4" />}
+                title={e.name}
+                subtitle={`Uploaded ${documentLabel}`}
+                description={`An uploaded OSCAL ${oscalType}.`}
+                action={renderAction(e, e.name)}
+                footer={renderStatus(e)}
+              />
+            ),
+          )}
+          <AuthGuard require="admin">
+            <UploadTile
+              label={`Upload your own ${documentLabel}`}
+              accept={{ "application/json": [".json"] }}
+              data-testid={`upload-${documentLabel.replaceAll(" ", "-")}`}
+              onFile={handleUpload}
             />
-          ))}
-          {customEntries.map((e) => (
-            <ListItem
-              key={e.name}
-              Title={e.name}
-              Description="Uploaded"
-              Button={renderAction(e, e.name)}
-            />
-          ))}
-        </div>
+          </AuthGuard>
+        </TileGrid>
       )}
-
-      <AuthGuard require="admin">
-        <div className="flex flex-col gap-2">
-          <p className="text-sm font-semibold">
-            Upload your own {documentLabel}
-          </p>
-          <FileUpload
-            dropzone={dropzone}
-            files={file ? [file.name] : []}
-            id={`upload-${documentLabel.replaceAll(" ", "-")}`}
-          />
-          <div className="flex justify-end">
-            <AsyncButton disabled={!file} onClick={handleUpload}>
-              Upload
-            </AsyncButton>
-          </div>
-        </div>
-      </AuthGuard>
     </div>
   );
 };

@@ -11,25 +11,28 @@ import {
   fetchOscalDocument,
   saveCatalog,
 } from "@/services/oscalDocumentService";
+import { ShieldCheck } from "lucide-react";
 import type { FunctionComponent } from "react";
 import OscalDocumentsPanel from "./OscalDocumentsPanel";
 
 interface Props {
   scope: ComplianceScope;
-  onChange: () => void;
+  onChange?: () => void;
 }
 
 const CatalogPanel: FunctionComponent<Props> = ({ scope, onChange }) => {
   const { data: catalogs, isLoading, mutate } = useCatalogs(scope);
   const revalidate = async () => {
     await mutate();
-    onChange();
+    onChange?.();
   };
 
   return (
     <OscalDocumentsPanel
-      description="The controls of the activated OSCAL catalogs become compliance postures here and on every level below. Catalogs can only be removed on the level they were activated on."
-      documentLabel="catalog"
+      description="Activated frameworks apply here and on every level below. They can only be removed on the level they were activated on."
+      documentLabel="framework"
+      oscalType="catalog"
+      icon={ShieldCheck}
       defaults={DEFAULT_CATALOGS}
       entries={catalogs}
       isLoading={isLoading}
