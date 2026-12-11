@@ -54,8 +54,11 @@ export type ExternalReference = Schemas["dtos.ExternalReference"];
 export type Relationship = Schemas["dtos.Relationship"];
 export type WebhookDTO = Schemas["dtos.WebhookIntegration"];
 export type SecretDTO = Schemas["dtos.SecretDTO"];
-export type InstanceInfo = Omit<Schemas["dtos.InfoResponse"], "database"> & {
-  database: Omit<Schemas["dtos.DatabaseInfo"], "vulndbVersion"> & {
+export type InstanceInfo = Omit<
+  Schemas["dtos.PublicInfoResponse"],
+  "database"
+> & {
+  database: Omit<Schemas["dtos.PublicDatabaseInfo"], "vulndbVersion"> & {
     vulndbVersion?: string;
   };
 };

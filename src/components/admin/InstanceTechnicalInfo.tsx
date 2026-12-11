@@ -70,7 +70,7 @@ export default forwardRef<InstanceTechnicalInfoHandle>(
       isLoading: loading,
       error: fetchError,
       mutate: refresh,
-    } = useAdminQuery("/info");
+    } = useAdminQuery("/admin/info/");
 
     const [versionCheck, setVersionCheck] = useState<VersionCheckResult | null>(
       null,
