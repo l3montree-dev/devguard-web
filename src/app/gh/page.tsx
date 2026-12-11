@@ -25,38 +25,22 @@ const Gh = () => {
       running.current = true;
 
       const state = searchParams?.get("state");
-      const installationId = searchParams?.get("installation_id");
+      const installationId = Number(searchParams?.get("installation_id"));
+      const code = searchParams?.get("code");
 
       const stateObj: { orgSlug: string; redirectTo: string } =
         decodeObjectBase64(state as string);
 
-      // quick fix for https://github.com/l3montree-dev/devguard-web/issues/53
-      // retry 3 times
-      let installed = false;
-      for (let i = 0; i < 3; i++) {
-        try {
-          await finishIntegrationInstallation(
-            stateObj?.orgSlug,
-            installationId as string,
-          );
-          installed = true;
-        } catch {
-          installed = false;
-        }
-
-        // wait 3 seconds
-        await new Promise((resolve) => setTimeout(resolve, 3000));
-
-        if (installed) {
-          break;
-        }
-      }
-
-      if (!installed) {
-        console.log("Installation failed");
+      if (!installationId || !code) {
         setErr("Installation failed");
         return;
       }
+
+      await finishIntegrationInstallation(
+        stateObj?.orgSlug,
+        installationId,
+        code,
+      );
       router.push(stateObj.redirectTo);
     }
 
