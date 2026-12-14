@@ -67,6 +67,7 @@ on:
 permissions:
     contents: read
     packages: write
+    id-token: write
 
 jobs:`
     : `# ${pipelineFileName(gitInstance)} \nstages:\n${getGitlabStages(config)} \n \ninclude:`;

@@ -33,7 +33,7 @@ import { removeUnderscores, vexOptionMessages } from "@/utils/view";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { documentationLinks } from "../const/documentationLinks";
-import { beautifyPurl } from "../utils/common";
+import { PathPattern } from "@/components/common/DependencyPath";
 
 const MarkdownEditor = dynamic(
   () => import("@/components/common/MarkdownEditor"),
@@ -168,28 +168,9 @@ const FalsePositiveDialog: FunctionComponent<FalsePositiveDialogProps> = ({
                               <span className="text-xs text-muted-foreground">
                                 Matches {count} {count === 1 ? "path" : "paths"}
                               </span>
-                              <div className="flex flex-wrap items-center gap-1">
-                                <span className="pt-1 text-xs text-muted-foreground">
-                                  *
-                                </span>
-                                <span className="text-xs text-muted-foreground">
-                                  →
-                                </span>
-                                {suffix.split(" > ").map((el, idx, arr) => (
-                                  <div
-                                    key={el + idx}
-                                    className="flex items-center gap-1"
-                                  >
-                                    {beautifyPurl(el)}
-
-                                    {idx < arr.length - 1 && (
-                                      <span className="text-xs text-muted-foreground">
-                                        →
-                                      </span>
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
+                              <PathPattern
+                                pattern={["*", ...suffix.split(" > ")]}
+                              />
                             </div>
                           </SelectItem>
                         ))}

@@ -13,7 +13,6 @@ import type { WebhookDTO } from "@/types/dto";
 
 const WebhooksSection = ({ scope }: { scope: WebhookScope }) => {
   const { webhooks, webhooksLoading, mutateWebhooks } = useWebhooks(scope);
-  const projectWebhook = scope.level === "project";
 
   const handleCreated = (webhook: WebhookDTO) =>
     mutateWebhooks((prev) => (prev ?? []).concat(webhook), {
@@ -43,14 +42,13 @@ const WebhooksSection = ({ scope }: { scope: WebhookScope }) => {
         scope={scope}
         onUpdateWebhook={handleUpdated}
         onDeleted={handleDeleted}
-        projectWebhook={projectWebhook}
         isLoading={webhooksLoading}
       />
       <div className="flex flex-row justify-end">
         <WebhookIntegrationDialog
           onNewIntegration={handleCreated}
           Button={<Button>Add Webhook</Button>}
-          projectWebhook={projectWebhook}
+          scope={scope}
         />
       </div>
     </Section>

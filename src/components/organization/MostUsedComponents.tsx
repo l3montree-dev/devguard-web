@@ -1,7 +1,7 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
-import type { ComponentUsageInOrg } from "@/types/dto";
+import type { ComponentUsage } from "@/types/dto";
 import type { FunctionComponent } from "react";
 
 import {
@@ -19,7 +19,7 @@ import { documentationLinks } from "@/const/documentationLinks";
 import { truncateMiddle } from "@/utils/common";
 
 interface Props {
-  topComponents: ComponentUsageInOrg[];
+  topComponents: ComponentUsage[];
 }
 
 const MostUsedComponents: FunctionComponent<Props> = ({ topComponents }) => {
@@ -28,7 +28,8 @@ const MostUsedComponents: FunctionComponent<Props> = ({ topComponents }) => {
       <CardHeader>
         <CardTitle className="text-base">Top Components</CardTitle>
         <CardDescription>
-          Top 5 most used components across the organization
+          Top 5 components by the number of repositories using them on the
+          default branch
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -43,7 +44,7 @@ const MostUsedComponents: FunctionComponent<Props> = ({ topComponents }) => {
                 <tr>
                   <th className="p-4 text-left font-medium">Package</th>
                   <th className="whitespace-nowrap p-4 text-right font-medium">
-                    Occurrences
+                    Repositories
                   </th>
                 </tr>
               </thead>

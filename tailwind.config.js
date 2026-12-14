@@ -36,6 +36,8 @@ module.exports = {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
           muted: "hsl(var(--primary) / 0.2)",
+          "muted-foreground":
+            "hsl(var(--primary-muted-foreground, var(--primary-foreground)))",
         },
         link: "hsl(var(--link))",
         header: {

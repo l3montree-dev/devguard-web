@@ -4,48 +4,47 @@
 "use client";
 
 import CelCodeBlock from "@/components/common/CelCodeBlock";
-import { Button } from "@/components/ui/button";
+import { AsyncButton } from "@/components/ui/button";
 import { documentationLinks } from "@/const/documentationLinks";
 
 import { removeUnderscores, vexOptionMessages } from "@/utils/view";
-import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import { Users } from "lucide-react";
 import Link from "next/link";
-import type { FunctionComponent } from "react";
+import type { FunctionComponent, ReactNode } from "react";
+import {
+  VexConfidenceBadge,
+  VexDatasetBadge,
+  VexDatasetLegal,
+  datasetLook,
+} from "./VexDatasetBadge";
 import VexRuleResult from "./VexRuleResult";
-import { Badge } from "../ui/badge";
 import type { VexRuleRecommendation } from "@/types/view/vexRules";
-
-const VERIFIED_CONFIDENCE = 1;
 
 interface VexRuleRecommendationCardProps {
   recommendation: VexRuleRecommendation;
-  // Hands the recommendation over to rule creation.
-  onCreateRule: () => void;
+  // Accepts a stored recommendation, or hands a session one over to the create dialog.
+  onCreateRule: () => Promise<void>;
+  actionLabel?: string;
+  footnote?: ReactNode;
 }
 
 /**
  * A rule other organizations already apply to this vulnerability. Shaped like the
- * "handled by a VEX rule" card, outlined in success — an offer, not a state.
+ * "handled by a VEX rule" card.
  */
 const VexRuleRecommendationCard: FunctionComponent<
   VexRuleRecommendationCardProps
-> = ({ recommendation, onCreateRule }) => {
+> = ({ recommendation, onCreateRule, actionLabel, footnote }) => {
   const mechanical = recommendation.mechanicalJustification;
+  const legal =
+    recommendation.type !== "session" && recommendation.source
+      ? datasetLook(recommendation.source).legal
+      : undefined;
 
   return (
-    <div
-      data-testid="vex-rule-recommendation-card"
-      className="relative overflow-hidden rounded-lg border border-success bg-card shadow-lg shadow-success/20"
-    >
-      {/* Subtle dot-grid texture */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-70 invert dark:invert-0"
-      />
-
-      <div className="relative z-10 flex flex-col gap-3 p-5">
-        <div className="flex flex-row items-start justify-between gap-3">
+    <div data-testid="vex-rule-recommendation-card">
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success-muted text-success">
               <Users className="h-4 w-4" />
@@ -55,27 +54,26 @@ const VexRuleRecommendationCard: FunctionComponent<
                 {recommendation.type === "session"
                   ? "Recommended by your organization"
                   : recommendation.type === "upstream"
-                    ? "Imported from official upstream source"
+                    ? `From the VEX dataset ${recommendation.source ?? ""}`.trim()
                     : "Recommended by other DevGuard users"}
               </span>
               <span className="text-base font-semibold">
                 {recommendation.type === "session"
                   ? "Your organization"
                   : recommendation.type === "upstream"
-                    ? "Upstream sources"
+                    ? "The dataset"
                     : "Other DevGuard users"}{" "}
                 assess this vulnerability as not exploitable
               </span>
             </div>
           </div>
-          <div className="flex shrink-0 flex-row items-center gap-2">
-            {!recommendation.assetSlug &&
-              recommendation.confidence >= VERIFIED_CONFIDENCE && (
-                <Badge variant="success" className="gap-1 py-1">
-                  <CheckCircleIcon className="h-4 w-4" />
-                  Verified
-                </Badge>
-              )}
+          <div className="flex flex-row flex-wrap items-center gap-1.5">
+            {recommendation.type !== "session" && recommendation.source && (
+              <>
+                <VexDatasetBadge dataset={recommendation.source} />
+                <VexConfidenceBadge confidence={recommendation.confidence} />
+              </>
+            )}
             <VexRuleResult
               eventType={recommendation.eventType}
               mechanicalJustification={mechanical}
@@ -105,9 +103,12 @@ const VexRuleRecommendationCard: FunctionComponent<
           </div>
         )}
 
+        {legal && <VexDatasetLegal legal={legal} />}
+
         <div className="mt-2 flex flex-row items-center justify-between gap-2 border-t pt-4 text-xs text-muted-foreground">
           <span className="">
-            Nothing is applied until you create the rule.
+            {footnote ??
+              "Nothing is applied until you accept it, unless it reaches the confidence threshold of this repository."}
             <br />
             Read the{" "}
             <Link
@@ -120,9 +121,12 @@ const VexRuleRecommendationCard: FunctionComponent<
             </Link>
             .
           </span>
-          <Button size="sm" onClick={onCreateRule} variant="green">
-            Create VEX rule from recommendation
-          </Button>
+          <AsyncButton size="sm" onClick={onCreateRule}>
+            {actionLabel ??
+              (recommendation.id
+                ? "Accept recommendation"
+                : "Create VEX rule from recommendation")}
+          </AsyncButton>
         </div>
       </div>
     </div>
