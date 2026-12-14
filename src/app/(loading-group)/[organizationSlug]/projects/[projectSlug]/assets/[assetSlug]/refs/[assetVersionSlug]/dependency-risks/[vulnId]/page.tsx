@@ -5,7 +5,6 @@
 
 import Page from "@/components/Page";
 import RiskSeverityRadialChart from "@/components/RiskSeverityRadialChart";
-import MitigateDialog from "@/components/MitigateDialog";
 import VulnState from "@/components/common/VulnState";
 import { dependencyRiskTourSteps } from "@/components/common/tours/dependencyRiskTour";
 import DetailedRiskAssessment from "@/components/risk-assessment/DetailedRiskAssessment";
@@ -86,7 +85,6 @@ const Index: FunctionComponent = () => {
   const currentUser = useCurrentUser();
 
   const [addVexRuleDialogOpen, setAddVexRuleDialogOpen] = useState(false);
-  const [mitigateDialogOpen, setMitigateDialogOpen] = useState(false);
   const [vexRulePrefill, setVexRulePrefill] = useState<VexRulePrefill>();
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
@@ -565,7 +563,7 @@ const Index: FunctionComponent = () => {
                           }}
 
                           onSubmit={handleSubmit}
-                          secondaryActions={
+                          secondaryActions={(submit) => (
                             <CreateTicketButton
                               integrationName={integrationName}
                               hasTicket={vuln.ticketId != null}
@@ -575,9 +573,9 @@ const Index: FunctionComponent = () => {
                               orgSlug={organizationSlug}
                               projectSlug={projectSlug}
                               assetSlug={assetSlug}
-                              onClick={async () => setMitigateDialogOpen(true)}
+                              onClick={() => submit("mitigate")}
                             />
-                          }
+                          )}
                         />
                       </div>
                     )}
@@ -665,18 +663,6 @@ const Index: FunctionComponent = () => {
           </div>
         </div>
       </div>
-      <MitigateDialog
-        open={mitigateDialogOpen}
-        onOpenChange={setMitigateDialogOpen}
-        onSubmit={async (justification) => {
-          return handleSubmit({
-            status: "mitigate",
-            justification,
-          });
-        }}
-        integrationType={integrationName ?? undefined}
-        gitlabIntegration={asset.externalEntityProviderId ?? "gitlab"}
-      />
       <AddVexRuleDialog
         open={addVexRuleDialogOpen}
         onOpenChange={setAddVexRuleDialogOpen}
