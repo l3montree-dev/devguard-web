@@ -5,7 +5,6 @@
 
 import Page from "@/components/Page";
 import RiskSeverityRadialChart from "@/components/RiskSeverityRadialChart";
-import MitigateDialog from "@/components/MitigateDialog";
 import VulnState from "@/components/common/VulnState";
 import { dependencyRiskTourSteps } from "@/components/common/tours/dependencyRiskTour";
 import DetailedRiskAssessment from "@/components/risk-assessment/DetailedRiskAssessment";
@@ -86,7 +85,6 @@ const Index: FunctionComponent = () => {
   const currentUser = useCurrentUser();
 
   const [addVexRuleDialogOpen, setAddVexRuleDialogOpen] = useState(false);
-  const [mitigateDialogOpen, setMitigateDialogOpen] = useState(false);
   const [vexRulePrefill, setVexRulePrefill] = useState<VexRulePrefill>();
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
@@ -227,7 +225,7 @@ const Index: FunctionComponent = () => {
           ? "accepted"
           : data.status === "reopened"
             ? "open"
-            : data.status === "comment"
+            : data.status === "comment" || data.status === "mitigate"
               ? vuln.state
               : undefined;
 
@@ -276,6 +274,8 @@ const Index: FunctionComponent = () => {
           ? {
               ...vuln,
               state: optimisticState,
+              // Hides the Create Ticket button right away so a second click can't open a duplicate ticket.
+              ...(data.status === "mitigate" && { ticketId: "optimistic" }),
               events: vuln.events.concat(
                 optimisticEvent ? [optimisticEvent] : [],
               ),
@@ -287,11 +287,13 @@ const Index: FunctionComponent = () => {
     );
 
     if (optimisticState !== undefined) {
-      // Optimistic update already applied to SWR cache — close the dialog immediately.
+      // Optimistic update already applied to SWR cache — resolve immediately.
       // The mutation continues in the background; on error SWR rolls back and shows a toast.
       mutatePromise
         .then(() =>
-          toast("Saved", { description: "Changes confirmed by server." }),
+          toast(data.status === "mitigate" ? "Ticket created" : "Saved", {
+            description: "Changes confirmed by server.",
+          }),
         )
         .catch(() => {});
       return true;
@@ -565,7 +567,7 @@ const Index: FunctionComponent = () => {
                           }}
 
                           onSubmit={handleSubmit}
-                          secondaryActions={
+                          secondaryActions={(submit) => (
                             <CreateTicketButton
                               integrationName={integrationName}
                               hasTicket={vuln.ticketId != null}
@@ -575,9 +577,9 @@ const Index: FunctionComponent = () => {
                               orgSlug={organizationSlug}
                               projectSlug={projectSlug}
                               assetSlug={assetSlug}
-                              onClick={async () => setMitigateDialogOpen(true)}
+                              onClick={() => submit("mitigate")}
                             />
-                          }
+                          )}
                         />
                       </div>
                     )}
@@ -665,18 +667,6 @@ const Index: FunctionComponent = () => {
           </div>
         </div>
       </div>
-      <MitigateDialog
-        open={mitigateDialogOpen}
-        onOpenChange={setMitigateDialogOpen}
-        onSubmit={async (justification) => {
-          return handleSubmit({
-            status: "mitigate",
-            justification,
-          });
-        }}
-        integrationType={integrationName ?? undefined}
-        gitlabIntegration={asset.externalEntityProviderId ?? "gitlab"}
-      />
       <AddVexRuleDialog
         open={addVexRuleDialogOpen}
         onOpenChange={setAddVexRuleDialogOpen}
