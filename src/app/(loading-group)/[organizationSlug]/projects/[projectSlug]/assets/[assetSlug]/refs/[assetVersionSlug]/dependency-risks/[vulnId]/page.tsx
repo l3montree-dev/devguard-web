@@ -225,7 +225,7 @@ const Index: FunctionComponent = () => {
           ? "accepted"
           : data.status === "reopened"
             ? "open"
-            : data.status === "comment"
+            : data.status === "comment" || data.status === "mitigate"
               ? vuln.state
               : undefined;
 
@@ -274,6 +274,8 @@ const Index: FunctionComponent = () => {
           ? {
               ...vuln,
               state: optimisticState,
+              // Hides the Create Ticket button right away so a second click can't open a duplicate ticket.
+              ...(data.status === "mitigate" && { ticketId: "optimistic" }),
               events: vuln.events.concat(
                 optimisticEvent ? [optimisticEvent] : [],
               ),
@@ -285,11 +287,13 @@ const Index: FunctionComponent = () => {
     );
 
     if (optimisticState !== undefined) {
-      // Optimistic update already applied to SWR cache — close the dialog immediately.
+      // Optimistic update already applied to SWR cache — resolve immediately.
       // The mutation continues in the background; on error SWR rolls back and shows a toast.
       mutatePromise
         .then(() =>
-          toast("Saved", { description: "Changes confirmed by server." }),
+          toast(data.status === "mitigate" ? "Ticket created" : "Saved", {
+            description: "Changes confirmed by server.",
+          }),
         )
         .catch(() => {});
       return true;
