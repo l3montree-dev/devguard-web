@@ -77,8 +77,7 @@ const Gh = () => {
             </h1>
             <p className="text-sm opacity-75">
               Please do not refresh the page. We are currently communicating
-              with GitHub to finish the installation. This might take up to a
-              few minutes.
+              with GitHub to finish the installation.
             </p>
           </>
         )}
