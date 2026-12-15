@@ -17,6 +17,8 @@ import {
   TextSelect,
   ShieldEllipsis,
   ShieldCheck,
+  Component,
+  Library,
 } from "lucide-react";
 import type { AssetMenuItem } from "@/types/view/navigation";
 import { useActiveAsset } from "./useActiveAsset";
@@ -266,6 +268,37 @@ export const useAssetMenu = () => {
           `/${orgSlug}/projects/${projectSlug}/assets/${assetSlug}/refs/${assetVersionSlug}/compliance-postures`,
         ),
         testId: "nav-asset-compliance-postures",
+        children: [
+          {
+            title: "Postures",
+            href: `/${orgSlug}/projects/${projectSlug}/assets/${assetSlug}/refs/${assetVersionSlug}/compliance-postures`,
+            Icon: ShieldCheck,
+            isActive:
+              pathname.startsWith(
+                `/${orgSlug}/projects/${projectSlug}/assets/${assetSlug}/refs/${assetVersionSlug}/compliance-postures`,
+              ) &&
+              !/\/compliance-postures\/(frameworks|components)/.test(pathname),
+            testId: "nav-asset-compliance-postures",
+          },
+          {
+            title: "Frameworks",
+            href:
+              `/${orgSlug}/projects/${projectSlug}/assets/${assetSlug}/refs/${assetVersionSlug}/compliance-postures` +
+              "/frameworks",
+            Icon: Library,
+            isActive: pathname.includes("/compliance-postures/frameworks"),
+            testId: "nav-asset-compliance-frameworks",
+          },
+          {
+            title: "Components",
+            href:
+              `/${orgSlug}/projects/${projectSlug}/assets/${assetSlug}/refs/${assetVersionSlug}/compliance-postures` +
+              "/components",
+            Icon: Component,
+            isActive: pathname.includes("/compliance-postures/components"),
+            testId: "nav-asset-compliance-components",
+          },
+        ],
       },
       {
         title: "Artifacts",

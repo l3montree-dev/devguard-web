@@ -5,6 +5,8 @@ import { useState } from "react";
 import useSWR from "swr";
 import { fetcher } from "@/data-fetcher/fetcher";
 import { apiFetch, ApiError } from "@/services/apiClient";
+import { acceptVexRuleRecommendation } from "@/services/vexRuleService";
+import { toast } from "@/lib/toast";
 import type { Paged } from "@/types/view/pagination";
 import type {
   VexRulePrefill,
@@ -15,6 +17,7 @@ import useDecodedParams from "./useDecodedParams";
 
 export default function useVexRuleRecommendations(
   recommendationsQuery?: URLSearchParams | null,
+  onRuleCreated?: () => void,
 ) {
   const { organizationSlug, projectSlug, assetSlug, assetVersionSlug } =
     useDecodedParams() as {
@@ -44,17 +47,35 @@ export default function useVexRuleRecommendations(
     fetcher,
   );
 
-  const createRuleFromRecommendation = (
+  // Only a stored recommendation can be accepted, and only accepting it marks
+  // the rule as recommended. A session recommendation goes through the dialog
+  // and becomes a manual rule.
+  const createRuleFromRecommendation = async (
     recommendation: VexRuleRecommendation,
   ) => {
-    setRulePrefill({
-      celExpression: recommendation.celExpression,
-      justification: recommendation.justification,
-      mechanicalJustification: recommendation.mechanicalJustification,
-      wasRecommended: true,
-      title: recommendation.title,
-    });
-    setAddRuleDialogOpen(true);
+    if (!recommendation.id) {
+      setRulePrefill({
+        celExpression: recommendation.celExpression,
+        justification: recommendation.justification,
+        mechanicalJustification: recommendation.mechanicalJustification,
+        title: recommendation.title,
+      });
+      setAddRuleDialogOpen(true);
+      return;
+    }
+
+    try {
+      await acceptVexRuleRecommendation(
+        { organization: organizationSlug, projectSlug, assetSlug },
+        recommendation.id,
+      );
+    } catch (error) {
+      toast.error("Failed to accept recommendation: " + String(error));
+      return;
+    }
+    toast.success("VEX rule created from recommendation");
+    mutateRecommendations();
+    onRuleCreated?.();
   };
 
   return {

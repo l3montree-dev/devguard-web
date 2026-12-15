@@ -75,7 +75,7 @@ const MostUsedEcosystems: FunctionComponent<Props> = ({ ecosystems }) => {
       <CardHeader className="items-center pb-0">
         <CardTitle className="text-base">Top Ecosystems</CardTitle>
         <CardDescription>
-          Most used ecosystems across Organization
+          Ecosystems of the dependencies of the selected artifacts
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-1 pb-0">

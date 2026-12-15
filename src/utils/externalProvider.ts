@@ -23,13 +23,10 @@ export const providerIdToBaseURL = (
 
 export const externalProviderIdToIntegrationName = (
   provider?: string,
-): "github" | "gitlab" | undefined => {
-  if (provider === "gitlab") {
-    return "gitlab";
-  } else if (provider === "opencode") {
-    return "gitlab";
-  } else if (provider === "github") {
-    return "github";
+): "gitlab" | undefined => {
+  if (!provider) {
+    return undefined;
   }
-  return undefined;
+  // we only support gitlab yet
+  return "gitlab";
 };

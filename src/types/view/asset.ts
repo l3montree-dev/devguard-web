@@ -11,6 +11,8 @@ export type AssetFormValues = Modify<
     enableTicketRange: boolean;
     ticketRangeCelExpression: string;
     enableExposureMetrics: boolean;
+    // null turns the automatic apply of recommendations off
+    recommendationConfidenceThreshold: number | null;
   }
 >;
 

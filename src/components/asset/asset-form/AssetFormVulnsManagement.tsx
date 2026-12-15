@@ -12,12 +12,15 @@ import {
 } from "@/components/ui/collapsible";
 import {
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormMessage,
 } from "@/components/ui/form";
 import { InputWithButton } from "@/components/ui/input-with-button";
+import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
 import { useConfig } from "@/context/ConfigContext";
 import { TUNNEL_BASE_URL } from "@/services/apiClient";
 import { useActiveOrg } from "@/hooks/useActiveOrg";
@@ -558,6 +561,65 @@ export const AssetFormVulnsManagement: FunctionComponent<Props> = ({
         />
       )}
 
+      {assetId && (
+        <FormField
+          control={form.control}
+          name="recommendationConfidenceThreshold"
+          render={({ field }) => (
+            <FormItem>
+              <ListItem
+                className="!items-start"
+                Title={
+                  <span className="flex flex-row items-center gap-2">
+                    Apply VEX rule recommendations automatically
+                    <Badge variant="yellow">Experimental</Badge>
+                  </span>
+                }
+                Description={
+                  <div className="space-y-4">
+                    <p>
+                      Recommendations from VEX datasets and crowdsourced vexing
+                      reaching this confidence are turned into VEX rules of this
+                      repository automatically. Recommendations without a
+                      confidence are always applied while this is enabled.
+                    </p>
+                    {field.value !== null && (
+                      <>
+                        <FormControl>
+                          <Slider
+                            min={0}
+                            max={1}
+                            step={0.05}
+                            value={[field.value]}
+                            onValueChange={([value]) => field.onChange(value)}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Minimum confidence: {Math.round(field.value * 100)}%
+                        </FormDescription>
+                      </>
+                    )}
+                  </div>
+                }
+                Button={
+                  <FormControl>
+                    <Switch
+                      data-testid="auto-apply-recommendations-switch"
+                      checked={field.value !== null}
+                      // the backend default when turned on again
+                      onCheckedChange={(enabled) =>
+                        field.onChange(enabled ? 1 : null)
+                      }
+                    />
+                  </FormControl>
+                }
+              />
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      )}
+
       <EnableTicketRange form={form} assetId={assetId} />
 
       {handleUpdate && (
@@ -572,6 +634,7 @@ export const AssetFormVulnsManagement: FunctionComponent<Props> = ({
               !(
                 form.formState.dirtyFields?.paranoidMode ||
                 form.formState.dirtyFields?.sharesInformation ||
+                form.formState.dirtyFields?.recommendationConfidenceThreshold ||
                 form.formState.dirtyFields?.enableTicketRange ||
                 form.formState.dirtyFields?.ticketRangeCelExpression
               )
@@ -581,6 +644,7 @@ export const AssetFormVulnsManagement: FunctionComponent<Props> = ({
               [
                 "paranoidMode",
                 "sharesInformation",
+                "recommendationConfidenceThreshold",
                 "enableTicketRange",
                 "ticketRangeCelExpression",
               ],

@@ -179,14 +179,16 @@ export const createOrganization = async (
 
 export const finishIntegrationInstallation = async (
   organization: string,
-  installationId: string,
+  installationId: number,
+  code: string,
 ) =>
   unwrap(
-    await browserClient.GET(
+    await browserClient.POST(
       "/organizations/{organization}/integrations/finish-installation/",
       {
         parseAs: "text",
-        params: { path: { organization }, query: { installationId } },
+        params: { path: { organization } },
+        body: { installationId, code },
       },
     ),
   );

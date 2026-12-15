@@ -5,7 +5,6 @@
 
 import Page from "@/components/Page";
 import RiskSeverityRadialChart from "@/components/RiskSeverityRadialChart";
-import MitigateDialog from "@/components/MitigateDialog";
 import VulnState from "@/components/common/VulnState";
 import { dependencyRiskTourSteps } from "@/components/common/tours/dependencyRiskTour";
 import DetailedRiskAssessment from "@/components/risk-assessment/DetailedRiskAssessment";
@@ -21,6 +20,7 @@ import {
 } from "@/components/ui/tooltip";
 import AddVexRuleDialog from "@/components/vex-rules/AddVexRuleDialog";
 import { buildPathPatternRule } from "@/components/vex-rules/vexRuleParser";
+import { acceptVexRuleRecommendation } from "@/services/vexRuleService";
 import VexRuleCard from "@/components/vex-rules/VexRuleCard";
 import VexRuleRecommendationCard from "@/components/vex-rules/VexRuleRecommendationCard";
 import {
@@ -85,7 +85,6 @@ const Index: FunctionComponent = () => {
   const currentUser = useCurrentUser();
 
   const [addVexRuleDialogOpen, setAddVexRuleDialogOpen] = useState(false);
-  const [mitigateDialogOpen, setMitigateDialogOpen] = useState(false);
   const [vexRulePrefill, setVexRulePrefill] = useState<VexRulePrefill>();
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
@@ -226,7 +225,7 @@ const Index: FunctionComponent = () => {
           ? "accepted"
           : data.status === "reopened"
             ? "open"
-            : data.status === "comment"
+            : data.status === "comment" || data.status === "mitigate"
               ? vuln.state
               : undefined;
 
@@ -275,6 +274,8 @@ const Index: FunctionComponent = () => {
           ? {
               ...vuln,
               state: optimisticState,
+              // Hides the Create Ticket button right away so a second click can't open a duplicate ticket.
+              ...(data.status === "mitigate" && { ticketId: "optimistic" }),
               events: vuln.events.concat(
                 optimisticEvent ? [optimisticEvent] : [],
               ),
@@ -286,11 +287,13 @@ const Index: FunctionComponent = () => {
     );
 
     if (optimisticState !== undefined) {
-      // Optimistic update already applied to SWR cache — close the dialog immediately.
+      // Optimistic update already applied to SWR cache — resolve immediately.
       // The mutation continues in the background; on error SWR rolls back and shows a toast.
       mutatePromise
         .then(() =>
-          toast("Saved", { description: "Changes confirmed by server." }),
+          toast(data.status === "mitigate" ? "Ticket created" : "Saved", {
+            description: "Changes confirmed by server.",
+          }),
         )
         .catch(() => {});
       return true;
@@ -468,7 +471,7 @@ const Index: FunctionComponent = () => {
                 )}
               </div>
               {isVexLocked && lockingVexRule && (
-                <div className="mt-6">
+                <div className="mt-6 rounded-lg border bg-card p-5">
                   <VexRuleCard
                     vexRule={lockingVexRule}
                     vexRulesUrl={`/${activeOrg.slug}/projects/${project.slug}/assets/${asset.slug}/vex-rules`}
@@ -484,19 +487,38 @@ const Index: FunctionComponent = () => {
               </div>
               {/* Only worth offering while nothing handles this vuln yet. */}
               {!isVexLocked && recommendation && isMember(role) && (
-                <div className="mt-6">
+                <div className="mt-6 rounded-lg border bg-card p-5">
                   <VexRuleRecommendationCard
                     recommendation={recommendation}
-                    onCreateRule={() => {
-                      setVexRulePrefill({
-                        title: `${vuln?.cveID ?? "Vulnerability"} assessed as not exploitable`,
-                        celExpression: recommendation.celExpression,
-                        justification: recommendation.justification,
-                        mechanicalJustification:
-                          recommendation.mechanicalJustification,
-                        wasRecommended: true,
-                      });
-                      setAddVexRuleDialogOpen(true);
+                    onCreateRule={async () => {
+                      if (!recommendation.id) {
+                        setVexRulePrefill({
+                          title: `${vuln?.cveID ?? "Vulnerability"} assessed as not exploitable`,
+                          celExpression: recommendation.celExpression,
+                          justification: recommendation.justification,
+                          mechanicalJustification:
+                            recommendation.mechanicalJustification,
+                        });
+                        setAddVexRuleDialogOpen(true);
+                        return;
+                      }
+                      try {
+                        await acceptVexRuleRecommendation(
+                          {
+                            organization: organizationSlug,
+                            projectSlug,
+                            assetSlug,
+                          },
+                          recommendation.id,
+                        );
+                      } catch (error) {
+                        toast.error(
+                          "Failed to accept recommendation: " + String(error),
+                        );
+                        return;
+                      }
+                      toast.success("VEX rule created from recommendation");
+                      mutate();
                     }}
                   />
                 </div>
@@ -545,7 +567,7 @@ const Index: FunctionComponent = () => {
                           }}
 
                           onSubmit={handleSubmit}
-                          secondaryActions={
+                          secondaryActions={(submit) => (
                             <CreateTicketButton
                               integrationName={integrationName}
                               hasTicket={vuln.ticketId != null}
@@ -555,9 +577,9 @@ const Index: FunctionComponent = () => {
                               orgSlug={organizationSlug}
                               projectSlug={projectSlug}
                               assetSlug={assetSlug}
-                              onClick={async () => setMitigateDialogOpen(true)}
+                              onClick={() => submit("mitigate")}
                             />
-                          }
+                          )}
                         />
                       </div>
                     )}
@@ -645,18 +667,6 @@ const Index: FunctionComponent = () => {
           </div>
         </div>
       </div>
-      <MitigateDialog
-        open={mitigateDialogOpen}
-        onOpenChange={setMitigateDialogOpen}
-        onSubmit={async (justification) => {
-          return handleSubmit({
-            status: "mitigate",
-            justification,
-          });
-        }}
-        integrationType={integrationName ?? undefined}
-        gitlabIntegration={asset.externalEntityProviderId ?? "gitlab"}
-      />
       <AddVexRuleDialog
         open={addVexRuleDialogOpen}
         onOpenChange={setAddVexRuleDialogOpen}

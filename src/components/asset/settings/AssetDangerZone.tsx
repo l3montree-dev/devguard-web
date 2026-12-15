@@ -7,8 +7,8 @@ import Alert from "@/components/common/Alert";
 import DangerZone from "@/components/common/DangerZone";
 import ExportSection from "@/components/common/data-transfer/ExportSection";
 import ListItem from "@/components/common/ListItem";
+import PublicSwitch from "@/components/common/PublicSwitch";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import {
   Tooltip,
   TooltipContent,
@@ -72,8 +72,9 @@ const AssetDangerZone = () => {
             }
             Description={`Makes the ${asset.name} project visible to non-members of the ${org.name} organization.`}
             Button={
-              <Switch
-                data-testid="publish-repo-switch"
+              <PublicSwitch
+                name={`the ${asset.name} repository`}
+                testId="publish-repo-switch"
                 disabled={!project.isPublic}
                 checked={asset.isPublic}
                 onCheckedChange={(isPublic) => handleUpdate({ isPublic })}

@@ -27,7 +27,6 @@ interface Props {
   scope: WebhookScope;
   onUpdateWebhook: (integration: WebhookDTO) => void;
   onDeleted: (id: string) => void;
-  projectWebhook: boolean;
   isLoading?: boolean;
 }
 
@@ -43,7 +42,6 @@ const WebhooksTable: FunctionComponent<Props> = ({
   scope,
   onUpdateWebhook,
   onDeleted,
-  projectWebhook,
   isLoading,
 }) => {
   const [editing, setEditing] = useState<WebhookDTO | null>(null);
@@ -186,7 +184,7 @@ const WebhooksTable: FunctionComponent<Props> = ({
             await handleDelete(id);
             setEditing(null);
           }}
-          projectWebhook={projectWebhook}
+          scope={scope}
         />
       )}
     </>

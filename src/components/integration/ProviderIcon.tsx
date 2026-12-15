@@ -13,6 +13,15 @@ export const ProviderIcon: FunctionComponent<{
   integrationType: ExternalTicketProvider | undefined;
   externalEntityProviderId?: string;
 }> = ({ integrationType, externalEntityProviderId }) => {
+  if (externalEntityProviderId) {
+    return (
+      <GitProviderIcon
+        externalEntityProviderIdOrRepositoryId={
+          externalEntityProviderId ?? "gitlab"
+        }
+      />
+    );
+  }
   switch (integrationType) {
     case "gitlab":
       return (

@@ -26,7 +26,7 @@ export default function useAssetSecrets() {
           const asset = (await patchAsset(scope, {
             webhookSecret,
           })) as AssetDetailsWithSecretsDTO;
-          updateAsset(asset);
+          updateAsset((prev) => prev && { ...prev, ...asset });
           return { webhookSecret: asset.webhookSecret };
         },
         { optimisticData: { webhookSecret }, revalidate: false },
