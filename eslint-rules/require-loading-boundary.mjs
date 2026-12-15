@@ -38,7 +38,9 @@ const requireLoadingBoundary = {
     return {
       Program(node) {
         if (hasLoadingBoundary(path.dirname(filename))) return;
-        context.report({ node, messageId: "missing" });
+        // Since ESLint 10.16 Program starts at 1:1 (before the SPDX header), so
+        // reporting on it would escape the file-level eslint-disable block.
+        context.report({ node: node.body[0] ?? node, messageId: "missing" });
       },
     };
   },

@@ -10,30 +10,36 @@
         ../package-lock.json
       ];
     };
-    hash = "sha256-QkpWd/vjmKERtrA+txqz47NWlz3LE8coa9zUfwU2/D4=";
+    hash = "sha256-ZlKVveZTFRICs0dqAf/6FHZ781TuWi9bE4JhYHgOJd8=";
   };
 
-  node_modules = pkgs.runCommand "node-modules" {
-    nativeBuildInputs = [ pkgs.nodejs_26 ];
-  } ''
-    export HOME=$TMPDIR
-    cp ${../package.json} package.json
-    cp ${../package-lock.json} package-lock.json
-    npm ci --cache ${npmDeps} --offline --ignore-scripts --legacy-peer-deps
-    mkdir -p $out
-    mv node_modules $out/
-  '';
+  node_modules =
+    pkgs.runCommand "node-modules"
+      {
+        nativeBuildInputs = [ pkgs.nodejs_26 ];
+      }
+      ''
+        export HOME=$TMPDIR
+        cp ${../package.json} package.json
+        cp ${../package-lock.json} package-lock.json
+        npm ci --cache ${npmDeps} --offline --ignore-scripts --legacy-peer-deps
+        mkdir -p $out
+        mv node_modules $out/
+      '';
 
-  patchedNodeModules = pkgs.runCommand "node-modules-patched" {
-    nativeBuildInputs = [ pkgs.nodejs_26 ];
-  } ''
-    set -euo pipefail
-    mkdir -p $out
-    cp -r ${node_modules}/node_modules $out/node_modules
-    cp ${../package.json} $out/package.json
-    cp -r ${../patches} $out/patches
-    cd $out
-    chmod -R u+rwX patches node_modules
-    node node_modules/patch-package/index.js --error-on-fail
-  '';
+  patchedNodeModules =
+    pkgs.runCommand "node-modules-patched"
+      {
+        nativeBuildInputs = [ pkgs.nodejs_26 ];
+      }
+      ''
+        set -euo pipefail
+        mkdir -p $out
+        cp -r ${node_modules}/node_modules $out/node_modules
+        cp ${../package.json} $out/package.json
+        cp -r ${../patches} $out/patches
+        cd $out
+        chmod -R u+rwX patches node_modules
+        node node_modules/patch-package/index.js --error-on-fail
+      '';
 }
