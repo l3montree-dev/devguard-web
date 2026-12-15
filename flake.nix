@@ -3,7 +3,9 @@
 
   nixConfig = {
     extra-substituters = [ "https://nix.garage.l3montree.cloud" ];
-    extra-trusted-public-keys = [ "nix.garage.l3montree.cloud:MGlzfPQKA91/zxw91CN+GP7NpjAAwmKvWXlDYgeeI8k=" ];
+    extra-trusted-public-keys = [
+      "nix.garage.l3montree.cloud:MGlzfPQKA91/zxw91CN+GP7NpjAAwmKvWXlDYgeeI8k="
+    ];
   };
 
   inputs = {
@@ -11,11 +13,17 @@
     flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { self, nixpkgs, flake-utils }:
-    flake-utils.lib.eachDefaultSystem (system:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      flake-utils,
+    }:
+    flake-utils.lib.eachDefaultSystem (
+      system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-        npmPackages = (import ./nix/npm-packages.nix { inherit pkgs; });
+        npmPackages = import ./nix/npm-packages.nix { inherit pkgs; };
         pkgsLinuxAmd64 = nixpkgs.legacyPackages.x86_64-linux;
         pkgsLinuxArm64 = nixpkgs.legacyPackages.aarch64-linux;
         nodejs = import ./nix/nodejs.nix { inherit pkgs pkgsLinuxAmd64 pkgsLinuxArm64; };
@@ -25,33 +33,41 @@
         # relevant for sourcemaps
         ciTag =
           let
-            github = if builtins.getEnv "GITHUB_REF_TYPE" == "tag"
-                     then builtins.getEnv "GITHUB_REF_NAME" else "";
+            github =
+              if builtins.getEnv "GITHUB_REF_TYPE" == "tag" then builtins.getEnv "GITHUB_REF_NAME" else "";
             gitlab = builtins.getEnv "CI_COMMIT_TAG";
-          in if github != "" then github else gitlab;
+          in
+          if github != "" then github else gitlab;
         releaseName = if ciTag != "" then ciTag else "main";
 
         devguardWeb = pkgs.stdenv.mkDerivation {
           name = "devguard-web";
           src = pkgs.lib.fileset.toSource {
             root = ./.;
-            fileset = pkgs.lib.fileset.difference
-              (pkgs.lib.fileset.unions [
-                ./src
-                ./public
-                ./next.config.js
-                ./postcss.config.js
-                ./tailwind.config.js
-                ./tsconfig.json
-                ./package.json
-                ./components.json
-                ./sentry.server.config.ts
-              ])
-              (pkgs.lib.fileset.fileFilter
-                (file: pkgs.lib.strings.hasSuffix ".test.ts" file.name || pkgs.lib.strings.hasSuffix ".test.tsx" file.name)
-                ./src);
+            fileset =
+              pkgs.lib.fileset.difference
+                (pkgs.lib.fileset.unions [
+                  ./src
+                  ./public
+                  ./next.config.js
+                  ./postcss.config.js
+                  ./tailwind.config.js
+                  ./tsconfig.json
+                  ./package.json
+                  ./components.json
+                  ./sentry.server.config.ts
+                ])
+                (
+                  pkgs.lib.fileset.fileFilter (
+                    file:
+                    pkgs.lib.strings.hasSuffix ".test.ts" file.name || pkgs.lib.strings.hasSuffix ".test.tsx" file.name
+                  ) ./src
+                );
           };
-          nativeBuildInputs = [ nodejs.${system} pkgs.cacert ];
+          nativeBuildInputs = [
+            nodejs.${system}
+            pkgs.cacert
+          ];
           buildPhase = ''
             export NODE_OPTIONS="--max-old-space-size=4096"
             export GIT_COMMIT_SHA="${self.rev or "main"}"
@@ -77,35 +93,90 @@
         nodejsLinuxAmd64 = nodejs.x86_64-linux;
         nodejsLinuxArm64 = nodejs.aarch64-linux;
 
-        mkDevguardWebOCI = linuxPkgs: node: pkgs.dockerTools.buildLayeredImage {
-          name = "devguard-web-oci";
-          tag = "latest";
-          # devguardWebSBOM lands at /sboms/devguard-web.json (default --sbomPath).
-          contents = [ node pkgs.cacert devguardWebSBOM ] ++ (nodejsLinuxLibs linuxPkgs);
-          fakeRootCommands = ''
-            # Copy standalone output to /app (outside Nix store) so Next.js
-            # can write its cache at runtime. The Nix store is read-only.
-            mkdir -p app
-            cp -r ${devguardWeb}/.next/standalone/. app/
-            mkdir -p app/.next/cache
-            chown -R 53111:53111 app
-          '';
-          config = {
-            Cmd = [ "${node}/bin/node" "/app/server.js" ];
-            User = "53111:53111";
-            Expose = [ "3000" ];
+        mkDevguardWebOCI =
+          linuxPkgs: node:
+          pkgs.dockerTools.buildLayeredImage {
+            name = "devguard-web-oci";
+            tag = "latest";
+            # devguardWebSBOM lands at /sboms/devguard-web.json (default --sbomPath).
+            contents = [
+              node
+              pkgs.cacert
+              devguardWebSBOM
+            ]
+            ++ (nodejsLinuxLibs linuxPkgs);
+            fakeRootCommands = ''
+              # Copy standalone output to /app (outside Nix store) so Next.js
+              # can write its cache at runtime. The Nix store is read-only.
+              mkdir -p app
+              cp -r ${devguardWeb}/.next/standalone/. app/
+              mkdir -p app/.next/cache
+              chown -R 53111:53111 app
+            '';
+            config = {
+              Cmd = [
+                "${node}/bin/node"
+                "/app/server.js"
+              ];
+              User = "53111:53111";
+              Expose = [ "3000" ];
+            };
           };
-        };
       in
       {
         packages = {
           default = devguardWeb;
           sbom = devguardWebSBOM;
-          node_modulesArm64 = (import ./nix/npm-packages.nix { pkgs = pkgsLinuxArm64; }).patchedNodeModules;
-          node_modulesAmd64 = (import ./nix/npm-packages.nix { pkgs = pkgsLinuxAmd64; }).patchedNodeModules;
+          depsArm64 = pkgs.linkFarm "devguard-web-deps-arm64" [
+            {
+              name = "node_modules";
+              path = (import ./nix/npm-packages.nix { pkgs = pkgsLinuxArm64; }).patchedNodeModules;
+            }
+            {
+              name = "runtime";
+              path = nodejsLinuxArm64;
+            }
+          ];
+
+          depsAmd64 = pkgs.linkFarm "devguard-web-deps-amd64" [
+            {
+              name = "node_modules";
+              path = (import ./nix/npm-packages.nix { pkgs = pkgsLinuxAmd64; }).patchedNodeModules;
+            }
+            {
+              name = "runtime";
+              path = nodejsLinuxAmd64;
+            }
+          ];
           "devguard-web-amd64" = mkDevguardWebOCI pkgsLinuxAmd64 nodejsLinuxAmd64;
           "devguard-web-arm64" = mkDevguardWebOCI pkgsLinuxArm64 nodejsLinuxArm64;
         };
+
+        formatter = pkgs.treefmt.withConfig {
+          settings = {
+            tree-root-file = "flake.nix";
+            on-unmatched = "info";
+            formatter = {
+              nixfmt = {
+                command = pkgs.lib.getExe pkgs.nixfmt;
+                includes = [ "*.nix" ];
+              };
+              statix = {
+                command = pkgs.lib.getExe pkgs.statix;
+                options = [ "fix" ];
+                no-positional-arg-support = true;
+                includes = [ "*.nix" ];
+              };
+              deadnix = {
+                command = pkgs.lib.getExe pkgs.deadnix;
+                options = [ "--edit" ];
+                includes = [ "*.nix" ];
+              };
+            };
+          };
+        };
+
+        checks.formatting = self.formatter.${system}.check self;
       }
     );
 }
