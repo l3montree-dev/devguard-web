@@ -6,7 +6,10 @@ import { createOryMiddleware } from "@ory/nextjs/middleware";
 import oryConfig from "./ory.config";
 import { rewriteFlow } from "./utils/auth";
 
-const proxyToOry = createOryMiddleware(oryConfig);
+const proxyToOry = createOryMiddleware({
+  ...oryConfig,
+  trustedOrigins: [new URL(process.env.ORY_SDK_PUBLIC_URL ?? "").origin],
+});
 
 // Ory starts a flow by redirecting to /self-service/<type>/browser when ?flow is
 // missing. It does that from getLoginFlow(), which runs inside the page's

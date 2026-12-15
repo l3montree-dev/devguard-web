@@ -3,7 +3,7 @@
   # linked against glibc). Include these in the OCI image contents alongside the
   # nodejs derivation so the binary can resolve them at runtime.
   linuxLibs = targetPkgs: [ targetPkgs.glibc targetPkgs.stdenv.cc.cc.lib ];
-  nodeVersion = "26.12.1";
+  nodeVersion = "26.15.0";
   common = {
     installPhase = ''
       mkdir -p $out
