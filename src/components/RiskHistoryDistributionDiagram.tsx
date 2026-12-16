@@ -17,19 +17,34 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import type { RiskHistoryPoint } from "@/types/view/riskHistory";
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, Dot, XAxis, YAxis } from "recharts";
 import { severityToColor } from "./common/Severity";
 import { Skeleton } from "./ui/skeleton";
+
+// first entry is the bottom band
+// highest zIndex for "low" so empty bands above don't cover up stroke of band below
+const severityAreas = [
+  { severity: "Low", zIndex: 104 },
+  { severity: "Medium", zIndex: 103 },
+  { severity: "High", zIndex: 102 },
+  { severity: "Critical", zIndex: 101 },
+];
 
 export function RiskHistoryDistributionDiagram({
   data,
   mode = "risk",
+  countBy = "cvePurl",
   isLoading,
 }: {
   data: RiskHistoryPoint[];
   mode?: "risk" | "cvss";
+  countBy?: "cvePurl" | "artifact";
   isLoading: boolean;
 }) {
+  const dataKey = (severity: string) =>
+    (countBy === "artifact" ? severity.toLowerCase() : `cvePurl${severity}`) +
+    (mode === "risk" ? "" : "Cvss");
+
   return (
     <Card>
       <CardHeader>
@@ -38,7 +53,10 @@ export function RiskHistoryDistributionDiagram({
         </CardTitle>
         <CardDescription>
           How the number of vulnerabilities per{" "}
-          {mode === "risk" ? "risk" : "CVSS"} severity develops over time.
+          {mode === "risk" ? "risk" : "CVSS"} severity develops over time
+          {countBy === "artifact"
+            ? ", counted per artifact."
+            : ", the same CVE in the same package counts once."}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -56,43 +74,25 @@ export function RiskHistoryDistributionDiagram({
         ) : (
           <ChartContainer
             className="h-[300px] w-full"
-            config={{
-              cvePurlCritical: {
-                label: "Critical",
-                color: severityToColor("CRITICAL"),
-              },
-              cvePurlCriticalCvss: {
-                label: "Critical",
-                color: severityToColor("CRITICAL"),
-              },
-              cvePurlHigh: {
-                label: "High",
-                color: severityToColor("HIGH"),
-              },
-              cvePurlHighCvss: {
-                label: "High",
-                color: severityToColor("HIGH"),
-              },
-              cvePurlMedium: {
-                label: "Medium",
-                color: severityToColor("MEDIUM"),
-              },
-              cvePurlMediumCvss: {
-                label: "Medium",
-                color: severityToColor("MEDIUM"),
-              },
-              cvePurlLow: {
-                label: "Low",
-                color: severityToColor("LOW"),
-              },
-              cvePurlLowCvss: {
-                label: "Low",
-                color: severityToColor("LOW"),
-              },
-            }}
+            config={Object.fromEntries(
+              severityAreas.map(({ severity }) => [
+                dataKey(severity),
+                {
+                  label: severity,
+                  color: severityToColor(severity.toUpperCase()),
+                },
+              ]),
+            )}
           >
             <AreaChart accessibilityLayer data={data}>
-              <ChartLegend content={<ChartLegendContent />} />
+              <ChartLegend
+                content={<ChartLegendContent />}
+                itemSorter={(item) =>
+                  ["Critical", "High", "Medium", "Low"].findIndex((severity) =>
+                    String(item.dataKey).includes(severity),
+                  )
+                }
+              />
               <CartesianGrid vertical={false} />
               <XAxis
                 dataKey="day"
@@ -125,49 +125,42 @@ export function RiskHistoryDistributionDiagram({
                 )}
               />
               <defs>
-                {["critical", "high", "medium", "low"].map((level) => {
-                  const sev = level.toUpperCase();
+                {severityAreas.map(({ severity }) => {
+                  const color = severityToColor(severity.toUpperCase());
                   return (
                     <linearGradient
-                      key={level}
-                      id={`fill-${level}`}
+                      key={severity}
+                      id={`fill-${severity}`}
                       x1="0"
                       y1="0"
                       x2="0"
                       y2="1"
                     >
-                      <stop
-                        offset="5%"
-                        stopColor={severityToColor(sev)}
-                        stopOpacity={0.2}
-                      />
-                      <stop
-                        offset="95%"
-                        stopColor={severityToColor(sev)}
-                        stopOpacity={0.2}
-                      />
+                      <stop offset="5%" stopColor={color} stopOpacity={0.45} />
+                      <stop offset="95%" stopColor={color} stopOpacity={0.1} />
                     </linearGradient>
                   );
                 })}
               </defs>
-              {[
-                { dataKey: "cvePurlLow", severity: "low" },
-                { dataKey: "cvePurlMedium", severity: "medium" },
-                { dataKey: "cvePurlHigh", severity: "high" },
-                { dataKey: "cvePurlCritical", severity: "critical" },
-              ].map(({ dataKey, severity }) => (
-                <Area
-                  key={dataKey}
-                  dataKey={mode === "risk" ? dataKey : dataKey + "Cvss"}
-                  type="monotone"
-                  stackId="1"
-                  stroke={severityToColor(severity.toUpperCase())}
-                  strokeWidth={2}
-                  fill={`url(#fill-${severity})`}
-                  fillOpacity={0.8}
-                  dot={false}
-                />
-              ))}
+              {severityAreas.map(({ severity, zIndex }) => {
+                const seriesKey = dataKey(severity);
+                return (
+                  <Area
+                    key={severity}
+                    dataKey={seriesKey}
+                    type="monotone"
+                    stackId="1"
+                    zIndex={zIndex}
+                    stroke={severityToColor(severity.toUpperCase())}
+                    strokeWidth={1.5}
+                    fill={`url(#fill-${severity})`}
+                    dot={false}
+                    activeDot={(props) =>
+                      props.payload[seriesKey] === 0 ? null : <Dot {...props} />
+                    }
+                  />
+                );
+              })}
             </AreaChart>
           </ChartContainer>
         )}

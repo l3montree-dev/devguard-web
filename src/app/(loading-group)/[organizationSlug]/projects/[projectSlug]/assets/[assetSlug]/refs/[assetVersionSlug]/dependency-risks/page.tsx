@@ -428,6 +428,7 @@ const Index: FunctionComponent = () => {
     createRuleFromRecommendation,
   } = useVexRuleRecommendations(
     new URLSearchParams({ page: "1", pageSize: "3" }),
+    () => mutateVulns(),
   );
 
   const hasRecommendations = (recommendationsResponse?.data.length ?? 0) > 0;
@@ -542,9 +543,9 @@ const Index: FunctionComponent = () => {
                     </CardHeader>
                     <CardContent>
                       <CardDescription>
-                        Recommendations appear once other DevGuard users or
-                        upstream sources have assessed vulnerabilities. Learn
-                        more about the{" "}
+                        Recommendations appear once other DevGuard users or VEX
+                        datasets have assessed vulnerabilities. Learn more about
+                        the{" "}
                         <Link
                           href={documentationLinks.mitigationStrategies}
                           target="_blank"

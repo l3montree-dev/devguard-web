@@ -8,27 +8,6 @@ const DOCS = "https://docs.devguard.org";
 
 export const orgSettingsTourSteps: ConditionalStep[] = [
   {
-    selector: '[data-tour="third-party-integrations"]',
-    content: (
-      <>
-        Here you can manage your third-party integrations to directly use
-        DevGuard in your code projects.
-      </>
-    ),
-  },
-  {
-    selector: '[data-tour="webhook"]',
-    content: (
-      <>
-        You can create{" "}
-        <TourLink href={`${DOCS}/explanations/integrations/webhook-system`}>
-          webhooks
-        </TourLink>{" "}
-        to receive notifications about events in DevGuard.
-      </>
-    ),
-  },
-  {
     selector: '[data-tour="config-file"]',
     content: (
       <>
@@ -52,6 +31,27 @@ export const orgSettingsTourSteps: ConditionalStep[] = [
         </TourLink>
         . This allows you to control which dependencies are allowed and speed up
         your builds through caching.
+      </>
+    ),
+  },
+  {
+    selector: '[data-tour="third-party-integrations"]',
+    content: (
+      <>
+        Here you can manage your third-party integrations to directly use
+        DevGuard in your code projects.
+      </>
+    ),
+  },
+  {
+    selector: '[data-tour="webhook"]',
+    content: (
+      <>
+        You can create{" "}
+        <TourLink href={`${DOCS}/explanations/integrations/webhook-system`}>
+          webhooks
+        </TourLink>{" "}
+        to receive notifications about events in DevGuard.
       </>
     ),
   },

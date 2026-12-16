@@ -36,16 +36,7 @@ const EntityProviderImage = ({ provider }: { provider: string }) => {
     return () => window.removeEventListener(CSS_VARS_CHANGED, update);
   }, [resolvedTheme]);
 
-  if (provider === "@gitlab") {
-    return (
-      <Image
-        src="/assets/gitlab.svg"
-        alt="Official Logo"
-        width={30}
-        height={30}
-      />
-    );
-  } else if (provider === "@opencode") {
+  if (provider === "@opencode") {
     return (
       <Image
         src="/logos/opencode.svg"
@@ -53,6 +44,16 @@ const EntityProviderImage = ({ provider }: { provider: string }) => {
         width={30}
         height={30}
         className="relative right-[1px]"
+      />
+    );
+  } else if (provider.startsWith("@")) {
+    // since we have it for gitlab only
+    return (
+      <Image
+        src="/assets/gitlab.svg"
+        alt="Official Logo"
+        width={30}
+        height={30}
       />
     );
   }

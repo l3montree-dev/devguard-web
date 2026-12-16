@@ -44,7 +44,9 @@ interface VulnAssessmentComposerProps {
   /** Opens the (kept) VEX rule dialog — VEX rules need a CEL expression. */
   onCreateVexRule: () => void;
   /** Extra controls rendered on the left of the action row (e.g. Create Ticket). */
-  secondaryActions?: ReactNode;
+  secondaryActions?: (
+    submit: (status: AssessmentSubmit["status"]) => Promise<boolean>,
+  ) => ReactNode;
   /** When set, shows the "comment is synced with …" hint. */
   ticketUrl?: string | null;
 }
@@ -116,7 +118,9 @@ const VulnAssessmentComposer: FunctionComponent<
               <div className="flex flex-col gap-1.5 mt-1">
                 <div className="flex flex-row flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-row items-center gap-2">
-                    {secondaryActions}
+                    {secondaryActions?.((status) =>
+                      attemptSubmit({ status, justification }),
+                    )}
                   </div>
                   <div className="flex flex-row items-center gap-2">
                     <AsyncButton

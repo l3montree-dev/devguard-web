@@ -29,6 +29,7 @@ import {
 } from "../ui/dropdown-menu";
 import { TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import AuthGuard from "../AuthGuard";
+import LabelBadge from "../LabelBadge";
 import Link from "next/link";
 
 interface Props {
@@ -151,6 +152,21 @@ const ArtifactRow: FunctionComponent<Props> = ({
             </span>
           )}
         </td>
+        <td className="py-3 px-4">
+          {artifact.labels && artifact.labels.length > 0 ? (
+            <div className="flex flex-wrap gap-1">
+              {artifact.labels.map((label) => (
+                <LabelBadge
+                  key={label.id}
+                  label={label.label}
+                  backgroundColor={label.backgroundColor}
+                />
+              ))}
+            </div>
+          ) : (
+            <span className="text-sm text-muted-foreground">No labels</span>
+          )}
+        </td>
         {isAdmin(role) && (
           <td
             className="py-3 px-4 text-right"
@@ -204,7 +220,7 @@ const ArtifactRow: FunctionComponent<Props> = ({
               nodeIndex === rootNodes.length - 1 ? "" : "",
             )}
           >
-            <td className="py-3 pl-10 pr-4" colSpan={isAdmin(role) ? 3 : 2}>
+            <td className="py-3 pl-10 pr-4" colSpan={isAdmin(role) ? 4 : 3}>
               <div className="flex items-start gap-3">
                 {isAdmin(role) && (
                   <div className="pt-0.5" onClick={(e) => e.stopPropagation()}>

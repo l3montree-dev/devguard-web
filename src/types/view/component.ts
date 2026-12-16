@@ -55,23 +55,6 @@ export type ComponentPaged = Omit<
   dependency: Component;
 };
 
-// dependencyPurl, componentPurl, componentVersion, artifactName and
-// artifactAssetVersion are pointers in Go, so they may be absent.
-export type ProjectDependency = Omit<
-  S["dtos.ComponentOccurrence"],
-  | "dependencyPurl"
-  | "componentPurl"
-  | "componentVersion"
-  | "artifactName"
-  | "artifactAssetVersion"
-> & {
-  dependencyPurl: string | null;
-  componentPurl: string | null;
-  componentVersion: string | null;
-  artifactName?: string | null;
-  artifactAssetVersion?: string | null;
-};
-
 export interface ComponentRisk {
   [component: string]: {
     low: number;

@@ -6,7 +6,6 @@ import { expect, type Page } from "@playwright/test";
 const TOUR_KEYS = [
   "org-home",
   "org-settings",
-  "org-overview",
   "group-home",
   "repo-home",
   "repo-setup",

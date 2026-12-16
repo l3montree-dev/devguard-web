@@ -4,12 +4,12 @@
 import { Button } from "@/components/ui/button";
 import { CarouselItem } from "@/components/ui/carousel";
 import { DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import type { ArtifactRequest } from "@/services/artifactService";
 import { useEffect } from "react";
 import type { FunctionComponent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "@/lib/toast";
 import ArtifactForm from "../../common/ArtifactForm";
+import type { ArtifactFormValues } from "../../common/ArtifactForm";
 import { Form } from "../../ui/form";
 
 interface SetupInformationSourceSlideProps {
@@ -31,7 +31,7 @@ interface SetupInformationSourceSlideProps {
 export const SetupInformationSourceSlide: FunctionComponent<
   SetupInformationSourceSlideProps
 > = ({ api, onInformationSourceSetup, prevIndex, onboarding }) => {
-  const form = useForm<ArtifactRequest>({
+  const form = useForm<ArtifactFormValues>({
     defaultValues: {
       artifactName: "",
       informationSources: [],
@@ -51,7 +51,7 @@ export const SetupInformationSourceSlide: FunctionComponent<
     api?.reInit();
   }, [api, sources.length, sourceURLs, errorFields]);
 
-  const handleSubmit = async (data: ArtifactRequest) => {
+  const handleSubmit = async (data: ArtifactFormValues) => {
     if (data.informationSources.length === 0) {
       toast.error("Please add at least one information source URL.");
       return;

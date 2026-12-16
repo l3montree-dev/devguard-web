@@ -1,8 +1,12 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
-import { CogIcon, ListBulletIcon } from "@heroicons/react/24/outline";
-import { FolderSearch, ShieldCheck } from "lucide-react";
+import {
+  ChartBarSquareIcon,
+  CogIcon,
+  ListBulletIcon,
+} from "@heroicons/react/24/outline";
+import { Component, Library, ShieldCheck } from "lucide-react";
 import { useProject } from "../context/ProjectContext";
 import useDecodedParams from "./useDecodedParams";
 import useDecodedPathname from "./useDecodedPathname";
@@ -18,6 +22,16 @@ export const useProjectMenu = () => {
   const currentUserRole = useCurrentUserRole();
 
   const menu = [];
+
+  if (isAdmin(currentUserRole)) {
+    menu.push({
+      title: "Overview",
+      href: "/" + orgSlug + "/projects/" + projectSlug + "/overview",
+      Icon: ChartBarSquareIcon,
+      isActive: pathname === `/${orgSlug}/projects/${projectSlug}/overview`,
+      testId: "nav-group-overview",
+    });
+  }
 
   menu.push({
     title: project.externalEntityProviderId
@@ -37,21 +51,50 @@ export const useProjectMenu = () => {
       `/${orgSlug}/projects/${projectSlug}/compliance-postures`,
     ),
     testId: "nav-group-compliance-postures",
+    children: [
+      {
+        title: "Postures",
+        href:
+          "/" + orgSlug + "/projects/" + projectSlug + "/compliance-postures",
+        Icon: ShieldCheck,
+        isActive:
+          pathname.startsWith(
+            `/${orgSlug}/projects/${projectSlug}/compliance-postures`,
+          ) && !/\/compliance-postures\/(frameworks|components)/.test(pathname),
+        testId: "nav-group-compliance-postures",
+      },
+      {
+        title: "Frameworks",
+        href:
+          "/" +
+          orgSlug +
+          "/projects/" +
+          projectSlug +
+          "/compliance-postures" +
+          "/frameworks",
+        Icon: Library,
+        isActive: pathname.includes("/compliance-postures/frameworks"),
+        testId: "nav-group-compliance-frameworks",
+      },
+      {
+        title: "Components",
+        href:
+          "/" +
+          orgSlug +
+          "/projects/" +
+          projectSlug +
+          "/compliance-postures" +
+          "/components",
+        Icon: Component,
+        isActive: pathname.includes("/compliance-postures/components"),
+        testId: "nav-group-compliance-components",
+      },
+    ],
   });
 
   if (isAdmin(currentUserRole)) {
     menu.push(
       ...[
-        {
-          title: "Package Search",
-          href:
-            "/" + orgSlug + "/projects/" + projectSlug + "/dependency-search",
-          Icon: FolderSearch,
-          isActive:
-            pathname ===
-            `/${orgSlug}/projects/${projectSlug}/dependency-search`,
-          testId: "nav-group-package-search",
-        },
         {
           title: "Dependency Proxy",
           href:

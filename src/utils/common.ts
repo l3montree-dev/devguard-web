@@ -24,15 +24,6 @@ export const getEcosystem = (packageName?: string) => {
   return packageName;
 };
 
-export const isNumber = (v: any): v is number => {
-  if (v === null || v === undefined) {
-    return false;
-  }
-
-  // checks for NaN
-  return typeof v === "number" && v === v;
-};
-
 export const getVulnerabilitySourceUrl = (vulnerabilityId: string): string =>
   vulnerabilityId.startsWith("EUVD-")
     ? `https://euvd.enisa.europa.eu/enisa/${vulnerabilityId}`
@@ -321,14 +312,6 @@ export const truncateEnd = (text: string, maxLength: number = 50): string => {
 
 export const formatPurlQualifiers = (purl: string, maxLength = 48) =>
   truncateMiddle(extractPurlQualifiers(purl), maxLength);
-
-// round any number to its 2nd digit using math round
-export function roundToSecondDigit(num?: number): number {
-  if (!num) {
-    return 0;
-  }
-  return Math.round(100 * num) / 100;
-}
 
 export function getHumanReadableDuration(seconds: number): {
   duration: string;

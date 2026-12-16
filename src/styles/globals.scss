@@ -71,6 +71,8 @@
         --popover-foreground: 205 30% 10%;
         --primary: 43 96% 56%;
         --primary-foreground: 206 59% 16%;
+        /* the primary yellow on its own tint is ~1.5:1 in light mode */
+        --primary-muted-foreground: 43 96% 26%;
         --secondary: 200 15% 92%;
         --secondary-foreground: 205 30% 10%;
         --muted: 200 12% 94%;
@@ -133,6 +135,7 @@
         --popover-foreground: 0 0% 98%;
         --primary: 43 95% 56%;
         --primary-foreground: 0 0% 2%;
+        --primary-muted-foreground: 43 95% 56%;
         --secondary: 215 27.9% 16.9%;
         --secondary-foreground: 210 20% 98%;
         --muted: 213 15% 15%;

@@ -20,12 +20,14 @@ interface Props {
   title: string;
   description: string;
   onConfirm: () => void;
+  confirmLabel?: string;
 }
 const Alert: FunctionComponent<PropsWithChildren<Props>> = ({
   children,
   title,
   description,
   onConfirm,
+  confirmLabel = "Confirm",
 }) => {
   return (
     <AlertDialog>
@@ -44,7 +46,7 @@ const Alert: FunctionComponent<PropsWithChildren<Props>> = ({
             onClick={onConfirm}
             data-testid="alert-confirm-button"
           >
-            <span>Confirm</span>
+            <span>{confirmLabel}</span>
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
