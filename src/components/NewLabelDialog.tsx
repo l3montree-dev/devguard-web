@@ -3,6 +3,11 @@
 
 "use client";
 
+import CelCodeBlock from "@/components/common/CelCodeBlock";
+import {
+  ARTIFACT_LABEL_COMPLETIONS,
+  checkCelSyntax,
+} from "@/components/common/celLinter";
 import { toast } from "@/lib/toast";
 import { ApiError } from "@/services/apiClient";
 import type { ConfigScope } from "@/services/configFileService";
@@ -38,6 +43,30 @@ interface Props {
 const LABEL_MAX_LENGTH = 256;
 const DESCRIPTION_MAX_LENGTH = 2000;
 
+const CEL_EXPRESSION_PLACEHOLDER = `// Optional - attaches the label to every artifact the expression matches, e.g.
+// ref.isLatestByCreatedAt
+// ref.isLatestBySemverStable && artifact.name.startsWith("pkg:oci/")`;
+
+// The rules people usually want, one click away.
+const EXAMPLES: Array<{ label: string; expression: string }> = [
+  {
+    label: "Latest tag",
+    expression: "ref.isLatestByCreatedAt",
+  },
+  {
+    label: "Default branch",
+    expression: "ref.defaultBranch",
+  },
+  {
+    label: "Container images",
+    expression: 'artifact.name.startsWith("pkg:oci/")',
+  },
+  {
+    label: "amd64 artifacts",
+    expression: 'artifact.name.contains("arch=amd64")',
+  },
+];
+
 const NewLabelDialog: FunctionComponent<Props> = ({
   scope,
   Trigger,
@@ -46,10 +75,21 @@ const NewLabelDialog: FunctionComponent<Props> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const form = useForm<LabelCreateRequest>({
-    defaultValues: { label: "", description: "", backgroundColor: "" },
+    defaultValues: {
+      label: "",
+      description: "",
+      backgroundColor: "",
+      celExpression: "",
+    },
   });
   const name = useWatch({ control: form.control, name: "label" });
   const color = useWatch({ control: form.control, name: "backgroundColor" });
+  const celExpression =
+    useWatch({ control: form.control, name: "celExpression" }) ?? "";
+  const syntaxError =
+    celExpression.trim() === ""
+      ? null
+      : checkCelSyntax(celExpression, ARTIFACT_LABEL_COMPLETIONS);
 
   const handleOpenChange = (next: boolean) => {
     if (next) {
@@ -57,12 +97,15 @@ const NewLabelDialog: FunctionComponent<Props> = ({
         label: label?.label ?? "",
         description: label?.description ?? "",
         backgroundColor: label?.backgroundColor ?? randomLabelColor(),
+        celExpression: label?.celExpression ?? "",
       });
     }
     setOpen(next);
   };
 
   const handleSubmit = async (data: LabelCreateRequest) => {
+    // an empty expression turns the label into a manual one
+    data = { ...data, celExpression: data.celExpression?.trim() ?? "" };
     try {
       if (label) {
         await updateLabel(scope, data, label.id);
@@ -73,7 +116,9 @@ const NewLabelDialog: FunctionComponent<Props> = ({
       toast.error(
         e instanceof ApiError && e.status === 409
           ? `A label named ${data.label} with this color already exists`
-          : `Failed to ${label ? "update" : "create"} label`,
+          : e instanceof ApiError && e.status === 400 && data.celExpression
+            ? "The server rejected the CEL expression. Check the field names and functions used."
+            : `Failed to ${label ? "update" : "create"} label`,
       );
       return;
     }
@@ -85,7 +130,7 @@ const NewLabelDialog: FunctionComponent<Props> = ({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{Trigger}</DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>{label ? "Edit label" : "New label"}</DialogTitle>
           <DialogDescription>
@@ -154,6 +199,52 @@ const NewLabelDialog: FunctionComponent<Props> = ({
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="celExpression"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Automatic rule</FormLabel>
+                  <div className="flex flex-row flex-wrap gap-2">
+                    {EXAMPLES.map((example) => (
+                      <Button
+                        key={example.label}
+                        type="button"
+                        variant={
+                          field.value === example.expression
+                            ? "secondary"
+                            : "outline"
+                        }
+                        size="sm"
+                        className="h-7 text-xs"
+                        onClick={() => field.onChange(example.expression)}
+                      >
+                        {example.label}
+                      </Button>
+                    ))}
+                  </div>
+                  <CelCodeBlock
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                    language="cel-artifact-label"
+                    height={100}
+                    placeholder={CEL_EXPRESSION_PLACEHOLDER}
+                  />
+                  {syntaxError ? (
+                    <span className="text-xs text-destructive">
+                      {syntaxError.message}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">
+                      Optional. The label is attached to every artifact the
+                      expression matches. Type{" "}
+                      <code className="font-mono">artifact.</code> or{" "}
+                      <code className="font-mono">ref.</code> for suggestions.
+                    </span>
+                  )}
+                </FormItem>
+              )}
+            />
             <DialogFooter className="gap-2 mt-4">
               <DialogClose asChild>
                 <Button type="button" variant="outline">
@@ -163,7 +254,7 @@ const NewLabelDialog: FunctionComponent<Props> = ({
               <Button
                 data-testid="submit-label-button"
                 type="submit"
-                disabled={form.formState.isSubmitting}
+                disabled={form.formState.isSubmitting || !!syntaxError}
               >
                 {label ? "Save changes" : "Create label"}
               </Button>
