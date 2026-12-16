@@ -11,7 +11,7 @@ import oryConfig from "../../ory.config";
 import { AltchaRecovery } from "../../components/ory/AltchaFlows";
 import { oryComponentOverrides } from "../../components/ory/overrides";
 import FlowSkeleton from "../../components/ory/FlowSkeleton";
-import ContainerYardScene from "../../components/threejs/ContainerYardScene";
+import ShipyardPanel from "@/components/shipyard/ShipyardPanel";
 import Footer from "@/components/misc/Footer";
 import FourSideGridPattern from "@/components/misc/FourSideGridPattern";
 
@@ -68,14 +68,7 @@ const RecoveryPage = (props: OryPageParams) => {
                 </Suspense>
               </div>
 
-              {/* Right: container yard scene */}
-              <div
-                className="col-span-3 relative hidden border-l md:block"
-                style={{ background: "hsl(var(--harbor-background))" }}
-                id="container-yard-scene"
-              >
-                <ContainerYardScene />
-              </div>
+              <ShipyardPanel />
             </CardContent>
           </Card>
         </div>

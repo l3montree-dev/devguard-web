@@ -38,11 +38,7 @@ export default function AuthPageSkeleton() {
                 <FlowSkeleton />
               </div>
 
-              <div
-                className="col-span-3 relative hidden border-l md:block"
-                style={{ background: "hsl(var(--harbor-background))" }}
-                id="container-yard-scene"
-              />
+              <div className="col-span-3 hidden border-l md:block" />
             </CardContent>
           </Card>
         </div>
