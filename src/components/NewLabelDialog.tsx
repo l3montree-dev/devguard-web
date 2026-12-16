@@ -16,8 +16,10 @@ import { createLabel, updateLabel } from "@/services/labelService";
 import { HEX_COLOR, randomLabelColor } from "@/utils/labelColor";
 import { useState, type FunctionComponent, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { AlertTriangle } from "lucide-react";
 import LabelBadge from "./LabelBadge";
 import LabelColorPicker from "./LabelColorPicker";
+import { Alert, AlertDescription } from "./ui/alert";
 import { Button } from "./ui/button";
 import {
   Dialog,
@@ -86,6 +88,8 @@ const NewLabelDialog: FunctionComponent<Props> = ({
   const color = useWatch({ control: form.control, name: "backgroundColor" });
   const celExpression =
     useWatch({ control: form.control, name: "celExpression" }) ?? "";
+  const removesRule =
+    Boolean(label?.celExpression) && celExpression.trim() === "";
   const syntaxError =
     celExpression.trim() === ""
       ? null
@@ -234,6 +238,15 @@ const NewLabelDialog: FunctionComponent<Props> = ({
                     <span className="text-xs text-destructive">
                       {syntaxError.message}
                     </span>
+                  ) : removesRule ? (
+                    <Alert variant="default">
+                      <AlertTriangle className="h-4 w-4" />
+                      <AlertDescription>
+                        Removing the rule detaches this label from every
+                        artifact it is attached to. Afterwards you can attach it
+                        manually again.
+                      </AlertDescription>
+                    </Alert>
                   ) : (
                     <span className="text-xs text-muted-foreground">
                       Optional. The label is attached to every artifact the
