@@ -9,10 +9,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import CustomPagination from "@/components/common/CustomPagination";
+import OverviewListItem from "@/components/common/OverviewListItem";
+import OverviewListSkeleton from "@/components/common/OverviewListSkeleton";
 import CVERainbowBadge from "@/components/CVERainbowBadge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useLabelList } from "@/hooks/useLabelStatistics";
-import Link from "next/link";
+import { TextSelect } from "lucide-react";
 import { useState, type FunctionComponent } from "react";
 import {
   artifactHref,
@@ -21,14 +22,6 @@ import {
 } from "@/utils/labelStatistics";
 
 const PAGE_SIZE = 20;
-const COLUMNS = [
-  "Artifact",
-  "Repository",
-  "Open",
-  "Known exploited",
-  "Fixable",
-  "Quick fix",
-];
 
 interface Props {
   orgSlug: string;
@@ -68,58 +61,29 @@ const ArtifactTable: FunctionComponent<Props> = ({
           <p className="text-sm text-muted-foreground">
             Failed to load the artifacts. Please try again later.
           </p>
-        ) : !data ? (
-          <Skeleton className="h-64 w-full" />
         ) : (
-          <div className="overflow-hidden rounded-lg border bg-background">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="border-b bg-card text-foreground">
-                  <tr>
-                    {COLUMNS.map((column) => (
-                      <th
-                        key={column}
-                        className="whitespace-nowrap p-4 text-left font-medium"
-                      >
-                        {column}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="text-foreground">
-                  {data.data.map((artifact) => (
-                    <tr
-                      key={`${artifact.projectSlug}/${artifact.assetSlug}/${artifact.assetVersionName}/${artifact.artifactName}`}
-                      className="border-b align-middle last:border-0 even:bg-card/50"
-                    >
-                      <td className="max-w-xs p-4">
-                        <Link
-                          href={artifactHref(orgSlug, artifact)}
-                          className="block truncate font-mono hover:underline"
-                        >
-                          {artifact.artifactName}
-                        </Link>
-                        <span className="text-xs text-muted-foreground">
-                          {artifact.assetVersionName}
-                        </span>
-                      </td>
-                      <td className="p-4">{artifact.assetName}</td>
-                      <td className="p-4">
-                        <CVERainbowBadge
-                          {...severityCounts(
-                            artifact.openVulnDistribution,
-                            mode,
-                          )}
-                        />
-                      </td>
-                      <td className="p-4">{artifact.knownExploitedVulns}</td>
-                      <td className="p-4">{artifact.fixable}</td>
-                      <td className="p-4">{artifact.quickFixable}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          <div className="-my-4 flex flex-col">
+            {!data ? (
+              <OverviewListSkeleton />
+            ) : (
+              data.data.map((artifact) => {
+                const href = artifactHref(orgSlug, artifact);
+                return (
+                  <OverviewListItem
+                    key={href}
+                    href={href}
+                    icon={<TextSelect size={20} />}
+                    title={artifact.artifactName}
+                    badge={
+                      <CVERainbowBadge
+                        {...severityCounts(artifact.openVulnDistribution, mode)}
+                      />
+                    }
+                    subtitle={`${artifact.assetName} · ${artifact.assetVersionName} · ${artifact.knownExploitedVulns} known exploited · ${artifact.fixable} fixable · ${artifact.quickFixable} quick fix`}
+                  />
+                );
+              })
+            )}
           </div>
         )}
         {data && data.total > data.pageSize && (
