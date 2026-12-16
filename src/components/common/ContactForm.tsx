@@ -67,6 +67,7 @@ const ContactForm: FunctionComponent<Props> = ({ scope }) => {
       label: contactLabel(contact.name.trim()),
       description: contact.description.trim(),
       backgroundColor: contactColor,
+      celExpression: "",
     };
     try {
       if (own) {
