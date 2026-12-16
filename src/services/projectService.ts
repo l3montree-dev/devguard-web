@@ -85,6 +85,29 @@ export const removeProjectMember = async (
     ),
   );
 
+export const changeProjectInvitationRole = async (
+  scope: ProjectScope,
+  invitationID: string,
+  role: "admin" | "member",
+) =>
+  unwrap(
+    await browserClient.PUT(
+      "/organizations/{organization}/projects/{projectSlug}/members/invitations/{invitationID}/",
+      { params: { path: { ...scope, invitationID } }, body: { role } },
+    ),
+  );
+
+export const removeProjectInvitation = async (
+  scope: ProjectScope,
+  invitationID: string,
+) =>
+  unwrap(
+    await browserClient.DELETE(
+      "/organizations/{organization}/projects/{projectSlug}/members/invitations/{invitationID}/",
+      { params: { path: { ...scope, invitationID } } },
+    ),
+  );
+
 export const listProjectResources = async (
   scope: ProjectScope,
   parentId: string,
@@ -98,11 +121,11 @@ export const listProjectResources = async (
 
 export const inviteProjectMembers = async (
   scope: ProjectScope,
-  ids: string[],
+  members: components["schemas"]["dtos.MemberRef"][],
 ) =>
   unwrap(
     await browserClient.POST(
       "/organizations/{organization}/projects/{projectSlug}/members",
-      { params: { path: scope }, body: { ids } as never },
+      { params: { path: scope }, body: { members } },
     ),
   );

@@ -52,6 +52,29 @@ export const changeAssetMemberRole = async (
     ),
   );
 
+export const removeAssetInvitation = async (
+  scope: AssetScope,
+  invitationID: string,
+) =>
+  unwrap(
+    await browserClient.DELETE(
+      "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/members/invitations/{invitationID}/",
+      { params: { path: { ...scope, invitationID } } },
+    ),
+  );
+
+export const changeAssetInvitationRole = async (
+  scope: AssetScope,
+  invitationID: string,
+  role: "admin" | "member",
+) =>
+  unwrap(
+    await browserClient.PUT(
+      "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/members/invitations/{invitationID}/",
+      { params: { path: { ...scope, invitationID } }, body: { role } },
+    ),
+  );
+
 export const deleteAsset = async (scope: AssetScope) =>
   unwrap(
     await browserClient.DELETE(
@@ -60,11 +83,14 @@ export const deleteAsset = async (scope: AssetScope) =>
     ),
   );
 
-export const inviteAssetMembers = async (scope: AssetScope, ids: string[]) =>
+export const inviteAssetMembers = async (
+  scope: AssetScope,
+  members: components["schemas"]["dtos.MemberRef"][],
+) =>
   unwrap(
     await browserClient.POST(
       "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/members/",
-      { params: { path: scope }, body: { ids } as never },
+      { params: { path: scope }, body: { members } },
     ),
   );
 
