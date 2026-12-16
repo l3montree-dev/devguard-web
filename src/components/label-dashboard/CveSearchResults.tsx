@@ -33,7 +33,7 @@ const CveSearchResults: FunctionComponent<ImpactSearchProps> = (props) => (
         <td className="p-4">
           <Link
             href={dependencyVulnHref(props.orgSlug, vuln)}
-            className="font-mono hover:underline"
+            className="font-medium !text-foreground hover:underline"
           >
             {vuln.cveID}
           </Link>
