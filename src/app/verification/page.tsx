@@ -10,7 +10,7 @@ import { Card, CardContent } from "../../components/ui/card";
 import oryConfig from "../../ory.config";
 import VerificationFlow from "../../components/ory/VerificationFlow";
 import FlowSkeleton from "../../components/ory/FlowSkeleton";
-import ContainerYardScene from "../../components/threejs/ContainerYardScene";
+import ShipyardPanel from "@/components/shipyard/ShipyardPanel";
 import Footer from "@/components/misc/Footer";
 import FourSideGridPattern from "@/components/misc/FourSideGridPattern";
 
@@ -60,14 +60,7 @@ const VerificationPage = (props: OryPageParams) => {
                 </Suspense>
               </div>
 
-              {/* Right: container yard scene */}
-              <div
-                className="col-span-3 relative hidden border-l md:block"
-                style={{ background: "hsl(var(--harbor-background))" }}
-                id="container-yard-scene"
-              >
-                <ContainerYardScene />
-              </div>
+              <ShipyardPanel />
             </CardContent>
           </Card>
         </div>

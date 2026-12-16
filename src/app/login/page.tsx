@@ -8,7 +8,7 @@ import { Suspense } from "react";
 import { getLoginFlow } from "@ory/nextjs/app";
 import type { OryPageParams } from "@ory/nextjs/app";
 import oryConfig from "../../ory.config";
-import ContainerYardScene from "../../components/threejs/ContainerYardScene";
+import ShipyardPanel from "@/components/shipyard/ShipyardPanel";
 import { AltchaLogin } from "../../components/ory/AltchaFlows";
 import { loginComponentOverrides } from "../../components/ory/overrides";
 import { Card, CardContent } from "../../components/ui/card";
@@ -80,14 +80,7 @@ const LoginPage = (props: OryPageParams) => {
                 </p>
               </div>
 
-              {/* Right: container yard scene */}
-              <div
-                className="col-span-3 relative hidden border-l md:block"
-                style={{ background: "hsl(var(--harbor-background))" }}
-                id="container-yard-scene"
-              >
-                <ContainerYardScene />
-              </div>
+              <ShipyardPanel />
             </CardContent>
           </Card>
         </div>
