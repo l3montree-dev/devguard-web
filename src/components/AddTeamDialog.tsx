@@ -33,6 +33,7 @@ const AddTeamDialog: FunctionComponent<Props> = ({
   onOpenChange,
 }) => {
   const [selected, setSelected] = useState<Option[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { data: teams = [], isLoading } = useTeams(
     isOpen ? scope.organization : null,
   );
@@ -47,22 +48,32 @@ const AddTeamDialog: FunctionComponent<Props> = ({
   };
 
   const handleAdd = async () => {
-    try {
-      await Promise.all(
-        selected.map((team) =>
-          setTeamRole(scope, team.value, { role: "member" }),
-        ),
+    setIsSubmitting(true);
+    const results = await Promise.allSettled(
+      selected.map((team) =>
+        setTeamRole(scope, team.value, { role: "member" }),
+      ),
+    );
+    setIsSubmitting(false);
+    mutate();
+
+    const failed = selected.filter((_, i) => results[i].status === "rejected");
+    const addedCount = selected.length - failed.length;
+
+    if (failed.length === 0) {
+      toast.success(
+        addedCount === 1 ? "Team added" : `${addedCount} teams added`,
       );
-    } catch {
-      toast.error("Failed to add team");
-      mutate();
+      onOpenChange(false);
       return;
     }
-    toast.success(
-      selected.length === 1 ? "Team added" : `${selected.length} teams added`,
+
+    setSelected(failed);
+    toast.error(
+      addedCount === 0
+        ? `Failed to add ${failed.map((t) => t.label).join(", ")}`
+        : `Added ${addedCount} of ${selected.length} teams. Failed to add ${failed.map((t) => t.label).join(", ")}`,
     );
-    mutate();
-    onOpenChange(false);
   };
 
   return (
@@ -94,7 +105,10 @@ const AddTeamDialog: FunctionComponent<Props> = ({
           emptyMessage="No teams available"
         />
         <DialogFooter className="mt-2">
-          <Button onClick={handleAdd} disabled={selected.length === 0}>
+          <Button
+            onClick={handleAdd}
+            disabled={selected.length === 0 || isSubmitting}
+          >
             Add
           </Button>
         </DialogFooter>
