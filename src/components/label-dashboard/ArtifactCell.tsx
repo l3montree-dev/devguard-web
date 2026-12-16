@@ -19,7 +19,7 @@ const ArtifactCell: FunctionComponent<Props> = ({ orgSlug, ...artifact }) => (
   <td className="p-4">
     <Link
       href={artifactHref(orgSlug, artifact)}
-      className="font-mono hover:underline"
+      className="font-medium !text-foreground hover:underline"
     >
       {artifact.artifactName}
     </Link>

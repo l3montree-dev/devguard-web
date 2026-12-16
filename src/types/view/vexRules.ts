@@ -44,6 +44,13 @@ export const isVexSourceType = (type: string): type is VexSourceType =>
 
 export type VexSource = ExternalReference & { type: VexSourceType };
 
+export type VexRuleState = "enabled" | "disabled" | "all";
+
+export const toVexRuleState = (
+  value: string | null | undefined,
+): VexRuleState =>
+  value === "disabled" || value === "all" ? value : "enabled";
+
 export interface VexRuleMatchCount {
   // Syntax error of the current expression, or null when it parses.
   syntaxError?: ReturnType<typeof checkCelSyntax>;

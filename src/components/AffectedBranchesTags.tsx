@@ -11,12 +11,11 @@ import {
 import { GitBranch, TagIcon } from "lucide-react";
 import type { RefDistribution } from "@/hooks/useRefDistributions";
 import CVERainbowBadge from "./CVERainbowBadge";
-import { Skeleton } from "./ui/skeleton";
-import Link from "next/link";
+import OverviewListItem from "./common/OverviewListItem";
+import OverviewListSkeleton from "./common/OverviewListSkeleton";
 import { useActiveOrg } from "../hooks/useActiveOrg";
 import { useActiveProject } from "../hooks/useActiveProject";
 import { useActiveAsset } from "../hooks/useActiveAsset";
-import { classNames } from "@/utils/common";
 import { compareSemver, parseSemver } from "@/services/versionCheck";
 import type { AssetVersionDTO } from "@/types/dto";
 import { useMemo } from "react";
@@ -134,17 +133,9 @@ export function AffectedBranchesTags({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="flex -mt-4 flex-col">
+        <div className="flex -my-4 flex-col">
           {isLoading ? (
-            Array.from(Array(5).keys()).map((_, i, arr) => (
-              <Skeleton
-                className={classNames(
-                  "h-[46px]",
-                  i === arr.length - 1 ? "mt-4" : "border-b my-4",
-                )}
-                key={i}
-              />
-            ))
+            <OverviewListSkeleton />
           ) : !d.length ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-1 py-10 text-center">
               <span className="text-sm font-semibold">
@@ -157,58 +148,35 @@ export function AffectedBranchesTags({
               </span>
             </div>
           ) : (
-            d.slice(0, 5).map((item, i, arr) => {
-              const href = `/${org?.slug}/projects/${project?.slug}/assets/${asset?.slug}/refs/${item.refSlug}`;
-
-              return (
-                <Link
-                  key={item.refName}
-                  href={href}
-                  className="no-underline hover:bg-accent/70 transition-colors rounded-lg -mx-2 px-2 block !text-foreground"
-                >
-                  <div
-                    className={classNames(
-                      i === arr.length - 1 ? "pt-4" : "border-b py-4",
-                      "flex flex-row items-center gap-4",
+            d.slice(0, 5).map((item) => (
+              <OverviewListItem
+                key={item.refName}
+                href={`/${org?.slug}/projects/${project?.slug}/assets/${asset?.slug}/refs/${item.refSlug}`}
+                icon={
+                  type == "branch" ? (
+                    <GitBranch size={20} />
+                  ) : (
+                    <TagIcon size={20} />
+                  )
+                }
+                title={item.refName}
+                badge={<CVERainbowBadge {...item.dist} />}
+                subtitle={
+                  <>
+                    {item.dist.low +
+                      item.dist.medium +
+                      item.dist.high +
+                      item.dist.critical}{" "}
+                    vulnerabilities
+                    {item.createdAt && (
+                      <>
+                        , <DateString date={new Date(item.createdAt)} />
+                      </>
                     )}
-                  >
-                    <div className="border border-foreground/20 rounded-lg p-1 bg-muted flex items-center justify-center w-8 h-8 aspect-square">
-                      {type == "branch" ? (
-                        <GitBranch size={20} />
-                      ) : (
-                        <TagIcon size={20} />
-                      )}
-                    </div>
-                    <div>
-                      <div className="mb-1 flex flex-row items-center gap-2 text-sm font-semibold">
-                        <span className="">{item.refName}</span>
-                        <div className="flex flex-row flex-wrap gap-2">
-                          <CVERainbowBadge
-                            low={item.dist.low}
-                            medium={item.dist.medium}
-                            high={item.dist.high}
-                            critical={item.dist.critical}
-                          />
-                        </div>
-                      </div>
-
-                      <p className="text-sm text-muted-foreground">
-                        {item.dist.low +
-                          item.dist.medium +
-                          item.dist.high +
-                          item.dist.critical}{" "}
-                        vulnerabilities
-                        {item.createdAt && (
-                          <>
-                            , <DateString date={new Date(item.createdAt)} />
-                          </>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })
+                  </>
+                }
+              />
+            ))
           )}
         </div>
       </CardContent>

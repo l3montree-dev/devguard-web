@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import OverviewListSkeleton from "@/components/common/OverviewListSkeleton";
 import { useLabelList } from "@/hooks/useLabelStatistics";
 import AttentionDialog, { type AttentionSource } from "./AttentionDialog";
 import AttentionEntryList from "./AttentionEntryList";
@@ -44,12 +44,16 @@ const AttentionList = <T,>({
             Failed to load. Please try again later.
           </p>
         ) : !data ? (
-          <Skeleton className="h-32 w-full" />
+          <div className="-my-4">
+            <OverviewListSkeleton rows={3} />
+          </div>
         ) : data.total === 0 ? (
           <p className="text-sm text-muted-foreground">{emptyText}</p>
         ) : (
           <>
-            <AttentionEntryList entries={data.data.map(source.toEntry)} />
+            <div className="-mt-4">
+              <AttentionEntryList entries={data.data.map(source.toEntry)} />
+            </div>
             {data.total > PREVIEW_SIZE && (
               <div className="mt-auto">
                 <AttentionDialog
