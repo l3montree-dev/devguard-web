@@ -13551,47 +13551,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/renovate/recommendation": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get recommended fixed version for a package */
-    get: {
-      parameters: {
-        query: {
-          /** @description Package name */
-          packageName: string;
-          /** @description Current version value */
-          currentValue: string;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.Recommendation"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/resolve": {
     parameters: {
       query?: never;
@@ -17264,6 +17223,7 @@ export interface components {
     "dtos.Label": {
       assetID: string;
       backgroundColor: string;
+      celExpression: string;
       createdAt: string;
       description: string;
       id: string;
@@ -17273,6 +17233,7 @@ export interface components {
     };
     "dtos.LabelRequest": {
       backgroundColor: string;
+      celExpression: string;
       description: string;
       label: string;
     };
@@ -17739,9 +17700,6 @@ export interface components {
       events: components["schemas"]["dtos.SemverEvent"][];
       repo: string;
       type: string;
-    };
-    "dtos.Recommendation": {
-      recommendedVersion: string;
     };
     "dtos.RedmineIntegration": {
       closeStatusId: number;
@@ -18462,6 +18420,7 @@ export interface components {
       artifacts: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Artifact"][];
       assetID: string;
       backgroundColor: string;
+      celExpression: string;
       createdAt: string;
       description: string;
       id: string;
@@ -18790,6 +18749,26 @@ export interface components {
       | 3600000000000
       | -9223372036854776000
       | 9223372036854776000
+      | 1
+      | 1000
+      | 1000000
+      | 1000000000
+      | 60000000000
+      | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
+      | 1
+      | 1000
+      | 1000000
+      | 1000000000
+      | 60000000000
+      | 3600000000000
+      | 1
+      | 1000
+      | 1000000
+      | 1000000000
+      | 60000000000
+      | 3600000000000
       | 1
       | 1000
       | 1000000
