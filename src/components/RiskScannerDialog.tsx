@@ -101,7 +101,7 @@ const RiskScannerDialog: FunctionComponent<RiskScannerDialogProps> = ({
   const asset = useActiveAsset()!;
 
   const [selectedScanner, setSelectedScanner] = React.useState<
-    "custom-setup" | "auto-setup" | "information-source" | undefined
+    "custom-setup" | "auto-setup" | undefined
   >();
 
   const [config, setConfig] = React.useState({
@@ -282,9 +282,7 @@ const RiskScannerDialog: FunctionComponent<RiskScannerDialogProps> = ({
           <CarouselContent>
             <SetupMethodSelectionSlide
               api={api}
-              asset={asset!}
               selectScannerSlideIndex={SLIDE.scannerSelection}
-              setupInformationSourceSlideIndex={SLIDE.setupInformationSource}
               autosetupSlideIndex={getAutosetupSlideIndex()} // if we have integrations, present the user directly the provider setup slide. If no, present the gitlab integration slide and SKIP the provider setup slide
               selectedScanner={selectedScanner}
               setSelectedScanner={setSelectedScanner}
