@@ -92,7 +92,27 @@ altcha-widget {
     --altcha-color-primary: hsl(var(--primary));
     --altcha-color-primary-content: hsl(var(--primary-foreground));
     --altcha-color-success: hsl(var(--success));
+    --altcha-color-success-content: hsl(var(--success-foreground));
     --altcha-color-error: hsl(var(--destructive));
+    --altcha-color-error-content: hsl(var(--destructive-foreground));
+    --altcha-color-neutral: hsl(var(--muted));
+    --altcha-color-neutral-content: hsl(var(--muted-foreground));
+    --altcha-checkbox-border-color: hsl(var(--input));
+    --altcha-checkbox-outline-color: hsl(var(--ring));
+    --altcha-checkbox-native-accent-color: hsl(var(--primary));
+    --altcha-input-background-color: hsl(var(--background));
+    --altcha-input-border-color: hsl(var(--input));
+    --altcha-input-border-radius: calc(var(--radius) - 2px);
+    --altcha-input-color: hsl(var(--foreground));
+    --altcha-input-placeholder-color: hsl(var(--muted-foreground));
+    --altcha-spinner-color: hsl(var(--primary));
+    --altcha-switch-background-color: hsl(var(--input));
+    --altcha-switch-toggle-color: hsl(var(--background));
+    --altcha-popover-color: hsl(var(--popover));
     --altcha-max-width: 100%;
     @apply text-sm font-medium;
+
+    input[type="checkbox"]:checked {
+        background-image: none;
+    }
 }
