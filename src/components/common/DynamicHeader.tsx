@@ -126,7 +126,7 @@ export default function DynamicHeader({ Title, menu, z }: Props) {
                   <NavigationMenuItem key={item.title}>
                     <Link
                       className={classNames(
-                        "cursor-pointer relative hover:no-underline",
+                        "cursor-pointer block relative hover:no-underline",
                       )}
                       href={item.href}
                       data-testid={item.testId}

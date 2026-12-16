@@ -61,6 +61,8 @@
         "@types/react-dom": "19.3.0",
         "@uiw/codemirror-theme-vscode": "^4.25.14",
         "@xyflow/react": "^13.0.3",
+        "altcha": "3.9.0",
+        "altcha-lib": "2.10.0",
         "autoprefixer": "10.7.1",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
