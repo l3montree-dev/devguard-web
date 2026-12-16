@@ -16,6 +16,7 @@ import { useActiveOrg } from "../../../hooks/useActiveOrg";
 import { useActiveProject } from "../../../hooks/useActiveProject";
 import useAccessToken from "../../../hooks/useAccessToken";
 import { generateDockerSnippet } from "../../../integrationSnippets";
+import { innerCardClassName, type Surface } from "@/lib/surface";
 import CopyCode from "../../common/CopyCode";
 import Section from "../../common/Section";
 import AccessTokenSection from "../../AccessTokenSection";
@@ -27,6 +28,100 @@ import {
   CardTitle,
 } from "../../ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../ui/tabs";
+
+interface DevGuardCliInstructionsProps {
+  scannerImage: string;
+  defaultTab?: "sca" | "sast";
+  variant?: Surface;
+}
+
+export const DevGuardCliInstructions: FunctionComponent<
+  DevGuardCliInstructionsProps
+> = ({ scannerImage, defaultTab = "sca", variant }) => {
+  const accessToken = useAccessToken();
+  const org = useActiveOrg();
+  const project = useActiveProject();
+  const asset = useActiveAsset();
+  const config = useConfig();
+
+  const [tab, setTab] = useState<"sca" | "sast">(defaultTab);
+  return (
+    <div className="flex flex-col gap-4 text-sm text-muted-foreground">
+      <Section
+        className="mb-4"
+        forceVertical
+        title="Install DevGuard CLI using Docker or Podman"
+      >
+        <>
+          <p>
+            You can also use the DevGuard CLI via Docker by pulling the official
+            image from GitHub Container Registry.
+          </p>
+          <CopyCode
+            language="shell"
+            codeString={`docker pull ${scannerImage}`}
+          />
+        </>
+      </Section>
+      <AccessTokenSection description="Local DevGuard CLI" />
+      <Tabs
+        value={tab}
+        onValueChange={(v) => setTab(v as "sca" | "sast")}
+        className="w-full"
+      >
+        <div className="flex">
+          <TabsList>
+            <TabsTrigger value="sca">Dependency vulnerabilities</TabsTrigger>
+            <TabsTrigger value="sast">Source Code vulnerabilities</TabsTrigger>
+          </TabsList>
+        </div>
+
+        <TabsContent value="sca" className="mt-2">
+          <Card className={innerCardClassName(variant)}>
+            <CardHeader>
+              <CardTitle className="text-md">
+                Scan for known vulnerabilities
+              </CardTitle>
+              <CardDescription>
+                Perform a software composition analysis (SCA) to identify known
+                vulnerabilities in your project&apos;s dependencies.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <CopyCode
+                language="shell"
+                codeString={`# Using docker
+${generateDockerSnippet(scannerImage, "sca", org.slug, project.slug, asset.slug, config.devguardApiUrlPublicInternet, config.frontendUrl, accessToken.accessToken?.privKey)}
+`}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="sast" className="mt-2">
+          <Card className={innerCardClassName(variant)}>
+            <CardHeader>
+              <CardTitle className="text-md">
+                Scan for security issues in your source code
+              </CardTitle>
+              <CardDescription>
+                Perform a static application security testing (SAST) to identify
+                security issues in your project&apos;s source code.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <CopyCode
+                language="shell"
+                codeString={`# Using docker
+${generateDockerSnippet(scannerImage, "sast", org.slug, project.slug, asset.slug, config.devguardApiUrlPublicInternet, config.frontendUrl, accessToken.accessToken?.privKey)}
+`}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
 
 interface DevGuardCliSlideProps {
   api?: {
@@ -49,13 +144,6 @@ export const DevGuardCliSlide: FunctionComponent<DevGuardCliSlideProps> = ({
   defaultTab = "sca",
   onboarding,
 }) => {
-  const accessToken = useAccessToken();
-  const org = useActiveOrg();
-  const project = useActiveProject();
-  const asset = useActiveAsset();
-  const config = useConfig();
-
-  const [tab, setTab] = useState<"sca" | "sast">(defaultTab);
   return (
     <CarouselItem>
       <DialogHeader>
@@ -66,81 +154,11 @@ export const DevGuardCliSlide: FunctionComponent<DevGuardCliSlideProps> = ({
         </DialogDescription>
       </DialogHeader>
 
-      <div className="flex flex-col px-1 mt-4 text-sm text-muted-foreground gap-4">
-        <Section
-          className="mb-4"
-          forceVertical
-          title="Install DevGuard CLI using Docker or Podman"
-        >
-          <>
-            <p>
-              You can also use the DevGuard CLI via Docker by pulling the
-              official image from GitHub Container Registry.
-            </p>
-            <CopyCode
-              language="shell"
-              codeString={`docker pull ${scannerImage}`}
-            />
-          </>
-        </Section>
-        <AccessTokenSection description="Local DevGuard CLI" />
-        <Tabs
-          value={tab}
-          onValueChange={(v) => setTab(v as "sca" | "sast")}
-          className="w-full"
-        >
-          <div className="flex">
-            <TabsList>
-              <TabsTrigger value="sca">Dependency vulnerabilities</TabsTrigger>
-              <TabsTrigger value="sast">
-                Source Code vulnerabilities
-              </TabsTrigger>
-            </TabsList>
-          </div>
-
-          <TabsContent value="sca" className="mt-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-md">
-                  Scan for known vulnerabilities
-                </CardTitle>
-                <CardDescription>
-                  Perform a software composition analysis (SCA) to identify
-                  known vulnerabilities in your project&apos;s dependencies.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <CopyCode
-                  language="shell"
-                  codeString={`# Using docker
-${generateDockerSnippet(scannerImage, "sca", org.slug, project.slug, asset.slug, config.devguardApiUrlPublicInternet, config.frontendUrl, accessToken.accessToken?.privKey)}
-`}
-                />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="sast" className="mt-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-md">
-                  Scan for security issues in your source code
-                </CardTitle>
-                <CardDescription>
-                  Perform a static application security testing (SAST) to
-                  identify security issues in your project&apos;s source code.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <CopyCode
-                  language="shell"
-                  codeString={`# Using docker
-${generateDockerSnippet(scannerImage, "sast", org.slug, project.slug, asset.slug, config.devguardApiUrlPublicInternet, config.frontendUrl, accessToken.accessToken?.privKey)}
-`}
-                />
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+      <div className="flex flex-col px-1 mt-4 gap-4">
+        <DevGuardCliInstructions
+          scannerImage={scannerImage}
+          defaultTab={defaultTab}
+        />
 
         <div className="mt-0 flex flex-wrap flex-row gap-2 justify-end">
           {!onboarding && (

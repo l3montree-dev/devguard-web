@@ -16,10 +16,11 @@ import { useAssetUpdate } from "@/hooks/useAssetUpdate";
 import useDecodedParams from "../../../../../../../hooks/useDecodedParams";
 import { isLoggedIn, useCurrentUserRole } from "@/hooks/useUserRole";
 import {
-  ArrowDown,
+  ArrowRight,
   Boxes,
   Code,
   Blocks,
+  Info,
   KeyRound,
   ListChecks,
   PartyPopper,
@@ -29,6 +30,7 @@ import {
   Ticket,
   Webhook,
   Workflow,
+  Wrench,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -61,6 +63,7 @@ import { repoSetupTourSteps } from "@/components/common/tours/repoSetupTour";
 import OnboardingSteps from "@/components/onboarding/OnboardingSteps";
 import ScanFileUpload from "@/components/onboarding/ScanFileUpload";
 import ScannerOptionsFields from "@/components/guides/risk-scanner-carousel-slides/ScannerOptionsFields";
+import { DevGuardCliInstructions } from "@/components/guides/risk-scanner-carousel-slides/DevGuardCliSlide";
 import CiTokenSetup, {
   ciTokenInstructions,
   type CiProvider,
@@ -132,6 +135,8 @@ const Index: FunctionComponent = () => {
     sarif: false,
   });
 
+  const [setupTab, setSetupTab] = useState<string>();
+
   useEffect(() => {
     if (!asset || asset.refs.length === 0) {
       return;
@@ -180,9 +185,24 @@ const Index: FunctionComponent = () => {
   const isSyncedFromGitLab = Boolean(asset.externalEntityProviderId);
   const isGitLab = isSyncedFromGitLab || asset.repositoryProvider === "gitlab";
 
-  const ciProvider: CiProvider = isGitLab ? "gitlab" : "github";
+  // "other" for "no repository provider", a CI DevGuard has no template for
+  const repositoryProvider: CiProvider | "other" = isGitLab
+    ? "gitlab"
+    : asset.repositoryProvider === "github"
+      ? "github"
+      : "other";
 
-  const gitInstance = ciProvider === "github" ? "GitHub" : "Gitlab";
+  const noBuildPlatformHint = (
+    <Alert>
+      <Info />
+      <AlertTitle>No pipeline template for your CI system</AlertTitle>
+      <AlertDescription>
+        DevGuard generates pipeline configuration templates for GitHub Actions
+        and GitLab CI/CD. For other CI systems, run the DevGuard CLI commands
+        from step 2 in your pipeline, or use one of the alternatives below.
+      </AlertDescription>
+    </Alert>
+  );
 
   const customSetup = (
     <div data-tour="onboarding-steps">
@@ -190,87 +210,135 @@ const Index: FunctionComponent = () => {
         hint="Integrate DevGuard into your CI/CD pipeline to scan on every push."
         storageKey={`devguard:onboarding:${asset.id}`}
         steps={[
-          {
-            id: "build-platform",
-            icon: Blocks,
-            title: "Choose your build platform",
-            summary: "Where does your CI/CD pipeline run?",
-            description:
-              "DevGuard generates the pipeline configuration for the platform you choose.",
-            content: (
-              <div className="flex flex-col gap-6">
-                <ToggleGroup
-                  type="single"
-                  variant="outline"
-                  className="grid max-w-xl gap-3 sm:grid-cols-2"
-                  value={ciProvider}
-                  onValueChange={(v) => {
-                    if (v && v !== ciProvider) {
-                      handleAssetUpdate({ repositoryProvider: v }).catch(() =>
-                        toast.error("Could not update the build platform"),
-                      );
-                    }
-                  }}
-                >
-                  {[
-                    {
-                      value: "github",
-                      logo: "/assets/github.svg",
-                      title: "GitHub Actions",
-                      description: "Adds a workflow to .github/workflows",
-                    },
-                    {
-                      value: "gitlab",
-                      logo: "/assets/gitlab.svg",
-                      title: "GitLab CI/CD",
-                      description: "Adds jobs to your .gitlab-ci.yml",
-                    },
-                  ].map((p) => (
-                    <ToggleGroupItem
-                      key={p.value}
-                      value={p.value}
-                      className="h-auto flex-col gap-1.5 px-4 py-3 data-[state=on]:border-primary data-[state=on]:bg-primary/5"
-                    >
-                      <img
-                        src={p.logo}
-                        alt=""
-                        className={cn(
-                          "mb-1 h-6 w-6",
-                          p.value === "github" && "dark:invert",
-                        )}
-                      />
-                      <span className="text-sm font-semibold">{p.title}</span>
-                      <span className="text-xs font-normal text-muted-foreground">
-                        {p.description}
-                      </span>
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-                <a
-                  href="#onboarding-alternatives"
-                  className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-                >
-                  <ArrowDown className="h-4 w-4" />
-                  Using another CI system or already have a report? See the
-                  alternatives below.
-                </a>
-              </div>
-            ),
-          },
+          // synced assets are always gitlab, build-platform selection step is hidden as in settings
+          ...(isSyncedFromGitLab
+            ? []
+            : [
+                {
+                  id: "build-platform",
+                  icon: Blocks,
+                  title: "Choose your build platform",
+                  summary: "Where does your CI/CD pipeline run?",
+                  description:
+                    "DevGuard generates the pipeline configuration for the platform you choose.",
+                  content: (
+                    <div className="flex flex-col gap-3">
+                      <ToggleGroup
+                        type="single"
+                        variant="outline"
+                        className={
+                          "grid max-w-2xl items-stretch gap-3 sm:grid-cols-3"
+                        }
+                        value={repositoryProvider}
+                        onValueChange={(v) => {
+                          if (v && v !== repositoryProvider) {
+                            handleAssetUpdate({
+                              // the API turns an empty string to NULL
+                              repositoryProvider: v === "other" ? "" : v,
+                            }).catch(() =>
+                              toast.error(
+                                "Could not update the build platform",
+                              ),
+                            );
+                          }
+                        }}
+                      >
+                        {[
+                          {
+                            value: "github",
+                            logo: "/assets/github.svg",
+                            title: "GitHub Actions",
+                            description: "Adds a workflow to .github/workflows",
+                          },
+                          {
+                            value: "gitlab",
+                            logo: "/assets/gitlab.svg",
+                            title: "GitLab CI/CD",
+                            description: "Adds jobs to your .gitlab-ci.yml",
+                            autoSetup: true,
+                          },
+                          {
+                            value: "other",
+                            icon: Wrench,
+                            title: "Other",
+                            description: "Using another CI system?",
+                          },
+                        ].map((p) => (
+                          <div key={p.value} className="relative flex flex-col">
+                            <ToggleGroupItem
+                              value={p.value}
+                              data-testid={`build-platform-${p.value}`}
+                              className={cn(
+                                "h-auto w-full flex-1 flex-col gap-1.5 px-4 py-3 [&_svg]:size-6 data-[state=on]:border-primary data-[state=on]:bg-primary/5",
+                                p.autoSetup &&
+                                  repositoryProvider === p.value &&
+                                  "rounded-b-none",
+                              )}
+                            >
+                              {p.icon ? (
+                                <p.icon className="mb-1 h-6 w-6" />
+                              ) : (
+                                <img
+                                  src={p.logo}
+                                  alt=""
+                                  className={cn(
+                                    "mb-1 h-6 w-6",
+                                    p.value === "github" && "dark:invert",
+                                  )}
+                                />
+                              )}
+                              <span className="text-sm font-semibold">
+                                {p.title}
+                              </span>
+                              <span className="text-xs font-normal text-muted-foreground">
+                                {p.description}
+                              </span>
+                            </ToggleGroupItem>
+                            {p.autoSetup && repositoryProvider === p.value && (
+                              <button
+                                type="button"
+                                onClick={() => setSetupTab("auto-setup")}
+                                className="flex w-full items-center justify-center gap-1 rounded-b-md border border-t-0 border-primary bg-primary/5 px-3 py-1 text-xs font-medium text-primary animate-in fade-in hover:underline sm:absolute sm:inset-x-0 sm:top-full"
+                              >
+                                Auto Setup available
+                                <ArrowRight className="h-3 w-3" />
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </ToggleGroup>
+                    </div>
+                  ),
+                },
+              ]),
           {
             id: "select-scans",
             icon: ListChecks,
-            title: "Select your scans",
-            summary: "Choose the scans DevGuard should run in your pipeline.",
+            title:
+              repositoryProvider === "other"
+                ? "Run the DevGuard CLI"
+                : "Select your scans",
+            summary:
+              repositoryProvider === "other"
+                ? "Scan your project with the DevGuard CLI."
+                : "Choose the scans DevGuard should run in your pipeline.",
             description:
-              "Choose from our curated list of scan and scanner setups to integrate.",
-            content: (
-              <ScannerOptionsFields
-                config={scannerConfig}
-                setConfig={setScannerConfig}
-                variant="onCard"
-              />
-            ),
+              repositoryProvider === "other"
+                ? "Run the DevGuard CLI in your pipeline or locally to scan your project."
+                : "Choose from our curated list of scan and scanner setups to integrate.",
+            content:
+              repositoryProvider === "other" ? (
+                <DevGuardCliInstructions
+                  scannerImage={latestScannerImage}
+                  variant="onCard"
+                />
+              ) : (
+                <ScannerOptionsFields
+                  config={scannerConfig}
+                  setConfig={setScannerConfig}
+                  variant="onCard"
+                />
+              ),
           },
           {
             id: "add-token",
@@ -278,16 +346,28 @@ const Index: FunctionComponent = () => {
             title: "Add the DevGuard token",
             summary:
               "Store a DevGuard token as a secret in your CI/CD settings.",
-            description: (
-              <>
-                <span className="font-medium text-foreground">
-                  {ciTokenInstructions[ciProvider].title}
-                </span>
-                <br />
-                {ciTokenInstructions[ciProvider].description}
-              </>
+            description:
+              repositoryProvider === "other" ? undefined : (
+                <>
+                  <span className="font-medium text-foreground">
+                    {ciTokenInstructions[repositoryProvider].title}
+                  </span>
+                  <br />
+                  {ciTokenInstructions[repositoryProvider].description}
+                </>
+              ),
+            content: (
+              <CiTokenSetup provider={repositoryProvider} variant="onCard" />
             ),
-            content: <CiTokenSetup provider={ciProvider} variant="onCard" />,
+            docs:
+              repositoryProvider === "other"
+                ? [
+                    {
+                      label: "DevGuard API Personal Access Tokens",
+                      href: `${DOCS}/getting-started/use-devguard-api/`,
+                    },
+                  ]
+                : undefined,
           },
           {
             id: "add-pipeline",
@@ -295,31 +375,48 @@ const Index: FunctionComponent = () => {
             title: "Add the pipeline",
             summary:
               "Add the DevGuard jobs to your pipeline and push to run your first scan.",
-            description: pipelineFileHint,
-            content: (
-              <PipelineSnippet
-                scannerImage={latestScannerImage}
-                gitInstance={gitInstance}
-                config={scannerConfig}
-                orgSlug={activeOrg.slug}
-                projectSlug={params.projectSlug}
-                assetSlug={asset.slug}
-                apiUrl={config.devguardApiUrlPublicInternet}
-                frontendUrl={config.frontendUrl}
-                devguardCIComponentBase={config.devguardCIComponentBase}
-                variant="onCard"
-              />
-            ),
-            docs: [
-              ciProvider === "github"
-                ? {
-                    label: "Scan with GitHub Actions",
-                    href: `${DOCS}/how-to-guides/scanning/scan-with-github-actions/`,
+            description:
+              repositoryProvider === "other" ? undefined : pipelineFileHint,
+            content:
+              repositoryProvider === "other" ? (
+                noBuildPlatformHint
+              ) : (
+                <PipelineSnippet
+                  scannerImage={latestScannerImage}
+                  gitInstance={
+                    repositoryProvider === "github" ? "GitHub" : "Gitlab"
                   }
-                : {
-                    label: "Scan with GitLab CI",
-                    href: `${DOCS}/how-to-guides/scanning/scan-with-gitlab-ci/`,
-                  },
+                  config={scannerConfig}
+                  orgSlug={activeOrg.slug}
+                  projectSlug={params.projectSlug}
+                  assetSlug={asset.slug}
+                  apiUrl={config.devguardApiUrlPublicInternet}
+                  frontendUrl={config.frontendUrl}
+                  devguardCIComponentBase={config.devguardCIComponentBase}
+                  variant="onCard"
+                />
+              ),
+            docs: [
+              ...(repositoryProvider === "github"
+                ? [
+                    {
+                      label: "Scan with GitHub Actions",
+                      href: `${DOCS}/how-to-guides/scanning/scan-with-github-actions/`,
+                    },
+                  ]
+                : repositoryProvider === "gitlab"
+                  ? [
+                      {
+                        label: "Scan with GitLab CI",
+                        href: `${DOCS}/how-to-guides/scanning/scan-with-gitlab-ci/`,
+                      },
+                    ]
+                  : [
+                      {
+                        label: "Scan using the DevGuard CLI",
+                        href: `${DOCS}/how-to-guides/scanning/scan-your-project/`,
+                      },
+                    ]),
               {
                 label: "Branches, tags and artifacts",
                 href: `${DOCS}/how-to-guides/scanning/branches-tags-and-artifacts/`,
@@ -408,7 +505,10 @@ const Index: FunctionComponent = () => {
           takes care of all onboarding steps at once - the custom setup is
           the manual alternative */}
           <Tabs
-            defaultValue={isSyncedFromGitLab ? "auto-setup" : "custom-setup"}
+            value={
+              setupTab ?? (isSyncedFromGitLab ? "auto-setup" : "custom-setup")
+            }
+            onValueChange={setSetupTab}
           >
             <TabsList>
               <TabsTrigger value="custom-setup">Custom Setup</TabsTrigger>
@@ -423,10 +523,7 @@ const Index: FunctionComponent = () => {
               <Autosetup {...autosetup} />
             </TabsContent>
           </Tabs>
-          <div
-            id="onboarding-alternatives"
-            className="grid scroll-mt-24 gap-6 lg:grid-cols-2"
-          >
+          <div className="grid gap-6 lg:grid-cols-2">
             <Card data-tour="onboarding-upload" className="flex flex-col">
               <CardHeader>
                 <CardTitle className="text-lg">

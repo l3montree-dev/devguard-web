@@ -46,8 +46,13 @@ export class RepoFlow {
     await this.page.getByTestId("repository-name").fill(name);
     await this.page.getByTestId("repository-description").click();
     await this.page.getByTestId("repository-description").fill(description);
-    await this.page.getByTestId("gitlab-repository-provider-button").click();
     await this.page.getByTestId("create-repository-submit-button").click();
+    await this.page
+      .getByTestId("build-platform-gitlab")
+      .click({ timeout: 30_000 });
+    await this.page
+      .locator('[data-testid="build-platform-gitlab"][data-state="on"]')
+      .waitFor();
   }
 
   async deleteRepo() {

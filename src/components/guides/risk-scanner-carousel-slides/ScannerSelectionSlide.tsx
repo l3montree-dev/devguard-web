@@ -25,6 +25,7 @@ interface ScannerSelectionSlideProps {
   informationSourceSlideIndex: number;
   // undefined if the dialog opened on this slide - there is nothing to go back to
   prevIndex?: number;
+  showCiIntegration?: boolean;
 }
 
 export default function ScannerSelectionSlide({
@@ -34,41 +35,44 @@ export default function ScannerSelectionSlide({
   devguardToolsSlideIndex,
   customSetupSlideIndex,
   prevIndex,
+  showCiIntegration = true,
 }: ScannerSelectionSlideProps) {
   return (
     <CarouselItem>
       <DialogHeader>
         <DialogTitle>What Scanner do you want to use?</DialogTitle>
       </DialogHeader>
-      <div className="mt-10">
+      <div className="mt-10 flex flex-col gap-2">
+        {showCiIntegration && (
+          <Card
+            className="cursor-pointer hover:border-primary"
+            onClick={() => {
+              api?.scrollTo(devguardToolsSlideIndex);
+            }}
+          >
+            <CardHeader>
+              <CardTitle className="text-lg flex flex-row items-center leading-tight">
+                <Image
+                  src="/logo_icon.svg"
+                  alt="Devguard Logo"
+                  width={20}
+                  height={20}
+                  className="inline-block mr-2 w-4 h-4"
+                />
+                Devguard CI/CD Integration
+                <Badge variant="default" className="ml-auto">
+                  Recommended
+                </Badge>
+              </CardTitle>
+              <CardDescription>
+                From our curated list of scans and scanners, select the ones you
+                want to use.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        )}
         <Card
           className="cursor-pointer hover:border-primary"
-          onClick={() => {
-            api?.scrollTo(devguardToolsSlideIndex);
-          }}
-        >
-          <CardHeader>
-            <CardTitle className="text-lg flex flex-row items-center leading-tight">
-              <Image
-                src="/logo_icon.svg"
-                alt="Devguard Logo"
-                width={20}
-                height={20}
-                className="inline-block mr-2 w-4 h-4"
-              />
-              Devguard CI/CD Integration
-              <Badge variant="default" className="ml-auto">
-                Recommended
-              </Badge>
-            </CardTitle>
-            <CardDescription>
-              From our curated list of scans and scanners, select the ones you
-              want to use.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-        <Card
-          className="cursor-pointer mt-2 hover:border-primary"
           onClick={() => {
             api?.scrollTo(devguardCliSlideIndex);
           }}
@@ -94,7 +98,7 @@ export default function ScannerSelectionSlide({
           </CardHeader>
         </Card>
         <Card
-          className="cursor-pointer mt-2 hover:border-primary"
+          className="cursor-pointer hover:border-primary"
           onClick={() => {
             api?.scrollTo(customSetupSlideIndex);
           }}
@@ -118,7 +122,7 @@ export default function ScannerSelectionSlide({
           </CardHeader>
         </Card>
         <Card
-          className="cursor-pointer mt-2 hover:border-primary"
+          className="cursor-pointer hover:border-primary"
           onClick={() => {
             api?.scrollTo(informationSourceSlideIndex);
           }}
