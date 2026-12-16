@@ -17,6 +17,7 @@ import { Edit, Trash2 } from "lucide-react";
 import type { FunctionComponent } from "react";
 import LabelBadge from "./LabelBadge";
 import NewLabelDialog from "./NewLabelDialog";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 interface Props {
   scope: ConfigScope;
@@ -27,6 +28,14 @@ const scopeLabel: Record<ConfigScope["level"], string> = {
   project: "Project",
   asset: "Repository",
 };
+
+// a rule on a single line - comment lines are dropped, the tooltip shows the full rule
+const ruleSummary = (celExpression: string) =>
+  celExpression
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "" && !line.startsWith("//"))
+    .join(" ");
 
 const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
   const { data = [], isLoading, mutate } = useLabels(scope);
@@ -64,6 +73,9 @@ const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
                 <th className="whitespace-nowrap p-4 text-left font-medium">
                   Description
                 </th>
+                <th className="whitespace-nowrap p-4 text-left font-medium">
+                  Rule
+                </th>
                 <th className="w-px p-4" />
                 <th className="w-px p-4" />
               </tr>
@@ -72,14 +84,14 @@ const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
               {isLoading ? (
                 Array.from({ length: 3 }).map((_, row) => (
                   <tr key={row} className="border-b last:border-0">
-                    <td className="p-4" colSpan={3}>
+                    <td className="p-4" colSpan={5}>
                       <Skeleton className="h-4 w-full" />
                     </td>
                   </tr>
                 ))
               ) : labels.length === 0 ? (
                 <tr>
-                  <td className="p-4 text-muted-foreground" colSpan={3}>
+                  <td className="p-4 text-muted-foreground" colSpan={5}>
                     No labels configured yet.
                   </td>
                 </tr>
@@ -109,6 +121,22 @@ const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
                       </td>
                       <td className="p-4 px-2 text-muted-foreground">
                         {label.description}
+                      </td>
+                      <td className="p-4 px-2">
+                        {label.celExpression ? (
+                          <Tooltip>
+                            <TooltipTrigger className="block max-w-xs truncate text-left font-mono text-xs">
+                              {ruleSummary(label.celExpression)}
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <pre className="whitespace-pre-wrap font-mono text-xs">
+                                {label.celExpression}
+                              </pre>
+                            </TooltipContent>
+                          </Tooltip>
+                        ) : (
+                          <span className="text-muted-foreground">Manual</span>
+                        )}
                       </td>
                       <td className="py-4 text-right">
                         {!inheritedFrom && (
