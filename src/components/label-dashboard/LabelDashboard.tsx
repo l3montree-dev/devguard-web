@@ -7,8 +7,9 @@ import DependencyAge from "@/components/organization/DependencyAge";
 import MostUsedEcosystems from "@/components/organization/MostUsedEcosystems";
 import StructureCard from "@/components/organization/StructureCard";
 import { RiskHistoryDistributionDiagram } from "@/components/RiskHistoryDistributionDiagram";
+import SeverityCard from "@/components/SeverityCard";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TextSelect } from "lucide-react";
+import { Box } from "lucide-react";
 import type { FunctionComponent } from "react";
 import ArtifactTable from "./ArtifactTable";
 import AttentionList from "./AttentionList";
@@ -33,6 +34,30 @@ import {
   type MaliciousPackageInOrg,
   type OutdatedArtifact,
 } from "@/utils/labelStatistics";
+
+type SeverityCardSpec = {
+  variant: "critical" | "high" | "medium" | "low";
+  current: keyof Omit<LabelStatistics["riskHistory"][number], "day">;
+  fixable: keyof Omit<LabelStatistics["riskHistory"][number], "day">;
+};
+
+const riskSeverityCards: SeverityCardSpec[] = [
+  { variant: "critical", current: "critical", fixable: "fixableCritical" },
+  { variant: "high", current: "high", fixable: "fixableHigh" },
+  { variant: "medium", current: "medium", fixable: "fixableMedium" },
+  { variant: "low", current: "low", fixable: "fixableLow" },
+];
+
+const cvssSeverityCards: SeverityCardSpec[] = [
+  {
+    variant: "critical",
+    current: "criticalCvss",
+    fixable: "fixableCriticalCvss",
+  },
+  { variant: "high", current: "highCvss", fixable: "fixableHighCvss" },
+  { variant: "medium", current: "mediumCvss", fixable: "fixableMediumCvss" },
+  { variant: "low", current: "lowCvss", fixable: "fixableLowCvss" },
+];
 
 interface Props {
   orgSlug: string;
@@ -61,6 +86,8 @@ const LabelDashboard: FunctionComponent<Props> = ({
   const remediation =
     delivery && getHumanReadableDuration(delivery.remediationSeconds);
   const structure = statistics?.structure;
+  const latestRisk = statistics?.riskHistory.at(-1);
+  const severityCards = mode === "risk" ? riskSeverityCards : cvssSeverityCards;
 
   return (
     <>
@@ -208,6 +235,18 @@ const LabelDashboard: FunctionComponent<Props> = ({
             />
           </KpiRow>
         ))}
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {severityCards.map(({ variant, current, fixable }) => (
+            <SeverityCard
+              key={variant}
+              variant={variant}
+              mode={mode}
+              isLoading={isLoading}
+              currentAmount={latestRisk?.[current] ?? 0}
+              fixableAmount={latestRisk?.[fixable] ?? 0}
+            />
+          ))}
+        </div>
         <RiskHistoryDistributionDiagram
           data={statistics?.riskHistory ?? []}
           mode={mode}
@@ -262,7 +301,7 @@ const LabelDashboard: FunctionComponent<Props> = ({
               return {
                 key: href,
                 href,
-                icon: <TextSelect size={20} />,
+                icon: <Box size={20} />,
                 title: artifact.artifactName,
                 subtitle: artifact.lastSbomAt
                   ? `${artifact.assetName}, last SBOM ${new Date(artifact.lastSbomAt).toLocaleDateString()}`

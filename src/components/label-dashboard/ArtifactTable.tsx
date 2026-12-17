@@ -13,7 +13,7 @@ import OverviewListItem from "@/components/common/OverviewListItem";
 import OverviewListSkeleton from "@/components/common/OverviewListSkeleton";
 import CVERainbowBadge from "@/components/CVERainbowBadge";
 import { useLabelList } from "@/hooks/useLabelStatistics";
-import { TextSelect } from "lucide-react";
+import { Box } from "lucide-react";
 import { useState, type FunctionComponent } from "react";
 import {
   artifactHref,
@@ -62,7 +62,7 @@ const ArtifactTable: FunctionComponent<Props> = ({
             Failed to load the artifacts. Please try again later.
           </p>
         ) : (
-          <div className="-my-4 flex flex-col">
+          <div className="-mt-4 flex flex-col">
             {!data ? (
               <OverviewListSkeleton />
             ) : (
@@ -72,7 +72,7 @@ const ArtifactTable: FunctionComponent<Props> = ({
                   <OverviewListItem
                     key={href}
                     href={href}
-                    icon={<TextSelect size={20} />}
+                    icon={<Box size={20} />}
                     title={artifact.artifactName}
                     badge={
                       <CVERainbowBadge

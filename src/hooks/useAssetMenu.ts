@@ -14,7 +14,7 @@ import {
   CodeIcon,
   BookCheckIcon,
   ScanText,
-  TextSelect,
+  Box,
   ShieldEllipsis,
   ShieldCheck,
   Component,
@@ -312,7 +312,7 @@ export const useAssetMenu = () => {
           "/refs/" +
           assetVersionSlug +
           "/artifacts",
-        Icon: TextSelect,
+        Icon: Box,
         isActive: pathname.startsWith(
           `/${orgSlug}/projects/${projectSlug}/assets/${assetSlug}/refs/${assetVersionSlug}/artifacts`,
         ),

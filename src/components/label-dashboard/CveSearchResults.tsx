@@ -28,7 +28,7 @@ const CveSearchResults: FunctionComponent<ImpactSearchProps> = (props) => (
     renderRow={(vuln) => (
       <tr
         key={`${vuln.id}/${vuln.artifactName}`}
-        className="border-b last:border-0 even:bg-card/50"
+        className="border-b border-border last:border-0 hover:bg-muted/50"
       >
         <td className="p-4">
           <Link

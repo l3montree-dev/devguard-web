@@ -24,7 +24,7 @@ const PackageSearchResults: FunctionComponent<ImpactSearchProps> = (props) => (
     renderRow={(occurrence) => (
       <tr
         key={`${occurrence.assetId}/${occurrence.assetVersionName}/${occurrence.artifactName}/${occurrence.dependencyPurl}`}
-        className="border-b last:border-0 even:bg-card/50"
+        className="border-b border-border last:border-0 hover:bg-muted/50"
       >
         <td className="p-4 font-mono">{occurrence.dependencyPurl}</td>
         <ArtifactCell {...occurrence} orgSlug={props.orgSlug} />

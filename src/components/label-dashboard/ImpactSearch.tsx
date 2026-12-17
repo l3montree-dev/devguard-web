@@ -1,14 +1,8 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import Section from "@/components/common/Section";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -55,17 +49,13 @@ const ImpactSearch: FunctionComponent<Props> = (props) => {
   const resultsKey = [submitted?.search, ...props.labels].join("\n");
 
   return (
-    <Card className="mb-10">
-      <CardHeader>
-        <CardTitle className="text-base">
-          Are we affected, and who do we want to contact?
-        </CardTitle>
-        <CardDescription>
-          Search all artifacts, or only the filtered ones, for a CVE or a
-          package.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <div className="mb-10">
+      <Section
+        forceVertical
+        className="mb-4"
+        title="Are we affected, and who do we want to contact?"
+        description="Search all artifacts, or only the filtered ones, for a CVE or a package."
+      >
         <form
           onSubmit={handleSubmit}
           className="flex flex-col gap-2 sm:flex-row sm:items-center"
@@ -103,22 +93,22 @@ const ImpactSearch: FunctionComponent<Props> = (props) => {
             Search
           </Button>
         </form>
-        {submitted?.type === "package" && (
-          <PackageSearchResults
-            key={resultsKey}
-            {...props}
-            search={submitted.search}
-          />
-        )}
-        {submitted?.type === "cve" && (
-          <CveSearchResults
-            key={resultsKey}
-            {...props}
-            search={submitted.search}
-          />
-        )}
-      </CardContent>
-    </Card>
+      </Section>
+      {submitted?.type === "package" && (
+        <PackageSearchResults
+          key={resultsKey}
+          {...props}
+          search={submitted.search}
+        />
+      )}
+      {submitted?.type === "cve" && (
+        <CveSearchResults
+          key={resultsKey}
+          {...props}
+          search={submitted.search}
+        />
+      )}
+    </div>
   );
 };
 

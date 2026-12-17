@@ -75,17 +75,17 @@ const ImpactSearchTable = <T,>({
   }
 
   return (
-    <div className="space-y-2">
-      <p className="text-sm text-muted-foreground">{data.total} matches</p>
-      <div className="overflow-hidden rounded-lg border bg-background">
+    <div>
+      <p className="mb-2 text-sm text-muted-foreground">{data.total} matches</p>
+      <div className="overflow-hidden rounded-lg border">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-left text-sm">
             <thead className="border-b bg-card text-foreground">
               <tr>
                 {columns.map((column) => (
                   <th
                     key={column.field}
-                    className="cursor-pointer whitespace-nowrap p-4 text-left font-medium"
+                    className="cursor-pointer whitespace-nowrap bg-card p-4 text-left"
                     onClick={() => handleSort(column.field)}
                   >
                     <div className="flex flex-row items-center gap-2">
@@ -107,7 +107,7 @@ const ImpactSearchTable = <T,>({
         </div>
       </div>
       {data.total > data.pageSize && (
-        <div className="pt-2">
+        <div className="mt-4">
           <CustomPagination {...data} onPageChange={setPage} />
         </div>
       )}
