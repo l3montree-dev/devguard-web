@@ -47,6 +47,7 @@ interface Props {
     avatarUrl?: string;
     role?: string;
     isTeam?: boolean;
+    inherited?: boolean;
   }>;
   onRemoveMember: (id: string) => void;
   onChangeMemberRole: (
@@ -120,6 +121,14 @@ const MembersTable: FunctionComponent<Props> = ({
                         {currentUser?.id === m.id && (
                           <Badge variant="default">It&apos;s you</Badge>
                         )}
+                        {m.inherited && (
+                          <Badge
+                            variant="secondary"
+                            title="This team gets its role from a parent project and can only be changed there"
+                          >
+                            Inherited
+                          </Badge>
+                        )}
                       </div>
                     </td>
                     <td className="p-4 capitalize">
@@ -129,7 +138,8 @@ const MembersTable: FunctionComponent<Props> = ({
                     </td>
                     <td className="p-4 text-right">
                       {currentUser?.id === m.id ||
-                      !allowedActionsCheck(currentUserRole, m.role) ? (
+                      !allowedActionsCheck(currentUserRole, m.role) ||
+                      (m.inherited && !isOrgAdmin) ? (
                         <span className="text-muted-foreground">
                           No actions
                         </span>
@@ -145,7 +155,7 @@ const MembersTable: FunctionComponent<Props> = ({
                             <EllipsisVerticalIcon className="h-5 w-5" />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent>
-                            {m.role === UserRole.Member && (
+                            {!m.inherited && m.role === UserRole.Member && (
                               <DropdownMenuItem
                                 className="cursor-pointer"
                                 data-testid="make-user-admin"
@@ -157,7 +167,7 @@ const MembersTable: FunctionComponent<Props> = ({
                               </DropdownMenuItem>
                             )}
 
-                            {m.role === UserRole.Admin && (
+                            {!m.inherited && m.role === UserRole.Admin && (
                               <DropdownMenuItem
                                 className="cursor-pointer"
                                 onClick={() =>
@@ -168,7 +178,7 @@ const MembersTable: FunctionComponent<Props> = ({
                               </DropdownMenuItem>
                             )}
 
-                            <DropdownMenuSeparator />
+                            {!m.inherited && <DropdownMenuSeparator />}
                             {m.isTeam && isOrgAdmin && (
                               <DropdownMenuItem
                                 className="cursor-pointer"
@@ -182,12 +192,14 @@ const MembersTable: FunctionComponent<Props> = ({
                                 </Link>
                               </DropdownMenuItem>
                             )}
-                            <DropdownMenuItem
-                              className="cursor-pointer"
-                              onClick={() => onRemoveMember(m.id)}
-                            >
-                              Remove
-                            </DropdownMenuItem>
+                            {!m.inherited && (
+                              <DropdownMenuItem
+                                className="cursor-pointer"
+                                onClick={() => onRemoveMember(m.id)}
+                              >
+                                Remove
+                              </DropdownMenuItem>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       )}
