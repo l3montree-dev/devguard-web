@@ -17481,10 +17481,6 @@ export interface components {
       status: string;
     };
     "dtos.CreateExternalReferenceRequest": {
-      /** @description only relevant for csaf references - NEEDS TO BE A VALID PURL */
-      csafPackageScope: string;
-      /** @enum {unknown} */
-      type: components["schemas"]["dtos.ExternalReferenceType"];
       url: string;
     };
     "dtos.CreateInTotoLinkRequest": {
@@ -18600,9 +18596,13 @@ export interface components {
       role: string;
     };
     "dtos.VEXDataset": {
+      error?: string;
+      /** @enum {string} */
+      kind: "url" | "upload" | "instance";
       name: string;
       ruleCount: number;
-      updatedAt: string;
+      type?: components["schemas"]["dtos.ExternalReferenceType"];
+      updatedAt: string | null;
     };
     "dtos.VEXRule": {
       /** @description Metrics */

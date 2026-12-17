@@ -24,12 +24,12 @@ import {
 } from "@/services/externalReferenceService";
 import type { AssetScope } from "@/services/vexRuleService";
 import type { Paged } from "@/types/view/pagination";
-import type {
-  VexRule,
-  VexRulePrefill,
-  VexRuleRecommendation,
-  VexSource,
-  VexSourceType,
+import {
+  isVexSourceType,
+  type VexRule,
+  type VexRulePrefill,
+  type VexRuleRecommendation,
+  type VexSourceType,
 } from "@/types/view/vexRules";
 import {
   Dialog,
@@ -46,6 +46,7 @@ import { FileUp, Link2, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { FunctionComponent } from "react";
 import {
+  VexAuthoritativeBadge,
   VexConfidenceBadge,
   VexDatasetLegal,
   datasetLook,
@@ -94,8 +95,9 @@ const asRecommendation = (
 const RuleRow: FunctionComponent<{
   rule: BrowsedRule;
   striped: boolean;
+  isDatasetRule: boolean;
   onOpen: () => void;
-}> = ({ rule, striped, onOpen }) => (
+}> = ({ rule, striped, isDatasetRule, onOpen }) => (
   <tr
     data-testid="vex-source-rule-row"
     onClick={onOpen}
@@ -123,8 +125,10 @@ const RuleRow: FunctionComponent<{
       />
     </td>
     <td className="p-4">
-      {typeof rule.confidence === "number" && (
+      {typeof rule.confidence === "number" ? (
         <VexConfidenceBadge confidence={rule.confidence} />
+      ) : (
+        isDatasetRule && <VexAuthoritativeBadge />
       )}
     </td>
   </tr>
@@ -133,9 +137,10 @@ const RuleRow: FunctionComponent<{
 const RulesTable: FunctionComponent<{
   rules?: Paged<BrowsedRule>;
   isLoading: boolean;
+  isDatasetRules: boolean;
   onPageChange: (page: number) => void;
   onOpenRule: (rule: BrowsedRule) => void;
-}> = ({ rules, isLoading, onPageChange, onOpenRule }) => (
+}> = ({ rules, isLoading, isDatasetRules, onPageChange, onOpenRule }) => (
   <>
     <div className="overflow-x-auto">
       <div className="overflow-hidden rounded-lg border">
@@ -166,6 +171,7 @@ const RulesTable: FunctionComponent<{
                     key={rule.id}
                     rule={rule}
                     striped={index % 2 !== 0}
+                    isDatasetRule={isDatasetRules}
                     onOpen={() => onOpenRule(rule)}
                   />
                 ))}
@@ -197,9 +203,6 @@ const hostnameOf = (url: string) => {
 
 interface Props {
   scope: AssetScope;
-  // all upstream URLs of the asset, also those that have no rules yet
-  sources: VexSource[];
-  isSourcesLoading: boolean;
   onSourcesChanged: () => void;
   onAddSource: () => void;
   // the dataset endpoints are not available for public requests
@@ -213,15 +216,15 @@ interface Props {
  */
 const VexSourcesBrowser: FunctionComponent<Props> = ({
   scope,
-  sources,
-  isSourcesLoading,
   onSourcesChanged,
   onAddSource,
   showDatasets,
 }) => {
   const { data: ruleSources, isLoading: isRuleSourcesLoading } =
     useVexRuleSources(scope);
-  const { data: datasets } = useVexDatasets(showDatasets ? scope : null);
+  const { data: datasets, isLoading: isDatasetsLoading } = useVexDatasets(
+    showDatasets ? scope : null,
+  );
 
   const [selection, setSelection] = useState<Selection>();
   const [page, setPage] = useState(1);
@@ -240,19 +243,16 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
     return () => clearTimeout(timeout);
   }, [searchInput]);
 
-  const sourceUrls = useMemo(
-    () => new Set(sources.map((source) => source.url)),
-    [sources],
+  const datasetNames = new Set((datasets ?? []).map((d) => d.name));
+  const urlSources = (datasets ?? []).filter((d) => d.kind === "url");
+  const uploadedDocuments = (datasets ?? []).filter((d) => d.kind === "upload");
+  const instanceDatasets = (datasets ?? []).filter(
+    (d) => d.kind === "instance",
   );
-  // Rules without an upstream URL came from an uploaded document, rules
-  // copied from a recommendation carry their dataset as source.
-  const uploads = (ruleSources ?? []).filter(
-    (source) => !source.recommended && !sourceUrls.has(source.vexSource),
-  );
-  const ruleCountBySource = new Map(
-    (ruleSources ?? [])
-      .filter((source) => !source.recommended)
-      .map((source) => [source.vexSource, source.ruleCount]),
+  // Rules of documents uploaded before uploads became datasets, and all rules
+  // without dataset access, are only known as rules of this asset.
+  const legacyUploads = (ruleSources ?? []).filter(
+    (source) => !source.recommended && !datasetNames.has(source.vexSource),
   );
   const appliedByDataset = new Map(
     (ruleSources ?? [])
@@ -308,12 +308,12 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
     }
   };
 
-  const handleDelete = async (source: VexSource) => {
-    setDeletingUrl(source.url);
+  const handleDelete = async (url: string) => {
+    setDeletingUrl(url);
     try {
-      await deleteExternalReference(scope, source.url);
-      toast.success(`Removed ${source.url}`);
-      if (selection?.kind === "applied" && selection.vexSource === source.url) {
+      await deleteExternalReference(scope, url);
+      toast.success(`Removed ${url}`);
+      if (selection?.kind === "dataset" && selection.dataset === url) {
         setSelection(undefined);
       }
       onSourcesChanged();
@@ -326,7 +326,9 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
 
   const selectedTitle =
     selection?.kind === "dataset"
-      ? datasetLook(selection.dataset).label
+      ? instanceDatasets.some((d) => d.name === selection.dataset)
+        ? datasetLook(selection.dataset).label
+        : selection.dataset
       : selection?.vexSource === LEGACY_UPLOAD_SOURCE
         ? "Uploaded VEX files"
         : selection?.vexSource;
@@ -347,7 +349,7 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
               is set. A rule is removed once its source no longer lists it.
             </p>
           </div>
-          {sources.length > 0 && (
+          {urlSources.length > 0 && (
             <AuthGuard require="member">
               <Button
                 variant="secondary"
@@ -366,7 +368,7 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
             </AuthGuard>
           )}
         </div>
-        {isSourcesLoading || isRuleSourcesLoading ? (
+        {isDatasetsLoading || isRuleSourcesLoading ? (
           <TileGrid>
             {Array.from({ length: 3 }).map((_, i) => (
               <Skeleton key={i} className="h-36 w-full" />
@@ -374,20 +376,18 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
           </TileGrid>
         ) : (
           <TileGrid>
-            {sources.map((source) => {
-              const next: Selection = {
-                kind: "applied",
-                vexSource: source.url,
-              };
+            {urlSources.map((source) => {
+              const next: Selection = { kind: "dataset", dataset: source.name };
+              const applied = appliedByDataset.get(source.name);
               return (
                 <Tile
                   data-testid="vex-source-tile"
-                  key={source.url}
+                  key={source.name}
                   icon={<Link2 className="h-4 w-4" />}
-                  title={hostnameOf(source.url)}
-                  subtitle={`URL · ${pluralRules(ruleCountBySource.get(source.url) ?? source.vexRuleCount)}`}
+                  title={hostnameOf(source.name)}
+                  subtitle={`URL · ${pluralRules(source.ruleCount)}`}
                   description={
-                    <span className="break-all font-mono">{source.url}</span>
+                    <span className="break-all font-mono">{source.name}</span>
                   }
                   selected={isSelected(next)}
                   onSelect={() => select(next)}
@@ -397,11 +397,11 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
                         variant="ghost"
                         size="sm"
                         data-testid="vex-source-remove-button"
-                        aria-label={`Remove ${source.url}`}
-                        disabled={deletingUrl === source.url}
-                        onClick={() => handleDelete(source)}
+                        aria-label={`Remove ${source.name}`}
+                        disabled={deletingUrl === source.name}
+                        onClick={() => handleDelete(source.name)}
                       >
-                        {deletingUrl === source.url ? (
+                        {deletingUrl === source.name ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
                           <Trash2 className="h-4 w-4 text-destructive" />
@@ -411,10 +411,17 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
                   }
                   footer={
                     <>
-                      <div>
-                        <Badge variant="secondary">
-                          {SOURCE_TYPE_LABEL[source.type]}
-                        </Badge>
+                      <div className="flex flex-row flex-wrap items-center justify-between gap-2">
+                        {source.type && isVexSourceType(source.type) && (
+                          <Badge variant="secondary">
+                            {SOURCE_TYPE_LABEL[source.type]}
+                          </Badge>
+                        )}
+                        {!!applied && (
+                          <Badge variant="success">
+                            {applied.toLocaleString()} applied here
+                          </Badge>
+                        )}
                       </div>
                       {source.error && (
                         <span className="text-destructive">
@@ -426,7 +433,35 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
                 />
               );
             })}
-            {uploads.map((upload) => {
+            {uploadedDocuments.map((upload) => {
+              const next: Selection = { kind: "dataset", dataset: upload.name };
+              const applied = appliedByDataset.get(upload.name);
+              return (
+                <Tile
+                  data-testid="vex-source-tile"
+                  key={upload.name}
+                  icon={<FileUp className="h-4 w-4" />}
+                  title={upload.name}
+                  subtitle={`Uploaded file · ${pluralRules(upload.ruleCount)}`}
+                  description="Rules of an uploaded VEX document."
+                  selected={isSelected(next)}
+                  onSelect={() => select(next)}
+                  footer={
+                    <div className="flex flex-row flex-wrap items-center justify-between gap-2">
+                      {upload.updatedAt && (
+                        <span>Uploaded {formatDate(upload.updatedAt)}</span>
+                      )}
+                      {!!applied && (
+                        <Badge variant="success">
+                          {applied.toLocaleString()} applied here
+                        </Badge>
+                      )}
+                    </div>
+                  }
+                />
+              );
+            })}
+            {legacyUploads.map((upload) => {
               const next: Selection = {
                 kind: "applied",
                 vexSource: upload.vexSource,
@@ -453,45 +488,46 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
                 />
               );
             })}
-            {showDatasets &&
-              datasets?.map((dataset) => {
-                const {
-                  label,
-                  description,
-                  icon: Icon,
-                  legal,
-                } = datasetLook(dataset.name);
-                const applied = appliedByDataset.get(dataset.name);
-                const next: Selection = {
-                  kind: "dataset",
-                  dataset: dataset.name,
-                };
-                return (
-                  <Tile
-                    data-testid="vex-source-tile"
-                    key={dataset.name}
-                    icon={<Icon className="h-5 w-5" />}
-                    title={label}
-                    subtitle={`Dataset · ${pluralRules(dataset.ruleCount)}`}
-                    description={description}
-                    selected={isSelected(next)}
-                    onSelect={() => select(next)}
-                    footer={
-                      <>
-                        <div className="flex flex-row flex-wrap items-center justify-between gap-2">
+            {instanceDatasets.map((dataset) => {
+              const {
+                label,
+                description,
+                icon: Icon,
+                legal,
+              } = datasetLook(dataset.name);
+              const applied = appliedByDataset.get(dataset.name);
+              const next: Selection = {
+                kind: "dataset",
+                dataset: dataset.name,
+              };
+              return (
+                <Tile
+                  data-testid="vex-source-tile"
+                  key={dataset.name}
+                  icon={<Icon className="h-5 w-5" />}
+                  title={label}
+                  subtitle={`Dataset · ${pluralRules(dataset.ruleCount)}`}
+                  description={description}
+                  selected={isSelected(next)}
+                  onSelect={() => select(next)}
+                  footer={
+                    <>
+                      <div className="flex flex-row flex-wrap items-center justify-between gap-2">
+                        {dataset.updatedAt && (
                           <span>Updated {formatDate(dataset.updatedAt)}</span>
-                          {!!applied && (
-                            <Badge variant="success">
-                              {applied.toLocaleString()} applied here
-                            </Badge>
-                          )}
-                        </div>
-                        {legal && <VexDatasetLegal legal={legal} />}
-                      </>
-                    }
-                  />
-                );
-              })}
+                        )}
+                        {!!applied && (
+                          <Badge variant="success">
+                            {applied.toLocaleString()} applied here
+                          </Badge>
+                        )}
+                      </div>
+                      {legal && <VexDatasetLegal legal={legal} />}
+                    </>
+                  }
+                />
+              );
+            })}
             <AuthGuard require="member">
               <AddTile
                 label="Add a VEX file or URL"
@@ -501,7 +537,7 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
             </AuthGuard>
           </TileGrid>
         )}
-        {showDatasets && !!datasets?.length && (
+        {!!instanceDatasets.length && (
           <p className="mt-3 text-xs text-muted-foreground">
             Names and logos of datasets are trademarks of their respective
             owners. Their use identifies the source of the data and does not
@@ -566,6 +602,7 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
           <RulesTable
             rules={rules.data as Paged<BrowsedRule> | undefined}
             isLoading={rules.isLoading}
+            isDatasetRules={selection.kind === "dataset"}
             onPageChange={setPage}
             onOpenRule={setOpenRule}
           />

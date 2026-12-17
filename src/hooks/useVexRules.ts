@@ -5,7 +5,6 @@ import useSWR from "swr";
 
 import { fetcher } from "@/data-fetcher/fetcher";
 import type { AssetScope } from "@/services/vexRuleService";
-import type { ExternalReference } from "@/types/dto";
 import type { Paged } from "@/types/view/pagination";
 import type {
   DatasetVexRule,
@@ -21,14 +20,6 @@ export const useVexRules = (scope: AssetScope | null, query: URLSearchParams) =>
     scope
       ? `/organizations/${scope.organization}/projects/${scope.projectSlug}/assets/${scope.assetSlug}/vex-rules/?${query.toString()}`
       : null,
-    fetcher,
-  );
-
-// Not on the generated client either: the sources list takes the same dynamic
-// filterQuery keys. Type "unknown" references are already excluded by the API.
-export const useVexSources = (scope: AssetScope, query: URLSearchParams) =>
-  useSWR<Paged<ExternalReference>>(
-    `/organizations/${scope.organization}/projects/${scope.projectSlug}/assets/${scope.assetSlug}/external-references/?${query.toString()}`,
     fetcher,
   );
 

@@ -20,11 +20,7 @@ import VexExportDialog from "@/components/vex-rules/VexExportDialog";
 import VexRuleRecommendationsTable from "@/components/vex-rules/VexRuleRecommendationsTable";
 import VexRulesTable from "@/components/vex-rules/VexRulesTable";
 import VexSourcesBrowser from "@/components/vex-rules/VexSourcesBrowser";
-import {
-  isVexSourceType,
-  type VexRuleState,
-  type VexSource,
-} from "@/types/view/vexRules";
+import { type VexRuleState } from "@/types/view/vexRules";
 import VexUploadModal from "@/components/vex-rules/VexUploadModal";
 import useDebouncedQuerySearch from "@/hooks/useDebouncedQuerySearch";
 import useDecodedParams from "@/hooks/useDecodedParams";
@@ -33,9 +29,9 @@ import useRouterQuery from "@/hooks/useRouterQuery";
 import { toast } from "@/lib/toast";
 import { uploadVex } from "@/services/scanUploadService";
 import {
+  useVexDatasets,
   useVexRuleSources,
   useVexRules,
-  useVexSources,
 } from "@/hooks/useVexRules";
 import { buildFilterSearchParams } from "@/utils/url";
 import { useSearchParams } from "next/navigation";
@@ -143,12 +139,6 @@ const VexRulesPage: FunctionComponent = () => {
     [],
   );
 
-  // the sources are tiles, there is no paging
-  const allSourcesQuery = useMemo(
-    () => new URLSearchParams({ page: "1", pageSize: "100" }),
-    [],
-  );
-
   const rulesQuery = new URLSearchParams(
     activeTab === "rules" ? query : defaultQuery,
   );
@@ -206,32 +196,19 @@ const VexRulesPage: FunctionComponent = () => {
     setAddRuleDialogOpen(true);
   };
 
-  const {
-    data: vexSourcesResponse,
-    isLoading: isVexSourcesLoading,
-    mutate: mutateVexSources,
-  } = useVexSources(scope, allSourcesQuery);
+  const { data: datasets, mutate: mutateDatasets } = useVexDatasets(
+    canSeeRecommendations ? scope : null,
+  );
   const { mutate: mutateRuleSources } = useVexRuleSources(scope);
+  // instance datasets are no sources of this asset
+  const assetSourceCount =
+    datasets?.filter((dataset) => dataset.kind !== "instance").length ?? 0;
 
   const refreshSources = () => {
-    mutateVexSources();
+    mutateDatasets();
     mutateRuleSources();
     mutate();
   };
-
-  // The API already excludes references of type "unknown", so every returned
-  // reference is a VEX source. This only narrows the type - it must not drop
-  // rows, or `total` would no longer match the tab badge and the pagination.
-  const vexSources = useMemo(
-    () =>
-      vexSourcesResponse && {
-        ...vexSourcesResponse,
-        data: vexSourcesResponse.data.filter((ref): ref is VexSource =>
-          isVexSourceType(ref.type),
-        ),
-      },
-    [vexSourcesResponse],
-  );
 
   const handleTabChange = (tab: string) => {
     const reset: Record<string, undefined> = {
@@ -344,9 +321,9 @@ const VexRulesPage: FunctionComponent = () => {
               value="sources"
             >
               Sources
-              {!!vexSources?.total && (
+              {!!assetSourceCount && (
                 <Badge variant="secondary" className="ml-2 font-medium">
-                  {vexSources.total}
+                  {assetSourceCount}
                 </Badge>
               )}
             </TabsTrigger>
@@ -439,8 +416,6 @@ const VexRulesPage: FunctionComponent = () => {
           <TabsContent value="sources" className="mt-4">
             <VexSourcesBrowser
               scope={scope}
-              sources={vexSources?.data ?? []}
-              isSourcesLoading={isVexSourcesLoading}
               onSourcesChanged={refreshSources}
               onAddSource={() => setUploadDialogOpen(true)}
               showDatasets={canSeeRecommendations}
