@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { Component, type ReactNode } from "react";
 
 interface Props {
   children?: ReactNode;
+  fallback?: ReactNode;
 }
 
 interface State {
@@ -21,9 +23,13 @@ class ErrorBoundary extends Component<Props, State> {
     return { hasError: true };
   }
 
+  public override componentDidCatch(error: Error) {
+    Sentry.captureException(error);
+  }
+
   public override render() {
     if (this.state.hasError) {
-      return null;
+      return this.props.fallback ?? null;
     }
 
     return this.props.children;

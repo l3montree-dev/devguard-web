@@ -19,8 +19,14 @@ import CelPlayground from "@/components/vex-rules/CelPlayground";
 import VexExportDialog from "@/components/vex-rules/VexExportDialog";
 import VexRuleRecommendationsTable from "@/components/vex-rules/VexRuleRecommendationsTable";
 import VexRulesTable from "@/components/vex-rules/VexRulesTable";
+import VexRuleStateFilter from "@/components/vex-rules/VexRuleStateFilter";
 import VexSourcesBrowser from "@/components/vex-rules/VexSourcesBrowser";
-import { isVexSourceType, type VexSource } from "@/types/view/vexRules";
+import {
+  isVexSourceType,
+  toVexRuleState,
+  type VexRuleState,
+  type VexSource,
+} from "@/types/view/vexRules";
 import VexUploadModal from "@/components/vex-rules/VexUploadModal";
 import useDebouncedQuerySearch from "@/hooks/useDebouncedQuerySearch";
 import useDecodedParams from "@/hooks/useDecodedParams";
@@ -145,7 +151,20 @@ const VexRulesPage: FunctionComponent = () => {
     [],
   );
 
-  const rulesQuery = activeTab === "rules" ? query : defaultQuery;
+  const ruleState = toVexRuleState(searchParams?.get("state"));
+  const rulesQuery = new URLSearchParams(
+    activeTab === "rules" ? query : defaultQuery,
+  );
+  if (ruleState !== "all") {
+    rulesQuery.set("filterQuery[enabled][is]", String(ruleState === "enabled"));
+  }
+
+  const handleRuleStateChange = (state: VexRuleState) =>
+    pushQuery({
+      state: state === "enabled" ? undefined : state,
+      page: undefined,
+    });
+
   const recommendationsQuery =
     activeTab === "recommendations" ? query : defaultQuery;
 
@@ -224,6 +243,7 @@ const VexRulesPage: FunctionComponent = () => {
     const reset: Record<string, undefined> = {
       search: undefined,
       page: undefined,
+      state: undefined,
     };
     searchParams?.forEach((_, key) => {
       if (key.startsWith("filterQuery[") || key.startsWith("sort["))
@@ -339,7 +359,11 @@ const VexRulesPage: FunctionComponent = () => {
           </TabsList>
 
           <TabsContent value="rules" className="mt-4">
-            <div className="mb-4 flex flex-row gap-2">
+            <div className="mb-4 flex flex-row items-start gap-2">
+              <VexRuleStateFilter
+                value={ruleState}
+                onChange={handleRuleStateChange}
+              />
               <Filter
                 options={filterOptions}
                 onFilter={handleFilter}

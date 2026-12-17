@@ -29,8 +29,16 @@ import {
   DropdownMenuSeparator,
 } from "./ui/dropdown-menu";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { useCurrentUserRole } from "@/hooks/useUserRole";
+import {
+  getCurrentUserRole,
+  isAdmin,
+  useCurrentUserRole,
+} from "@/hooks/useUserRole";
+import type { OrganizationDetailsDTO } from "@/types/dto";
 import { UserRole } from "@/types/view/vuln";
+import { UserGroup } from "lucide-react";
+import Link from "next/link";
+import { useActiveOrg } from "@/hooks/useActiveOrg";
 
 interface Props {
   members: Array<{
@@ -38,6 +46,7 @@ interface Props {
     name: string;
     avatarUrl?: string;
     role?: string;
+    isTeam?: boolean;
   }>;
   onRemoveMember: (id: string) => void;
   onChangeMemberRole: (
@@ -52,6 +61,10 @@ const MembersTable: FunctionComponent<Props> = ({
 }) => {
   const currentUser = useCurrentUser();
   const currentUserRole = useCurrentUserRole();
+  const org = useActiveOrg();
+  const isOrgAdmin = isAdmin(
+    getCurrentUserRole(currentUser, org as OrganizationDetailsDTO),
+  );
 
   return (
     <div>
@@ -81,23 +94,38 @@ const MembersTable: FunctionComponent<Props> = ({
                     key={m.id}
                   >
                     <td className="p-4">
-                      <Avatar>
-                        {Boolean(m?.avatarUrl) && (
-                          <AvatarImage src={m?.avatarUrl} alt={m.name} />
-                        )}
+                      {m.isTeam ? (
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary">
+                          <UserGroup className="h-4 w-4" />
+                        </div>
+                      ) : (
+                        <Avatar>
+                          {Boolean(m?.avatarUrl) && (
+                            <AvatarImage src={m?.avatarUrl} alt={m.name} />
+                          )}
 
-                        <AvatarFallback className="bg-secondary">
-                          {m.name
-                            .split(" ")
-                            .slice(0, 2)
-                            .map((n) => n.charAt(0).toUpperCase())
-                            .join("")}
-                        </AvatarFallback>
-                      </Avatar>
+                          <AvatarFallback className="bg-secondary">
+                            {m.name
+                              .split(" ")
+                              .slice(0, 2)
+                              .map((n) => n.charAt(0).toUpperCase())
+                              .join("")}
+                          </AvatarFallback>
+                        </Avatar>
+                      )}
                     </td>
-                    <td className="p-4">{m.name}</td>
+                    <td className="p-4">
+                      <div className="flex items-center gap-2">
+                        {m.name}
+                        {currentUser?.id === m.id && (
+                          <Badge variant="default">It&apos;s you</Badge>
+                        )}
+                      </div>
+                    </td>
                     <td className="p-4 capitalize">
-                      <Badge variant={"outline"}>{m.role || "External"}</Badge>
+                      <Badge variant={"outline"} className="-px-2.5">
+                        {m.role || "External"}
+                      </Badge>
                     </td>
                     <td className="p-4 text-right">
                       {currentUser?.id === m.id ||
@@ -119,6 +147,7 @@ const MembersTable: FunctionComponent<Props> = ({
                           <DropdownMenuContent>
                             {m.role === UserRole.Member && (
                               <DropdownMenuItem
+                                className="cursor-pointer"
                                 data-testid="make-user-admin"
                                 onClick={() =>
                                   onChangeMemberRole(m.id, UserRole.Admin)
@@ -130,6 +159,7 @@ const MembersTable: FunctionComponent<Props> = ({
 
                             {m.role === UserRole.Admin && (
                               <DropdownMenuItem
+                                className="cursor-pointer"
                                 onClick={() =>
                                   onChangeMemberRole(m.id, UserRole.Member)
                                 }
@@ -139,7 +169,21 @@ const MembersTable: FunctionComponent<Props> = ({
                             )}
 
                             <DropdownMenuSeparator />
+                            {m.isTeam && isOrgAdmin && (
+                              <DropdownMenuItem
+                                className="cursor-pointer"
+                                asChild
+                              >
+                                <Link
+                                  className="text-inherit!"
+                                  href={`/${org.slug}/settings/teams?team=${m.id}`}
+                                >
+                                  Manage team
+                                </Link>
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuItem
+                              className="cursor-pointer"
                               onClick={() => onRemoveMember(m.id)}
                             >
                               Remove

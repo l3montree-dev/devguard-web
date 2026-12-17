@@ -1,12 +1,14 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import EcosystemImage from "@/components/common/EcosystemImage";
 import Section from "@/components/common/Section";
 import DependencyAge from "@/components/organization/DependencyAge";
 import MostUsedEcosystems from "@/components/organization/MostUsedEcosystems";
 import StructureCard from "@/components/organization/StructureCard";
 import { RiskHistoryDistributionDiagram } from "@/components/RiskHistoryDistributionDiagram";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TextSelect } from "lucide-react";
 import type { FunctionComponent } from "react";
 import ArtifactTable from "./ArtifactTable";
 import AttentionList from "./AttentionList";
@@ -228,6 +230,9 @@ const LabelDashboard: FunctionComponent<Props> = ({
             emptyText="No known exploited vulnerabilities."
             toEntry={(vuln) => ({
               key: `${vuln.id}/${vuln.artifactName}`,
+              icon: (
+                <EcosystemImage size={20} packageName={vuln.componentPurl} />
+              ),
               title: vuln.cveID,
               subtitle: `${vuln.componentPurl} in ${vuln.artifactName}`,
               href: dependencyVulnHref(orgSlug, vuln),
@@ -241,6 +246,7 @@ const LabelDashboard: FunctionComponent<Props> = ({
             emptyText="No malicious packages found."
             toEntry={(pkg) => ({
               key: `${pkg.maliciousPackageID}/${pkg.component}/${pkg.projectName}/${pkg.assetName}/${pkg.assetVersionName}`,
+              icon: <EcosystemImage size={20} packageName={pkg.component} />,
               title: pkg.component,
               subtitle: `${pkg.maliciousPackageID} in ${pkg.assetName} (${pkg.assetVersionName})`,
             })}
@@ -256,6 +262,7 @@ const LabelDashboard: FunctionComponent<Props> = ({
               return {
                 key: href,
                 href,
+                icon: <TextSelect size={20} />,
                 title: artifact.artifactName,
                 subtitle: artifact.lastSbomAt
                   ? `${artifact.assetName}, last SBOM ${new Date(artifact.lastSbomAt).toLocaleDateString()}`
