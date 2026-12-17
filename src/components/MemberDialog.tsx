@@ -14,7 +14,7 @@ import {
 
 import { inviteOrgMember } from "@/services/organizationService";
 import type { InviteRequest } from "@/types/dto";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "@/lib/toast";
 import Callout from "./common/Callout";
 import { Button } from "./ui/button";
@@ -31,6 +31,7 @@ interface Props {
 
 const MemberDialog: FunctionComponent<Props> = ({ isOpen, onOpenChange }) => {
   const form = useForm<InviteRequest>();
+  const email = useWatch({ control: form.control, name: "email" });
   const [invitationCode, setInvitationCode] = useState<string | null>(null);
 
   const [activeOrg, patchOrg] = usePatchOrgContext();
@@ -88,7 +89,11 @@ const MemberDialog: FunctionComponent<Props> = ({ isOpen, onOpenChange }) => {
             </FormItem>
             <DialogFooter className="mt-4">
               <div className="flex flex-col items-end justify-end gap-2">
-                <Button data-testid="invite-member-button" type="submit">
+                <Button
+                  data-testid="invite-member-button"
+                  type="submit"
+                  disabled={!email}
+                >
                   Invite
                 </Button>
                 {Boolean(invitationCode) && (
