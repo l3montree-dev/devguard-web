@@ -73,7 +73,7 @@ const CiTokenSetup: FunctionComponent<{
           </AlertTitle>
         </Alert>
       )}
-      {provider === "other" && (
+      {provider === "other" ? (
         <Alert className="mb-5">
           <Info />
           <AlertTitle>Using another CI system?</AlertTitle>
@@ -83,9 +83,8 @@ const CiTokenSetup: FunctionComponent<{
             your pipeline runs the DevGuard CLI.
           </AlertDescription>
         </Alert>
-      )}
-      {provider !== "other" && (
-        <div className="relative aspect-video w-full max-w-4xl">
+      ) : (
+        <div className="relative mb-10 aspect-video w-full max-w-4xl">
           <ImageZoom
             alt={images[provider].alt}
             className="rounded-lg border object-fill"
@@ -96,12 +95,10 @@ const CiTokenSetup: FunctionComponent<{
           />
         </div>
       )}
-      <div className={provider === "other" ? undefined : "mt-10"}>
-        <DevguardTokenCard
-          variant={variant}
-          description={tokenCardDescription[provider]}
-        />
-      </div>
+      <DevguardTokenCard
+        variant={variant}
+        description={tokenCardDescription[provider]}
+      />
     </>
   );
 };

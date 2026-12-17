@@ -13,6 +13,7 @@ import { useAsset } from "../../../../../../../context/AssetContext";
 import { useConfig } from "../../../../../../../context/ConfigContext";
 import { useAutosetup } from "../../../../../../../hooks/useAutosetup";
 import { useAssetUpdate } from "@/hooks/useAssetUpdate";
+import { useCanAutosetup } from "@/hooks/useCanAutosetup";
 import useDecodedParams from "../../../../../../../hooks/useDecodedParams";
 import { isLoggedIn, useCurrentUserRole } from "@/hooks/useUserRole";
 import {
@@ -33,6 +34,11 @@ import {
   Wrench,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import IssueTrackerConnect from "@/components/onboarding/IssueTrackerConnect";
 import RepositorySelector from "@/components/guides/webhook-setup-carousel-slides/RepositorySelector";
@@ -66,7 +72,7 @@ import ScannerOptionsFields from "@/components/guides/risk-scanner-carousel-slid
 import { DevGuardCliInstructions } from "@/components/guides/risk-scanner-carousel-slides/DevGuardCliSlide";
 import CiTokenSetup, {
   ciTokenInstructions,
-  type CiProvider,
+  type TokenProvider,
 } from "@/components/guides/risk-scanner-carousel-slides/CiTokenSetup";
 import PipelineSnippet, {
   pipelineFileHint,
@@ -74,6 +80,7 @@ import PipelineSnippet, {
 import type { Config } from "@/types/common";
 import { toast } from "@/lib/toast";
 import Autosetup from "@/components/Autosetup";
+import AutosetupTeaser from "@/components/onboarding/AutosetupTeaser";
 
 const DOCS = "https://docs.devguard.org";
 
@@ -100,12 +107,28 @@ const alternatives = [
   },
 ];
 
+const pipelineDocs: Record<TokenProvider, { label: string; href: string }> = {
+  github: {
+    label: "Scan with GitHub Actions",
+    href: `${DOCS}/how-to-guides/scanning/scan-with-github-actions/`,
+  },
+  gitlab: {
+    label: "Scan with GitLab CI",
+    href: `${DOCS}/how-to-guides/scanning/scan-with-gitlab-ci/`,
+  },
+  other: {
+    label: "Scan using the DevGuard CLI",
+    href: `${DOCS}/how-to-guides/scanning/scan-your-project/`,
+  },
+};
+
 const Index: FunctionComponent = () => {
   const role = useCurrentUserRole();
   const config = useConfig();
   const latestScannerImage = useScannerImage();
+  const canAutosetup = useCanAutosetup();
   const autosetup = useAutosetup(
-    true,
+    canAutosetup,
     config.devguardApiUrlPublicInternet,
     "full",
   );
@@ -186,23 +209,11 @@ const Index: FunctionComponent = () => {
   const isGitLab = isSyncedFromGitLab || asset.repositoryProvider === "gitlab";
 
   // "other" for "no repository provider", a CI DevGuard has no template for
-  const repositoryProvider: CiProvider | "other" = isGitLab
+  const repositoryProvider: TokenProvider = isGitLab
     ? "gitlab"
     : asset.repositoryProvider === "github"
       ? "github"
       : "other";
-
-  const noBuildPlatformHint = (
-    <Alert>
-      <Info />
-      <AlertTitle>No pipeline template for your CI system</AlertTitle>
-      <AlertDescription>
-        DevGuard generates pipeline configuration templates for GitHub Actions
-        and GitLab CI/CD. For other CI systems, run the DevGuard CLI commands
-        from step 2 in your pipeline, or use one of the alternatives below.
-      </AlertDescription>
-    </Alert>
-  );
 
   const customSetup = (
     <div data-tour="onboarding-steps">
@@ -222,57 +233,54 @@ const Index: FunctionComponent = () => {
                   description:
                     "DevGuard generates the pipeline configuration for the platform you choose.",
                   content: (
-                    <div className="flex flex-col gap-3">
-                      <ToggleGroup
-                        type="single"
-                        variant="outline"
-                        className={
-                          "grid max-w-2xl items-stretch gap-3 sm:grid-cols-3"
+                    <ToggleGroup
+                      type="single"
+                      variant="outline"
+                      className="grid max-w-2xl items-stretch gap-3 sm:grid-cols-3"
+                      value={repositoryProvider}
+                      onValueChange={(v) => {
+                        if (v) {
+                          handleAssetUpdate({
+                            // the API turns an empty string to NULL
+                            repositoryProvider: v === "other" ? "" : v,
+                          }).catch(() =>
+                            toast.error("Could not update the build platform"),
+                          );
                         }
-                        value={repositoryProvider}
-                        onValueChange={(v) => {
-                          if (v && v !== repositoryProvider) {
-                            handleAssetUpdate({
-                              // the API turns an empty string to NULL
-                              repositoryProvider: v === "other" ? "" : v,
-                            }).catch(() =>
-                              toast.error(
-                                "Could not update the build platform",
-                              ),
-                            );
-                          }
-                        }}
-                      >
-                        {[
-                          {
-                            value: "github",
-                            logo: "/assets/github.svg",
-                            title: "GitHub Actions",
-                            description: "Adds a workflow to .github/workflows",
-                          },
-                          {
-                            value: "gitlab",
-                            logo: "/assets/gitlab.svg",
-                            title: "GitLab CI/CD",
-                            description: "Adds jobs to your .gitlab-ci.yml",
-                            autoSetup: true,
-                          },
-                          {
-                            value: "other",
-                            icon: Wrench,
-                            title: "Other",
-                            description: "Using another CI system?",
-                          },
-                        ].map((p) => (
+                      }}
+                    >
+                      {[
+                        {
+                          value: "github",
+                          logo: "/assets/github.svg",
+                          title: "GitHub Actions",
+                          description: "Adds a workflow to .github/workflows",
+                        },
+                        {
+                          value: "gitlab",
+                          logo: "/assets/gitlab.svg",
+                          title: "GitLab CI/CD",
+                          description: "Adds jobs to your .gitlab-ci.yml",
+                        },
+                        {
+                          value: "other",
+                          icon: Wrench,
+                          title: "Other",
+                          description: "Using another CI system?",
+                        },
+                      ].map((p) => {
+                        const showAutoSetup =
+                          canAutosetup &&
+                          p.value === "gitlab" &&
+                          repositoryProvider === "gitlab";
+                        return (
                           <div key={p.value} className="relative flex flex-col">
                             <ToggleGroupItem
                               value={p.value}
                               data-testid={`build-platform-${p.value}`}
                               className={cn(
                                 "h-auto w-full flex-1 flex-col gap-1.5 px-4 py-3 [&_svg]:size-6 data-[state=on]:border-primary data-[state=on]:bg-primary/5",
-                                p.autoSetup &&
-                                  repositoryProvider === p.value &&
-                                  "rounded-b-none",
+                                showAutoSetup && "rounded-b-none",
                               )}
                             >
                               {p.icon ? (
@@ -294,7 +302,7 @@ const Index: FunctionComponent = () => {
                                 {p.description}
                               </span>
                             </ToggleGroupItem>
-                            {p.autoSetup && repositoryProvider === p.value && (
+                            {showAutoSetup && (
                               <button
                                 type="button"
                                 onClick={() => setSetupTab("auto-setup")}
@@ -305,9 +313,9 @@ const Index: FunctionComponent = () => {
                               </button>
                             )}
                           </div>
-                        ))}
-                      </ToggleGroup>
-                    </div>
+                        );
+                      })}
+                    </ToggleGroup>
                   ),
                 },
               ]),
@@ -379,7 +387,18 @@ const Index: FunctionComponent = () => {
               repositoryProvider === "other" ? undefined : pipelineFileHint,
             content:
               repositoryProvider === "other" ? (
-                noBuildPlatformHint
+                <Alert>
+                  <Info />
+                  <AlertTitle>
+                    No pipeline template for your CI system
+                  </AlertTitle>
+                  <AlertDescription>
+                    DevGuard generates pipeline configuration templates for
+                    GitHub Actions and GitLab CI/CD. For other CI systems, run
+                    the DevGuard CLI commands from step 2 in your pipeline, or
+                    use one of the alternatives below.
+                  </AlertDescription>
+                </Alert>
               ) : (
                 <PipelineSnippet
                   scannerImage={latestScannerImage}
@@ -397,26 +416,7 @@ const Index: FunctionComponent = () => {
                 />
               ),
             docs: [
-              ...(repositoryProvider === "github"
-                ? [
-                    {
-                      label: "Scan with GitHub Actions",
-                      href: `${DOCS}/how-to-guides/scanning/scan-with-github-actions/`,
-                    },
-                  ]
-                : repositoryProvider === "gitlab"
-                  ? [
-                      {
-                        label: "Scan with GitLab CI",
-                        href: `${DOCS}/how-to-guides/scanning/scan-with-gitlab-ci/`,
-                      },
-                    ]
-                  : [
-                      {
-                        label: "Scan using the DevGuard CLI",
-                        href: `${DOCS}/how-to-guides/scanning/scan-your-project/`,
-                      },
-                    ]),
+              pipelineDocs[repositoryProvider],
               {
                 label: "Branches, tags and artifacts",
                 href: `${DOCS}/how-to-guides/scanning/branches-tags-and-artifacts/`,
@@ -512,15 +512,31 @@ const Index: FunctionComponent = () => {
           >
             <TabsList>
               <TabsTrigger value="custom-setup">Custom Setup</TabsTrigger>
-              <TabsTrigger value="auto-setup" disabled={!isGitLab}>
-                Auto Setup
-              </TabsTrigger>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span>
+                    <TabsTrigger value="auto-setup" disabled={!isGitLab}>
+                      Auto Setup
+                    </TabsTrigger>
+                  </span>
+                </TooltipTrigger>
+                {!isGitLab && (
+                  <TooltipContent>
+                    Auto Setup is only available for GitLab. Choose GitLab CI/CD
+                    as your build platform to use it.
+                  </TooltipContent>
+                )}
+              </Tooltip>
             </TabsList>
             <TabsContent value="custom-setup" className="mt-4">
               {customSetup}
             </TabsContent>
             <TabsContent value="auto-setup" className="mt-4">
-              <Autosetup {...autosetup} />
+              {canAutosetup ? (
+                <Autosetup {...autosetup} />
+              ) : (
+                <AutosetupTeaser />
+              )}
             </TabsContent>
           </Tabs>
           <div className="grid gap-6 lg:grid-cols-2">

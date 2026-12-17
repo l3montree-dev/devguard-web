@@ -8,7 +8,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useState } from "react";
 import type { FunctionComponent } from "react";
 import { useConfig } from "../../../context/ConfigContext";
 import { useActiveAsset } from "../../../hooks/useActiveAsset";
@@ -44,7 +43,6 @@ export const DevGuardCliInstructions: FunctionComponent<
   const asset = useActiveAsset();
   const config = useConfig();
 
-  const [tab, setTab] = useState<"sca" | "sast">(defaultTab);
   return (
     <div className="flex flex-col gap-4 text-sm text-muted-foreground">
       <Section
@@ -64,11 +62,7 @@ export const DevGuardCliInstructions: FunctionComponent<
         </>
       </Section>
       <AccessTokenSection description="Local DevGuard CLI" />
-      <Tabs
-        value={tab}
-        onValueChange={(v) => setTab(v as "sca" | "sast")}
-        className="w-full"
-      >
+      <Tabs defaultValue={defaultTab} className="w-full">
         <div className="flex">
           <TabsList>
             <TabsTrigger value="sca">Dependency vulnerabilities</TabsTrigger>

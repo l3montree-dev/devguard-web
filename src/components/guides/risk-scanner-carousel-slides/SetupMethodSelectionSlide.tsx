@@ -15,6 +15,7 @@ import {
 import { CarouselItem } from "@/components/ui/carousel";
 import { DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { classNames } from "@/utils/common";
+import { useCanAutosetup } from "@/hooks/useCanAutosetup";
 
 interface SetupMethodSelectionSlideProps {
   api?: {
@@ -36,6 +37,8 @@ export const SetupMethodSelectionSlide: FunctionComponent<
   autosetupSlideIndex,
   selectScannerSlideIndex,
 }) => {
+  const canAutosetup = useCanAutosetup();
+
   // selecting a setup route directly continues with its first slide
   const handleSelect = (scanner: "custom-setup" | "auto-setup") => {
     setSelectedScanner(scanner);
@@ -51,12 +54,13 @@ export const SetupMethodSelectionSlide: FunctionComponent<
       </DialogHeader>
       <div className="mt-10">
         <Card
-          onClick={() => handleSelect("auto-setup")}
+          onClick={canAutosetup ? () => handleSelect("auto-setup") : undefined}
           className={classNames(
-            "col-span-2 cursor-pointer",
+            "col-span-2 border",
             selectedScanner === "auto-setup"
-              ? "border border-primary"
-              : "border border-transparent hover:border-primary",
+              ? "border-primary"
+              : "border-transparent",
+            canAutosetup ? "cursor-pointer hover:border-primary" : "opacity-50",
           )}
         >
           <CardContent data-testid="auto-setup-gitlab" className="p-0">
@@ -69,7 +73,9 @@ export const SetupMethodSelectionSlide: FunctionComponent<
                 </Badge>
               </CardTitle>
               <CardDescription>
-                We do the difficult part for you. But we need your permissions!
+                {canAutosetup
+                  ? "We do the difficult part for you. But we need your permissions!"
+                  : "Auto Setup requires a GitLab integration. Ask an owner or admin of your organization to set one up."}
               </CardDescription>
             </CardHeader>
           </CardContent>

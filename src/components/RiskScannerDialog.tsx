@@ -329,11 +329,7 @@ const RiskScannerDialog: FunctionComponent<RiskScannerDialogProps> = ({
               devguardCliSlideIndex={SLIDE.devguardCli}
               devguardToolsSlideIndex={SLIDE.scannerOptions}
               customSetupSlideIndex={SLIDE.integrationMethodSelection}
-              prevIndex={
-                getStartIndex() === SLIDE.scannerSelection
-                  ? undefined
-                  : prevIndex
-              }
+              prevIndex={slideHistory.length > 1 ? prevIndex : undefined}
               showCiIntegration={!isOtherProvider}
             />
             <ScannerOptionsSelectionSlide

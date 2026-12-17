@@ -23,6 +23,7 @@ import { useActiveOrg } from "../../../hooks/useActiveOrg";
 interface RepositorySelectorProps {
   repositoryName?: string;
   repositoryId?: string;
+  repositoryIdPrefix?: string;
   // the surface the selector is rendered on
   variant?: Surface;
 }
@@ -31,6 +32,7 @@ interface RepositorySelectorProps {
 export default function RepositorySelector({
   repositoryName,
   repositoryId,
+  repositoryIdPrefix = "",
   variant,
 }: RepositorySelectorProps) {
   const activeOrg = useActiveOrg();
@@ -87,8 +89,12 @@ export default function RepositorySelector({
     [fetchedRepositories],
   );
 
-  const { repos, searchLoading, handleSearchRepos } =
-    useRepositorySearch(repositories);
+  const {
+    repos: allRepos,
+    searchLoading,
+    handleSearchRepos,
+  } = useRepositorySearch(repositories);
+  const repos = allRepos.filter((r) => r.value.startsWith(repositoryIdPrefix));
 
   return (
     <ListItem
