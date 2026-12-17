@@ -5,14 +5,7 @@
 
 import { useState } from "react";
 import type { FunctionComponent } from "react";
-import {
-  CirclePause,
-  CirclePlay,
-  Loader2,
-  MoreHorizontal,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { Loader2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import Alert from "@/components/common/Alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,13 +15,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/lib/toast";
-import { deleteVexRule, updateVexRule } from "@/services/vexRuleService";
+import { deleteVexRule } from "@/services/vexRuleService";
 import type { AssetScope } from "@/services/vexRuleService";
 
 interface VexRuleActionsCellProps {
   scope: AssetScope;
   ruleId: string;
-  enabled: boolean;
   recommended: boolean;
   onEdit: () => void;
   onChanged: () => void;
@@ -37,7 +29,6 @@ interface VexRuleActionsCellProps {
 const VexRuleActionsCell: FunctionComponent<VexRuleActionsCellProps> = ({
   scope,
   ruleId,
-  enabled,
   recommended,
   onEdit,
   onChanged,
@@ -53,22 +44,6 @@ const VexRuleActionsCell: FunctionComponent<VexRuleActionsCellProps> = ({
       onChanged();
     } catch (error) {
       toast.error("Failed to delete VEX rule");
-    } finally {
-      setIsBusy(false);
-    }
-  };
-
-  const handleToggle = async () => {
-    setIsBusy(true);
-
-    try {
-      await updateVexRule(scope, ruleId, { enabled: !enabled });
-      toast.success(enabled ? "VEX rule disabled" : "VEX rule enabled");
-      onChanged();
-    } catch (error) {
-      toast.error(
-        enabled ? "Failed to disable VEX rule" : "Failed to enable VEX rule",
-      );
     } finally {
       setIsBusy(false);
     }
@@ -95,20 +70,8 @@ const VexRuleActionsCell: FunctionComponent<VexRuleActionsCellProps> = ({
           <Pencil className="h-4 w-4 mr-2" />
           Edit
         </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={handleToggle}
-          disabled={isBusy}
-          data-testid="vex-rule-toggle-enabled"
-        >
-          {enabled ? (
-            <CirclePause className="h-4 w-4 mr-2" />
-          ) : (
-            <CirclePlay className="h-4 w-4 mr-2" />
-          )}
-          {enabled ? "Disable" : "Enable"}
-        </DropdownMenuItem>
-        {/* The backend only disables a deleted dataset rule, so the next sync
-            does not copy it again - Disable already covers that. */}
+        {/* A dataset rule is deleted once its dataset no longer lists it,
+            the next sync would copy a deleted one again. */}
         {!recommended && (
           <Alert
             onConfirm={handleDelete}

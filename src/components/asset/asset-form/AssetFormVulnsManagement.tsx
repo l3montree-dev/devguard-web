@@ -441,30 +441,6 @@ export const AssetFormVulnsManagement: FunctionComponent<Props> = ({
 
   return (
     <>
-      <FormField
-        control={form.control}
-        name="paranoidMode"
-        render={({ field }) => (
-          <FormItem>
-            <ListItem
-              Description={
-                "Do you trust your upstream supplier? If not, enable this mode so you need to accept the statement vulnerability assessment in the VEX reports from your supplier manually."
-              }
-              Title="Paranoid Mode"
-              Button={
-                <FormControl>
-                  <Switch
-                    data-testid="paranoid-mode"
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                </FormControl>
-              }
-            />
-            <FormMessage />
-          </FormItem>
-        )}
-      />
       {assetId && (
         <FormField
           control={form.control}
@@ -578,10 +554,13 @@ export const AssetFormVulnsManagement: FunctionComponent<Props> = ({
                 Description={
                   <div className="space-y-4">
                     <p>
-                      Recommendations from VEX datasets and crowdsourced vexing
-                      reaching this confidence are turned into VEX rules of this
-                      repository automatically. Recommendations without a
-                      confidence are always applied while this is enabled.
+                      Recommendations from VEX datasets, crowdsourced vexing,
+                      uploaded VEX documents and upstream VEX URLs reaching this
+                      confidence are turned into VEX rules of this repository
+                      automatically. Recommendations without a confidence, like
+                      the statements of most VEX documents, are always applied
+                      while this is enabled. Disable it if you do not trust your
+                      suppliers and want to accept every statement manually.
                     </p>
                     {field.value !== null && (
                       <>
@@ -632,7 +611,6 @@ export const AssetFormVulnsManagement: FunctionComponent<Props> = ({
               (form.watch("enableTicketRange") &&
                 !form.watch("ticketRangeCelExpression")?.trim()) ||
               !(
-                form.formState.dirtyFields?.paranoidMode ||
                 form.formState.dirtyFields?.sharesInformation ||
                 form.formState.dirtyFields?.recommendationConfidenceThreshold ||
                 form.formState.dirtyFields?.enableTicketRange ||
@@ -642,7 +620,6 @@ export const AssetFormVulnsManagement: FunctionComponent<Props> = ({
             onClick={createUpdateHandler(
               form,
               [
-                "paranoidMode",
                 "sharesInformation",
                 "recommendationConfidenceThreshold",
                 "enableTicketRange",

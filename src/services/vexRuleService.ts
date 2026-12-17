@@ -33,18 +33,6 @@ export const deleteVexRule = async (scope: AssetScope, ruleId: string) =>
     }),
   );
 
-export const updateVexRule = async (
-  scope: AssetScope,
-  ruleId: string,
-  body: components["schemas"]["dtos.UpdateVEXRuleRequest"],
-) =>
-  unwrap(
-    await browserClient.PATCH(`${VEX_RULES}/{ruleId}`, {
-      params: { path: { ...scope, ruleId } },
-      body,
-    }),
-  );
-
 export const acceptVexRuleRecommendation = async (
   scope: AssetScope,
   recommendationId: string,

@@ -24,9 +24,5 @@ test.describe("DevGuard customize risk scores", () => {
     await expect(page.getByTestId("reporting-range")).toBeDisabled();
     await page.mouse.wheel(0, 200);
     await docShot(page, testInfo, "reporting-range-settings");
-    await page.mouse.wheel(0, 300);
-    await page.mouse.wheel(0, 200);
-    await page.getByTestId("paranoid-mode").click();
-    await docShot(page, testInfo, "paranoid-mode-settings");
   });
 });

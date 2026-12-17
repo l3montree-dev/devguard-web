@@ -15,13 +15,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { FieldDescription } from "@/components/ui/field";
-import { Switch } from "@/components/ui/switch";
 import { toast } from "@/lib/toast";
-import {
-  createVexRule,
-  deleteVexRule,
-  updateVexRule,
-} from "@/services/vexRuleService";
+import { createVexRule, deleteVexRule } from "@/services/vexRuleService";
 
 import type {
   CreateVexRuleRequest,
@@ -32,7 +27,7 @@ import { CircleAlert } from "lucide-react";
 import { useState, type FunctionComponent } from "react";
 import VexRuleForm from "./VexRuleForm";
 import VexRuleResult from "./VexRuleResult";
-import VexRuleSourceBadge, { isManualVexRule } from "./VexRuleSourceBadge";
+import VexRuleSourceBadge from "./VexRuleSourceBadge";
 
 import type { AssetScope } from "@/services/vexRuleService";
 
@@ -66,10 +61,6 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
     justification: "",
   });
   const [isDeleting, setIsDeleting] = useState(false);
-  // The rule prop is a snapshot of the row that was clicked, so the dialog
-  // tracks the toggled state itself.
-  const [enabled, setEnabled] = useState(true);
-  const [isToggling, setIsToggling] = useState(false);
 
   // Seed the draft from the rule being shown, keyed by id so opening a different
   // row reseeds (React's recommended alternative to an effect).
@@ -77,7 +68,6 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
   if (vexRule && vexRule.id !== seededId) {
     setSeededId(vexRule.id);
     setDraft(editableOf(vexRule));
-    setEnabled(vexRule.enabled);
   }
 
   // Closing discards the draft, so the next open starts from the rule again.
@@ -100,6 +90,7 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
   ].filter((field): field is string => typeof field === "string");
 
   const canUpdate =
+    !vexRule.recommendedRule &&
     isDirty &&
     missingFields.length === 0 &&
     draft.celExpression.trim() !== "" &&
@@ -125,22 +116,6 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
       toast.error("Failed to delete VEX rule");
     } finally {
       setIsDeleting(false);
-    }
-  };
-
-  const handleToggle = async (next: boolean) => {
-    setIsToggling(true);
-    try {
-      await updateVexRule(scope, vexRule.id, { enabled: next });
-      setEnabled(next);
-      toast.success(next ? "VEX rule enabled" : "VEX rule disabled");
-      onChanged?.();
-    } catch {
-      toast.error(
-        next ? "Failed to enable VEX rule" : "Failed to disable VEX rule",
-      );
-    } finally {
-      setIsToggling(false);
     }
   };
 
@@ -186,12 +161,9 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
         <DialogHeader>
           <DialogTitle>VEX rule</DialogTitle>
           <DialogDescription>
-            Change the expression, title or justification and update the rule.
-            Rules are identified by their expression, so updating recreates it —
-            the current rule is deleted and a new one is created
-            {isManualVexRule(vexRule.vexSource)
-              ? "."
-              : ", which makes it your own rule instead of a synced one."}
+            {vexRule.recommendedRule
+              ? "This rule is copied from a dataset. It cannot be changed or deleted, it is removed once its dataset no longer lists it."
+              : "Change the expression, title or justification and update the rule. Rules are identified by their expression, so updating recreates it — the current rule is deleted and a new one is created."}
           </DialogDescription>
         </DialogHeader>
 
@@ -205,25 +177,6 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
             recommended={vexRule.recommendedRule}
           />
         </div>
-
-        <label className="flex flex-row items-center justify-between gap-4 rounded-lg border p-3">
-          <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium">
-              {enabled ? "Enabled" : "Disabled"}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              {enabled
-                ? "The rule handles every matching vulnerability of this repository."
-                : "The rule is kept but handles nothing. Vulnerabilities it handled are open again."}
-            </span>
-          </span>
-          <Switch
-            data-testid="vex-rule-enabled-switch"
-            checked={enabled}
-            disabled={isToggling}
-            onCheckedChange={handleToggle}
-          />
-        </label>
 
         <form
           className="flex flex-col gap-4"
@@ -255,8 +208,8 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
             <Button variant="secondary" onClick={() => handleOpenChange(false)}>
               Cancel
             </Button>
-            {/* The backend only disables a deleted dataset rule, which the
-                switch above already does. */}
+            {/* A dataset rule is deleted once its dataset no longer lists it,
+                the next sync would copy a deleted one again. */}
             {!vexRule.recommendedRule && (
               <Alert
                 onConfirm={handleDelete}
@@ -268,9 +221,11 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
                 </Button>
               </Alert>
             )}
-            <AsyncButton onClick={handleUpdate} disabled={!canUpdate}>
-              Update VEX rule (recreate)
-            </AsyncButton>
+            {!vexRule.recommendedRule && (
+              <AsyncButton onClick={handleUpdate} disabled={!canUpdate}>
+                Update VEX rule (recreate)
+              </AsyncButton>
+            )}
           </DialogFooter>
         </form>
       </DialogContent>

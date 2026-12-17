@@ -340,10 +340,11 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
             <p className="text-sm text-muted-foreground">
               Upstream URLs, usually provided by your suppliers, uploaded VEX
               documents and the datasets DevGuard syncs from the VEX exchange.
-              Rules of URLs and documents apply right away, unless paranoid mode
-              is enabled. Rules of datasets apply once they reach the confidence
-              threshold of this repository, below it they show up as
-              recommendations.
+              All of them are datasets: their rules apply once they reach the
+              confidence threshold of this repository, below it or without a
+              threshold they show up as recommendations. A statement without
+              confidence, as in most VEX documents, applies whenever a threshold
+              is set. A rule is removed once its source no longer lists it.
             </p>
           </div>
           {sources.length > 0 && (

@@ -4,7 +4,6 @@
 "use client";
 
 import SortingCaret from "@/components/common/SortingCaret";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import useTable, { createAppColumnHelper } from "@/hooks/useTable";
 import type { TableColumnDef } from "@/hooks/useTable";
@@ -147,22 +146,9 @@ const VexRulesTable: FunctionComponent<VexRulesTableProps> = ({
                         >
                           <td className="max-w-[420px] p-4">
                             <span className="flex flex-row items-center gap-2">
-                              <span
-                                className={classNames(
-                                  "truncate font-medium",
-                                  !rule.enabled && "text-muted-foreground",
-                                )}
-                              >
+                              <span className="truncate font-medium">
                                 {rule.title || rule.cveId || "Untitled rule"}
                               </span>
-                              {!rule.enabled && (
-                                <Badge
-                                  variant="outline"
-                                  className="shrink-0 text-muted-foreground"
-                                >
-                                  Disabled
-                                </Badge>
-                              )}
                             </span>
                             {rule.justification && (
                               <span className="mt-0.5 block truncate text-xs text-muted-foreground">
@@ -170,23 +156,13 @@ const VexRulesTable: FunctionComponent<VexRulesTableProps> = ({
                               </span>
                             )}
                           </td>
-                          <td
-                            className={classNames(
-                              "p-4",
-                              !rule.enabled && "opacity-60",
-                            )}
-                          >
+                          <td className="p-4">
                             <VexRuleSourceBadge
                               vexSource={rule.vexSource}
                               recommended={rule.recommendedRule}
                             />
                           </td>
-                          <td
-                            className={classNames(
-                              "p-4",
-                              !rule.enabled && "opacity-60",
-                            )}
-                          >
+                          <td className="p-4">
                             <VexRuleResult
                               eventType={rule.eventType}
                               mechanicalJustification={
@@ -203,7 +179,6 @@ const VexRulesTable: FunctionComponent<VexRulesTableProps> = ({
                             <VexRuleActionsCell
                               scope={scope}
                               ruleId={rule.id}
-                              enabled={rule.enabled}
                               recommended={rule.recommendedRule}
                               onEdit={() => setSelectedRule(rule)}
                               onChanged={onMutate}

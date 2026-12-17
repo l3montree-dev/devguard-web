@@ -10523,7 +10523,7 @@ export interface paths {
     };
     /**
      * List VEX datasets
-     * @description Lists the datasets whose rules are recommended to the assets of this instance.
+     * @description Lists the datasets whose rules are recommended to the asset, the ones of the instance and the VEX documents of the asset.
      */
     get: {
       parameters: {
@@ -10952,41 +10952,7 @@ export interface paths {
     };
     options?: never;
     head?: never;
-    /** Enable or disable a VEX rule */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-          /** @description Rule ID */
-          ruleId: string;
-        };
-        cookie?: never;
-      };
-      /** @description Rule data */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["dtos.UpdateVEXRuleRequest"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.VEXRule"];
-          };
-        };
-      };
-    };
+    patch?: never;
     trace?: never;
   };
   "/organizations/{organization}/projects/{projectSlug}/compliance-components/": {
@@ -17128,7 +17094,6 @@ export interface components {
       modifiedScope: components["schemas"]["dtos.ModifiedScope"];
       modifiedUserInteraction: components["schemas"]["dtos.ModifiedUserInteraction"];
       name: string;
-      paranoidMode: boolean;
       projectId: string;
       recommendationConfidenceThreshold: number;
       refs: components["schemas"]["dtos.AssetVersion"][];
@@ -17191,7 +17156,6 @@ export interface components {
       modifiedScope: components["schemas"]["dtos.ModifiedScope"];
       modifiedUserInteraction: components["schemas"]["dtos.ModifiedUserInteraction"];
       name: string;
-      paranoidMode: boolean;
       projectId: string;
       recommendationConfidenceThreshold: number;
       refs: components["schemas"]["dtos.AssetVersion"][];
@@ -17228,7 +17192,6 @@ export interface components {
       modifiedScope: components["schemas"]["dtos.ModifiedScope"];
       modifiedUserInteraction: components["schemas"]["dtos.ModifiedUserInteraction"];
       name: string;
-      paranoidMode: boolean;
       projectId: string;
       recommendationConfidenceThreshold: number;
       refs: components["schemas"]["dtos.AssetVersion"][];
@@ -17271,7 +17234,6 @@ export interface components {
       modifiedScope: components["schemas"]["dtos.ModifiedScope"];
       modifiedUserInteraction: components["schemas"]["dtos.ModifiedUserInteraction"];
       name: string;
-      paranoidMode: boolean;
       /** @description null turns the automatic apply of recommendations off, a missing field keeps the threshold */
       recommendationConfidenceThreshold: number;
       repositoryId: string;
@@ -17572,7 +17534,6 @@ export interface components {
       createdAt: string;
       createdById: string;
       cveId: string;
-      enabled: boolean;
       eventType: components["schemas"]["dtos.VulnEventType"];
       /** @description Primary key */
       id: string;
@@ -18631,9 +18592,6 @@ export interface components {
       /** @description pointer makes it nil-able so we can distinguish a missing/ incorrectly parsed value (rather than the default value = false) */
       disable_org_creation: boolean;
     };
-    "dtos.UpdateVEXRuleRequest": {
-      enabled: boolean;
-    };
     "dtos.User": {
       avatarUrl: string;
       id: string;
@@ -18655,7 +18613,6 @@ export interface components {
       createdAt: string;
       createdById: string;
       cveId: string;
-      enabled: boolean;
       eventType: components["schemas"]["dtos.VulnEventType"];
       /** @description Primary key */
       id: string;
@@ -18893,7 +18850,6 @@ export interface components {
       modifiedScope: components["schemas"]["dtos.ModifiedScope"];
       modifiedUserInteraction: components["schemas"]["dtos.ModifiedUserInteraction"];
       name: string;
-      paranoidMode: boolean;
       project: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Project"];
       projectId: string;
       /**
@@ -19279,14 +19235,15 @@ export interface components {
       celExpression: string;
       createdAt: string;
       createdById: string;
-      /** @description Rules are disabled when uploaded in ParanoidMode, requiring manual review/enabling. */
-      enabled: boolean;
       eventType: components["schemas"]["dtos.VulnEventType"];
       id: string;
       justification: string;
       mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
       pathPattern: string[];
-      /** @description copied from a recommendation, deleting it only disables it, the next run would copy it again */
+      /**
+       * @description copied from a dataset rule. It cannot be deleted, the next run would copy it again, it is deleted once its
+       *     dataset no longer lists it.
+       */
       recommendedRule: boolean;
       title: string;
       vexSource: string;
@@ -19459,6 +19416,14 @@ export interface components {
     };
     /** @enum {integer} */
     "time.Duration":
+      | -9223372036854776000
+      | 9223372036854776000
+      | 1
+      | 1000
+      | 1000000
+      | 1000000000
+      | 60000000000
+      | 3600000000000
       | -9223372036854776000
       | 9223372036854776000
       | 1
