@@ -4,6 +4,8 @@
 "use client";
 
 import { AssetFormGeneral } from "@/components/asset/asset-form/AssetFormGeneral";
+import CopyInput from "@/components/common/CopyInput";
+import { Label } from "@/components/ui/label";
 import { useActiveAsset } from "@/hooks/useActiveAsset";
 import { useAssetSettingsForm } from "@/hooks/useAssetSettingsForm";
 import { useAssetUpdate } from "@/hooks/useAssetUpdate";
@@ -16,6 +18,13 @@ const GeneralSettings = () => {
 
   return (
     <FormProvider {...form}>
+      <div className="grid gap-2">
+        <Label>ID</Label>
+        <CopyInput value={asset.id} />
+        <p className="text-sm text-muted-foreground">
+          The unique identifier of the repository.
+        </p>
+      </div>
       <AssetFormGeneral
         form={form}
         disable={Boolean(asset.externalEntityProviderId)}

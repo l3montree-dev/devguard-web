@@ -22,7 +22,7 @@ export default function FileUpload({ dropzone, files, id, variant }: Props) {
         {...dropzone.getRootProps()}
         className={cn(
           "flex h-20 cursor-pointer items-center justify-center rounded dash-border",
-          variant === "onCard" ? "bg-background" : "bg-card",
+          variant === "onCard" ? "bg-background/70 dark:bg-input" : "bg-card",
         )}
       >
         <input

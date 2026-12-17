@@ -51,9 +51,12 @@ export class LabelFlow {
         `${DevGuardNavigationLevel.Group} [data-testid="nav-group-overview"]`,
       )
       .click();
+    // The overview preselects the default "latest" label (tag based), which the
+    // branch artifact of the test does not carry, so the filter would match nothing.
     const removeLatest = this.page.getByRole("button", {
       name: "Remove label latest",
     });
+    await expect(removeLatest).toBeVisible({ timeout: 15_000 });
     await removeLatest.click();
     await expect(removeLatest).toBeHidden();
     await this.page.getByTestId("label-filter-button").click();

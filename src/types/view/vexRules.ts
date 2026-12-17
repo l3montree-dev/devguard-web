@@ -3,7 +3,6 @@
 
 import type { checkCelSyntax } from "@/components/common/celLinter";
 import type { components } from "@/types/api/generated";
-import type { ExternalReference } from "@/types/dto";
 import type { MechanicalJustificationType } from "@/types/view/vuln";
 
 type S = components["schemas"];
@@ -41,15 +40,6 @@ export type VexSourceType = "cyclonedx" | "csaf" | "openvex";
 
 export const isVexSourceType = (type: string): type is VexSourceType =>
   type === "cyclonedx" || type === "csaf" || type === "openvex";
-
-export type VexSource = ExternalReference & { type: VexSourceType };
-
-export type VexRuleState = "enabled" | "disabled" | "all";
-
-export const toVexRuleState = (
-  value: string | null | undefined,
-): VexRuleState =>
-  value === "disabled" || value === "all" ? value : "enabled";
 
 export interface VexRuleMatchCount {
   // Syntax error of the current expression, or null when it parses.

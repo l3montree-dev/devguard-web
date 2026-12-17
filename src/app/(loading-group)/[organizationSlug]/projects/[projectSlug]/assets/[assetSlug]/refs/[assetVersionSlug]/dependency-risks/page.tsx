@@ -524,21 +524,13 @@ const Index: FunctionComponent = () => {
                         }
                       }
                     />
-                    <div className="flex flex-row items-center justify-between">
-                      <small className="text-xs text-muted-foreground -mt-2 text-right block">
-                        VEX-Rule recommendations are not scoped to a specific
-                        branch or tag out of performance reasons.
-                      </small>
-                    </div>
                   </>
                 ) : (
                   <Card className="flex flex-1 flex-col">
                     <CardHeader className="pb-2">
-                      <CardTitle className="flex flex-row items-center gap-2">
+                      <CardTitle className="flex flex-row items-center gap-2 text-base">
                         <CircleHelp className="h-5 w-5 text-muted-foreground" />
-                        <span className="text-sm font-medium">
-                          No VEX-Rule recommendations yet
-                        </span>
+                        No VEX rule recommendations yet
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -610,7 +602,7 @@ const Index: FunctionComponent = () => {
               <CardContent>
                 <CardDescription>
                   Vulnerabilities fixable by a direct dependency update. Learn
-                  how the transitive vulnerability path analysis and{" "}
+                  how the transitive vulnerability path analysis and the{" "}
                   <Link
                     href={documentationLinks.quickFix}
                     target="_blank"

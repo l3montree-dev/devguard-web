@@ -81,7 +81,7 @@ const Purl: FunctionComponent<PurlProps> = ({
           )}
         </span>
       </TooltipTrigger>
-      <TooltipContent className="max-w-sm font-mono">
+      <TooltipContent className="max-w-sm whitespace-normal font-mono">
         <span className="flex items-start gap-1.5">
           <span className="break-all">{purl}</span>
           <button

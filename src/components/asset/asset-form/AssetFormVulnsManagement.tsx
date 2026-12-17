@@ -6,18 +6,12 @@ import ListItem from "@/components/common/ListItem";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AsyncButton, Button } from "@/components/ui/button";
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
-import {
   FormControl,
   FormDescription,
   FormField,
   FormItem,
   FormMessage,
 } from "@/components/ui/form";
-import { InputWithButton } from "@/components/ui/input-with-button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +20,8 @@ import { TUNNEL_BASE_URL } from "@/services/apiClient";
 import { useActiveOrg } from "@/hooks/useActiveOrg";
 import { useActiveProject } from "@/hooks/useActiveProject";
 import type { ArtifactDTO, AssetVersionDTO } from "@/types/dto";
-import { AlertTriangle, ChevronDown, Ticket } from "lucide-react";
+import { AlertTriangle, Info, Ticket } from "lucide-react";
+import { InputWithButton } from "@/components/ui/input-with-button";
 import React, { type FunctionComponent, useMemo, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { createUpdateHandler } from "./createUpdateHandler";
@@ -239,8 +234,8 @@ const CVSSBadgePreview: FunctionComponent<{
   };
 
   return (
-    <div className="flex flex-row items-center gap-3 rounded-md border bg-background p-2 justify-between">
-      <img src={badgePreviewUrl} alt="CVSS Badge" className="rounded-md" />
+    <div className="flex flex-row items-center gap-3 rounded-md border bg-background/70 p-2 justify-between dark:border-foreground/10 dark:bg-input">
+      <img src={badgePreviewUrl} alt="CVSS Badge" />
       <div className="flex items-center gap-2">
         <Button
           type="button"
@@ -314,59 +309,12 @@ const RefArtifactSelector: FunctionComponent<{
   );
 };
 
-const PublicUrlsSection: FunctionComponent<{
-  devguardApiUrl: string;
-  orgSlug: string;
-  copyable: boolean;
-  basePath?: string;
-}> = ({ copyable, basePath }) => {
-  const urls = [
-    {
-      label:
-        "VeX-URL (Always up to date vulnerability information in CycloneDX Format)",
-      nameKey: "vex-url",
-      value: basePath ? `${basePath}/vex.json/` : "",
-      copyToastDescription: "The VeX-URL has been copied to your clipboard.",
-    },
-    {
-      label:
-        "OpenVex-URL (Always up to date vulnerability information in OpenVex format)",
-      nameKey: "openvex-url",
-      value: basePath ? `${basePath}/openvex.json/` : "",
-      copyToastDescription: "The CSAF-URL has been copied to your clipboard.",
-    },
-    {
-      label:
-        "CSAF-URL (Always up to date vulnerability information in CSAF format)",
-      nameKey: "csaf-url",
-      value: basePath ? `${basePath}/csaf.json/` : "",
-      copyToastDescription: "The CSAF-URL has been copied to your clipboard.",
-    },
-    {
-      label: "SBOM-URL (Always up to date SBOM information)",
-      nameKey: "sbom-url",
-      value: basePath ? `${basePath}/sbom.json/` : "",
-      copyToastDescription: "The SBOM-URL has been copied to your clipboard.",
-    },
-  ];
-
-  return (
-    <>
-      {urls.map((url) => (
-        <InputWithButton
-          key={url.nameKey}
-          className="truncate text-foreground"
-          label={url.label}
-          copyable={copyable && !!url.value}
-          copyToastDescription={url.copyToastDescription}
-          nameKey={url.nameKey}
-          variant="onCard"
-          value={url.value}
-        />
-      ))}
-    </>
-  );
-};
+const artifactEndpoints = [
+  { label: "SBOM (CycloneDX)", file: "sbom.json", nameKey: "sbom-url" },
+  { label: "VEX (CycloneDX)", file: "vex.json", nameKey: "vex-url" },
+  { label: "VEX (OpenVEX)", file: "openvex.json", nameKey: "openvex-url" },
+  { label: "VEX (CSAF)", file: "csaf.json", nameKey: "csaf-url" },
+];
 
 export const AssetFormVulnsManagement: FunctionComponent<Props> = ({
   form,
@@ -441,119 +389,114 @@ export const AssetFormVulnsManagement: FunctionComponent<Props> = ({
 
   return (
     <>
-      <FormField
-        control={form.control}
-        name="paranoidMode"
-        render={({ field }) => (
-          <FormItem>
-            <ListItem
-              Description={
-                "Do you trust your upstream supplier? If not, enable this mode so you need to accept the statement vulnerability assessment in the VEX reports from your supplier manually."
-              }
-              Title="Paranoid Mode"
-              Button={
-                <FormControl>
-                  <Switch
-                    data-testid="paranoid-mode"
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                </FormControl>
-              }
-            />
-            <FormMessage />
-          </FormItem>
-        )}
-      />
       {assetId && (
         <FormField
           control={form.control}
           name="sharesInformation"
           render={({ field }) => (
             <FormItem>
-              <ListItem
-                className="!items-start"
-                Description={
-                  <div
-                    data-tour="repo-settings-vuln-management"
-                    className="space-y-4"
-                  >
-                    <p>
-                      By enabling this option, your vulnerability endpoints are
-                      made publicly accessible. Select an asset version and
-                      artifact below to construct the public URLs.
-                    </p>
-                    <RefArtifactSelector
-                      refs={refs}
-                      initialVersionSlug={defaultBranch?.slug}
-                      artifacts={artifacts}
-                      selectedVersionSlug={selectedVersionSlug}
-                      selectedArtifact={selectedArtifact}
-                      onSelectVersion={setSelectedVersionSlug}
-                      onSelectArtifact={setSelectedArtifact}
-                    />
-                    <CVSSBadgePreview
-                      badgePreviewUrl={badgePreviewUrl}
-                      publicBadgeUrl={publicBadgeUrl}
-                      copyable={field.value}
-                    />
-                    {selectedArtifact &&
-                      selectedVersion &&
-                      !purlValidation.isValid && (
-                        <Alert variant="default">
-                          <AlertTriangle className="h-4 w-4" />
-                          <AlertDescription>
-                            {purlValidation.warning}
-                          </AlertDescription>
-                        </Alert>
-                      )}
-                    <Collapsible defaultOpen={false}>
-                      <div
-                        className={cn(
-                          "rounded-lg border bg-background overflow-hidden",
-                          !field.value && "opacity-60",
-                        )}
-                      >
-                        <CollapsibleTrigger
-                          data-testid="urls-collapsible"
-                          className="text-foreground flex w-full cursor-pointer items-center justify-between px-4 py-3 text-sm font-medium hover:bg-muted/50 transition-colors"
-                        >
-                          <span className="flex items-center gap-2">
-                            Public SBOM/ VEX/ CSAF URLs
-                            {!field.value && (
-                              <span className="text-xs font-normal text-muted-foreground">
-                                (enable public access to copy)
-                              </span>
-                            )}
-                          </span>
-                          <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
-                        </CollapsibleTrigger>
-                        <CollapsibleContent>
-                          <div className="border-t px-4 py-4 space-y-2">
-                            <PublicUrlsSection
-                              devguardApiUrl={devguardApiUrl}
-                              orgSlug={orgSlug}
-                              copyable={field.value}
-                              basePath={basePath}
-                            />
-                          </div>
-                        </CollapsibleContent>
+              <div data-tour="repo-settings-vuln-management">
+                <ListItem
+                  className={cn(
+                    "!items-start",
+                    field.value && "rounded-b-none",
+                  )}
+                  Description="Lets anyone without a DevGuard account fetch the SBOMs and VEX documents of this repository and embed its CVSS badge, for example your customers or other repositories that consume your VEX. The documents are always up to date."
+                  Title="Enable public access to vulnerability data"
+                  Button={
+                    <FormControl>
+                      <Switch
+                        data-testid="enable-public-access-switch"
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        className="mt-6"
+                      />
+                    </FormControl>
+                  }
+                />
+                {field.value && (
+                  <div className="space-y-6 rounded-b-lg border-1 border-t-0 bg-card p-6 text-sm animate-in fade-in slide-in-from-top-1">
+                    {form.formState.dirtyFields?.sharesInformation && (
+                      <Alert variant="default">
+                        <Info className="h-4 w-4" />
+                        <AlertDescription>
+                          Save to make the URLs below public.
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                    <div>
+                      <p className="font-medium text-foreground">
+                        Whole repository
+                      </p>
+                      <p className="text-muted-foreground">
+                        Covers every branch, tag and artifact. Add it once as
+                        VEX source to a repository that uses this one, instead
+                        of one URL per release.
+                      </p>
+                      <InputWithButton
+                        className="truncate text-foreground"
+                        label="VEX (CSAF)"
+                        copyable
+                        copyToastDescription="The VEX (CSAF) URL has been copied to your clipboard."
+                        nameKey="asset-csaf-url"
+                        variant="onCard"
+                        value={`${devguardApiUrl}/api/v1/public/${assetId}/csaf.json/`}
+                      />
+                    </div>
+                    <div className="space-y-4">
+                      <div>
+                        <p className="font-medium text-foreground">
+                          Single artifact
+                        </p>
+                        <p className="text-muted-foreground">
+                          The documents of one artifact on one branch or tag,
+                          e.g. to ship them with a release.
+                        </p>
                       </div>
-                    </Collapsible>
+                      <RefArtifactSelector
+                        refs={refs}
+                        initialVersionSlug={defaultBranch?.slug}
+                        artifacts={artifacts}
+                        selectedVersionSlug={selectedVersionSlug}
+                        selectedArtifact={selectedArtifact}
+                        onSelectVersion={setSelectedVersionSlug}
+                        onSelectArtifact={setSelectedArtifact}
+                      />
+                      {selectedArtifact &&
+                        selectedVersion &&
+                        !purlValidation.isValid && (
+                          <Alert variant="default">
+                            <AlertTriangle className="h-4 w-4" />
+                            <AlertDescription>
+                              {purlValidation.warning}
+                            </AlertDescription>
+                          </Alert>
+                        )}
+                      <CVSSBadgePreview
+                        badgePreviewUrl={badgePreviewUrl}
+                        publicBadgeUrl={publicBadgeUrl}
+                        copyable
+                      />
+                      <div>
+                        {artifactEndpoints.map((endpoint) => (
+                          <InputWithButton
+                            key={endpoint.nameKey}
+                            className="truncate text-foreground"
+                            label={endpoint.label}
+                            copyable={!!basePath}
+                            copyToastDescription={`The ${endpoint.label} URL has been copied to your clipboard.`}
+                            nameKey={endpoint.nameKey}
+                            variant="onCard"
+                            value={
+                              basePath ? `${basePath}/${endpoint.file}/` : ""
+                            }
+                          />
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                }
-                Title="Enable public access to vulnerability data"
-                Button={
-                  <FormControl>
-                    <Switch
-                      data-testid="enable-public-access-switch"
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                      className="mt-6"
-                    />
-                  </FormControl>
-                }
-              />
+                )}
+              </div>
 
               <FormMessage />
             </FormItem>
@@ -578,10 +521,13 @@ export const AssetFormVulnsManagement: FunctionComponent<Props> = ({
                 Description={
                   <div className="space-y-4">
                     <p>
-                      Recommendations from VEX datasets and crowdsourced vexing
-                      reaching this confidence are turned into VEX rules of this
-                      repository automatically. Recommendations without a
-                      confidence are always applied while this is enabled.
+                      Recommendations from VEX datasets, crowdsourced vexing,
+                      uploaded VEX documents and upstream VEX URLs reaching this
+                      confidence are turned into VEX rules of this repository
+                      automatically. Recommendations without a confidence, like
+                      the statements of most VEX documents, are always applied
+                      while this is enabled. Disable it if you do not trust your
+                      suppliers and want to accept every statement manually.
                     </p>
                     {field.value !== null && (
                       <>
@@ -632,7 +578,6 @@ export const AssetFormVulnsManagement: FunctionComponent<Props> = ({
               (form.watch("enableTicketRange") &&
                 !form.watch("ticketRangeCelExpression")?.trim()) ||
               !(
-                form.formState.dirtyFields?.paranoidMode ||
                 form.formState.dirtyFields?.sharesInformation ||
                 form.formState.dirtyFields?.recommendationConfidenceThreshold ||
                 form.formState.dirtyFields?.enableTicketRange ||
@@ -642,7 +587,6 @@ export const AssetFormVulnsManagement: FunctionComponent<Props> = ({
             onClick={createUpdateHandler(
               form,
               [
-                "paranoidMode",
                 "sharesInformation",
                 "recommendationConfidenceThreshold",
                 "enableTicketRange",
