@@ -4,9 +4,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
-import { Registration } from "@ory/elements-react/theme";
 import { getRegistrationFlow } from "@ory/nextjs/app";
 import type { OryPageParams } from "@ory/nextjs/app";
+import { AltchaRegistration } from "../../components/ory/AltchaFlows";
 import { oryComponentOverrides } from "../../components/ory/overrides";
 import oryConfig from "../../ory.config";
 import TermsOfUseLink from "../../components/TermsOfUseLink";
@@ -16,7 +16,7 @@ import { config } from "../../config";
 import { redirect } from "next/navigation";
 import { Card, CardContent } from "../../components/ui/card";
 import FlowSkeleton from "../../components/ory/FlowSkeleton";
-import ContainerYardScene from "../../components/threejs/ContainerYardScene";
+import ShipyardPanel from "@/components/shipyard/ShipyardPanel";
 import Footer from "@/components/misc/Footer";
 import FourSideGridPattern from "@/components/misc/FourSideGridPattern";
 import ThemeToggle from "@/components/misc/ThemeToggle";
@@ -33,7 +33,7 @@ const RegistrationForm = async ({ searchParams }: OryPageParams) => {
   }
 
   return (
-    <Registration
+    <AltchaRegistration
       flow={rewriteFlow(flow)}
       config={oryConfig}
       components={oryComponentOverrides}
@@ -85,14 +85,7 @@ const RegistrationPage = (props: OryPageParams) => {
                 </p>
               </div>
 
-              {/* Right: container yard scene */}
-              <div
-                className="col-span-3 relative hidden border-l md:block"
-                style={{ background: "hsl(var(--harbor-background))" }}
-                id="container-yard-scene"
-              >
-                <ContainerYardScene />
-              </div>
+              <ShipyardPanel />
             </CardContent>
           </Card>
         </div>

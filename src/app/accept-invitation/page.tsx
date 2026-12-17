@@ -5,7 +5,7 @@
 import { acceptInvitation } from "@/services/organizationService";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import Footer from "@/components/misc/Footer";
-import ContainerYardScene from "@/components/threejs/ContainerYardScene";
+import ShipyardPanel from "@/components/shipyard/ShipyardPanel";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -180,14 +180,7 @@ const AcceptInvitation = () => {
                 )}
               </div>
 
-              {/* Right: container yard scene */}
-              <div
-                className="col-span-3 relative hidden border-l md:block"
-                style={{ background: "hsl(var(--harbor-background))" }}
-                id="container-yard-scene"
-              >
-                <ContainerYardScene />
-              </div>
+              <ShipyardPanel />
             </CardContent>
           </Card>
         </div>

@@ -11,12 +11,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { ComponentRisk } from "@/types/view/component";
-import { beautifyPurl, classNames, extractVersion } from "@/utils/common";
+import { beautifyPurl, extractVersion } from "@/utils/common";
+import { severityCounts } from "@/utils/labelStatistics";
 import { useMemo } from "react";
 import { sortRisk } from "../utils/view";
 import EcosystemImage from "./common/EcosystemImage";
+import OverviewListItem from "./common/OverviewListItem";
+import OverviewListSkeleton from "./common/OverviewListSkeleton";
 import CVERainbowBadge from "./CVERainbowBadge";
-import { Skeleton } from "./ui/skeleton";
 import Link from "next/link";
 import { useActiveOrg } from "../hooks/useActiveOrg";
 import { useActiveProject } from "../hooks/useActiveProject";
@@ -74,17 +76,9 @@ export function VulnerableComponents({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="flex -mt-4 flex-col">
+        <div className="flex -my-4 flex-col">
           {isLoading ? (
-            Array.from(Array(5).keys()).map((_, i, arr) => (
-              <Skeleton
-                className={classNames(
-                  "h-[46px]",
-                  i === arr.length - 1 ? "mt-4" : "border-b my-4",
-                )}
-                key={i}
-              />
-            ))
+            <OverviewListSkeleton />
           ) : !d.length ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-1 py-10 text-center">
               <span className="text-sm font-semibold">
@@ -95,67 +89,24 @@ export function VulnerableComponents({
               </span>
             </div>
           ) : (
-            d.slice(0, 5).map((item, i, arr) => {
-              const searchQuery = encodeURIComponent(
-                beautifyPurl(item.componentName),
-              );
-              const href = `/${org?.slug}/projects/${project?.slug}/assets/${asset?.slug}/refs/${assetVersion?.slug}/dependency-risks?search=${searchQuery}`;
-
+            d.slice(0, 5).map((item) => {
+              const componentName = beautifyPurl(item.componentName);
               return (
-                <Link
+                <OverviewListItem
                   key={item.componentName}
-                  href={href}
-                  className="no-underline hover:bg-accent/70 transition-colors rounded-lg -mx-2 px-2 block !text-foreground"
-                >
-                  <div
-                    className={classNames(
-                      i === arr.length - 1 ? "pt-4" : "border-b py-4",
-                      "flex flex-row items-center gap-4",
-                    )}
-                  >
-                    <div className="border border-foreground/20 rounded-lg p-1 bg-muted flex items-center justify-center w-8 h-8 aspect-square">
-                      <EcosystemImage
-                        size={20}
-                        packageName={item.componentName}
-                      />
-                    </div>
-                    <div>
-                      <div className="mb-1 flex flex-row items-center gap-2 text-sm font-semibold">
-                        <span className="">
-                          {beautifyPurl(item.componentName)}
-                        </span>
-                        <div className="flex flex-row flex-wrap gap-2">
-                          <CVERainbowBadge
-                            low={
-                              mode === "risk"
-                                ? item.risk.low
-                                : item.risk.lowCvss
-                            }
-                            medium={
-                              mode === "risk"
-                                ? item.risk.medium
-                                : item.risk.mediumCvss
-                            }
-                            high={
-                              mode === "risk"
-                                ? item.risk.high
-                                : item.risk.highCvss
-                            }
-                            critical={
-                              mode === "risk"
-                                ? item.risk.critical
-                                : item.risk.criticalCvss
-                            }
-                          />
-                        </div>
-                      </div>
-
-                      <p className="text-sm text-muted-foreground">
-                        Version {extractVersion(item.componentName)}
-                      </p>
-                    </div>
-                  </div>
-                </Link>
+                  href={`/${org?.slug}/projects/${project?.slug}/assets/${asset?.slug}/refs/${assetVersion?.slug}/dependency-risks?search=${encodeURIComponent(componentName)}`}
+                  icon={
+                    <EcosystemImage
+                      size={20}
+                      packageName={item.componentName}
+                    />
+                  }
+                  title={componentName}
+                  badge={
+                    <CVERainbowBadge {...severityCounts(item.risk, mode)} />
+                  }
+                  subtitle={`Version ${extractVersion(item.componentName)}`}
+                />
               );
             })
           )}

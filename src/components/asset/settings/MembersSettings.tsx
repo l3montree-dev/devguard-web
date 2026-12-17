@@ -3,6 +3,7 @@
 
 "use client";
 
+import AddTeamDialog from "@/components/AddTeamDialog";
 import AssetMemberDialog from "@/components/AssetMemberDialog";
 import MembersTable from "@/components/MembersTable";
 import { Button } from "@/components/ui/button";
@@ -11,10 +12,14 @@ import { useActiveAsset } from "@/hooks/useActiveAsset";
 import { useAssetScope } from "@/hooks/useAssetScope";
 import { toast } from "@/lib/toast";
 import {
+  changeAssetInvitationRole,
   changeAssetMemberRole,
+  removeAssetInvitation,
   removeAssetMember,
 } from "@/services/assetService";
 import type { UserRole } from "@/types/view/vuln";
+import { useMemberCandidates } from "@/hooks/useMemberCandidates";
+import { useTeamRows } from "@/hooks/useTeams";
 import { useState } from "react";
 
 const MembersSettings = () => {
@@ -22,10 +27,29 @@ const MembersSettings = () => {
   const scope = useAssetScope();
   const updateAsset = useUpdateAsset();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [teamDialogOpen, setTeamDialogOpen] = useState(false);
+  const teamScope = { level: "asset" as const, ...scope };
+  const teams = useTeamRows(teamScope);
+  const { resolve } = useMemberCandidates();
+  const isInvitation = (id: string) =>
+    asset.members.some((m) => m.id === id && m.pending);
 
   const handleRemoveMember = async (id: string) => {
+    if (teams.isTeam(id)) {
+      try {
+        await teams.remove(id);
+        toast.success("Team removed");
+      } catch {
+        toast.error("Failed to remove team");
+      }
+      return;
+    }
     try {
-      await removeAssetMember(scope, id);
+      if (isInvitation(id)) {
+        await removeAssetInvitation(scope, id);
+      } else {
+        await removeAssetMember(scope, id);
+      }
       updateAsset({
         ...asset,
         members: asset.members.filter((member) => member.id !== id),
@@ -40,8 +64,21 @@ const MembersSettings = () => {
     id: string,
     role: UserRole.Admin | UserRole.Member,
   ) => {
+    if (teams.isTeam(id)) {
+      try {
+        await teams.changeRole(id, role);
+        toast.success("Role successfully changed");
+      } catch {
+        toast.error("Failed to update team role");
+      }
+      return;
+    }
     try {
-      await changeAssetMemberRole(scope, id, role);
+      if (isInvitation(id)) {
+        await changeAssetInvitationRole(scope, id, role);
+      } else {
+        await changeAssetMemberRole(scope, id, role);
+      }
       updateAsset({
         ...asset,
         members: asset.members.map((member) =>
@@ -57,12 +94,24 @@ const MembersSettings = () => {
   return (
     <>
       <MembersTable
-        members={asset.members}
+        members={[...teams.rows, ...asset.members.map(resolve)]}
         onRemoveMember={handleRemoveMember}
         onChangeMemberRole={handleChangeMemberRole}
       />
       <AssetMemberDialog isOpen={dialogOpen} onOpenChange={setDialogOpen} />
-      <div className="flex flex-row justify-end">
+      <AddTeamDialog
+        scope={teamScope}
+        isOpen={teamDialogOpen}
+        onOpenChange={setTeamDialogOpen}
+      />
+      <div className="flex flex-row justify-end gap-2">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => setTeamDialogOpen(true)}
+        >
+          Add Team
+        </Button>
         <Button type="button" onClick={() => setDialogOpen(true)}>
           Add Member
         </Button>

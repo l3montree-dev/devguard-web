@@ -9,51 +9,48 @@ import type {
   OryNodeSsoButtonProps,
   OrySettingsSsoProps,
 } from "@ory/elements-react";
-import Image from "next/image";
+import type { UiNode } from "@ory/client-fetch";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
-const providerDisplayNames: Record<string, string> = {
-  github: "GitHub",
-  gitlab: "GitLab",
-  opencode: "openCode",
-};
+const markdownImage = /!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g;
 
-function SsoProviderIcon({ provider }: { provider: string }) {
-  const icons: Record<string, { light: string; dark: string }> = {
-    opencode: {
-      light: "/assets/provider-icons/opencode.svg",
-      dark: "/assets/provider-icons/opencode_w.svg",
-    },
-    gitlab: {
-      light: "/assets/provider-icons/gitlab.svg",
-      dark: "/assets/provider-icons/gitlab_w.svg",
-    },
-    github: {
-      light: "/assets/provider-icons/github.svg",
-      dark: "/assets/provider-icons/github_w.svg",
-    },
+// The Kratos provider label may embed icons as markdown images, e.g.
+// "![](https://example.com/light.svg) ![](https://example.com/dark.svg) My GitLab" - a second image is used in dark mode.
+function parseProviderLabel(node: UiNode) {
+  const context = node.meta.label?.context as { provider?: string } | undefined;
+  const label =
+    context?.provider ??
+    String((node.attributes as { value?: unknown }).value ?? "");
+  const icons = Array.from(label.matchAll(markdownImage), (m) => m[1]);
+  return {
+    text: label.replace(markdownImage, "").trim(),
+    lightIcon: icons[0],
+    darkIcon: icons[1] ?? icons[0],
   };
+}
 
-  const entry = icons[provider];
-  if (!entry) return null;
+function SsoProviderIcon({
+  lightIcon,
+  darkIcon,
+}: {
+  lightIcon?: string;
+  darkIcon?: string;
+}) {
+  if (!lightIcon || !darkIcon) return null;
 
   return (
     <>
-      <Image
-        src={entry.light}
+      <img
+        src={lightIcon}
         alt=""
         aria-hidden
-        width={20}
-        height={20}
         className="mr-2 h-5 w-5 shrink-0 dark:hidden"
       />
-      <Image
-        src={entry.dark}
+      <img
+        src={darkIcon}
         alt=""
         aria-hidden
-        width={20}
-        height={20}
         className="mr-2 hidden h-5 w-5 shrink-0 dark:block"
       />
     </>
@@ -66,8 +63,7 @@ export function OrySsoButton({
   buttonProps,
   className,
 }: OryNodeSsoButtonProps & { className?: string }) {
-  const provider = String(attributes.value).split("-")[0];
-  const displayName = providerDisplayNames[provider];
+  const { text, lightIcon, darkIcon } = parseProviderLabel(node);
   return (
     <Button
       variant="outline"
@@ -78,8 +74,8 @@ export function OrySsoButton({
       disabled={attributes.disabled}
       onClick={buttonProps.onClick}
     >
-      <SsoProviderIcon provider={provider} />
-      {displayName ? `${displayName}` : node.meta.label?.text}
+      <SsoProviderIcon lightIcon={lightIcon} darkIcon={darkIcon} />
+      {text}
     </Button>
   );
 }
@@ -129,8 +125,7 @@ export function OrySsoSettings({
           value?: string;
           disabled?: boolean;
         };
-        const provider = String(attrs.value ?? "").split("-")[0];
-        const displayName = providerDisplayNames[provider] ?? provider;
+        const { text, lightIcon, darkIcon } = parseProviderLabel(button);
         return (
           <Button
             key={`link:${attrs.name ?? ""}:${attrs.value ?? ""}`}
@@ -142,8 +137,8 @@ export function OrySsoSettings({
             disabled={attrs.disabled}
             onClick={button.onClick}
           >
-            <SsoProviderIcon provider={provider} />
-            Link {displayName}
+            <SsoProviderIcon lightIcon={lightIcon} darkIcon={darkIcon} />
+            Link {text}
           </Button>
         );
       })}
@@ -157,8 +152,7 @@ export function OrySsoSettings({
           value?: string;
           disabled?: boolean;
         };
-        const provider = String(attrs.value ?? "").split("-")[0];
-        const displayName = providerDisplayNames[provider] ?? provider;
+        const { text, lightIcon, darkIcon } = parseProviderLabel(button);
         return (
           <Button
             key={`unlink:${attrs.name ?? ""}:${attrs.value ?? ""}`}
@@ -170,8 +164,8 @@ export function OrySsoSettings({
             disabled={attrs.disabled}
             onClick={button.onClick}
           >
-            <SsoProviderIcon provider={provider} />
-            Unlink {displayName}
+            <SsoProviderIcon lightIcon={lightIcon} darkIcon={darkIcon} />
+            Unlink {text}
           </Button>
         );
       })}
