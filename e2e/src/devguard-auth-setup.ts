@@ -11,10 +11,7 @@ setup("authenticate", async ({ page, browserName }) => {
   const authFile = storageStateFor(browserName);
   fs.mkdirSync(path.dirname(authFile), { recursive: true });
   const devguardPOM = new DevGuardPOM(page);
+  // loadAndRegister waits for the org creation UI, so the session is established
   await devguardPOM.loadAndRegister();
-  // wait until the org creation UI is visible — proves the session is fully established
-  await page
-    .getByTestId("org-name-label")
-    .waitFor({ state: "visible", timeout: 30_000 });
   await page.context().storageState({ path: authFile });
 });
