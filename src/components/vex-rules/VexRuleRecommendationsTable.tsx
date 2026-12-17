@@ -68,9 +68,9 @@ const VexRuleRecommendationsTable: FunctionComponent<
   const [selected, setSelected] = useState<VexRuleRecommendation>();
 
   return (
-    <div>
-      <div className="overflow-x-auto">
-        <div className="overflow-hidden rounded-lg border">
+    <div className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col overflow-x-auto">
+        <div className="flex-1 overflow-hidden rounded-lg border">
           <table className="w-full text-sm">
             <thead className="border-b bg-card text-foreground">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -205,11 +205,11 @@ const VexRuleRecommendationsTable: FunctionComponent<
             </tbody>
           </table>
         </div>
-        <div className="mt-4">
-          {recommendations && !Boolean(hidePagination) && (
+        {recommendations && !Boolean(hidePagination) && (
+          <div className="mt-4">
             <CustomPagination {...recommendations} />
-          )}
-        </div>
+          </div>
+        )}
       </div>
       <Dialog
         open={selected !== undefined}

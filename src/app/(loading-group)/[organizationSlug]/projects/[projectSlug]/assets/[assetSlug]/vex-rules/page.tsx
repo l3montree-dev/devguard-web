@@ -19,11 +19,9 @@ import CelPlayground from "@/components/vex-rules/CelPlayground";
 import VexExportDialog from "@/components/vex-rules/VexExportDialog";
 import VexRuleRecommendationsTable from "@/components/vex-rules/VexRuleRecommendationsTable";
 import VexRulesTable from "@/components/vex-rules/VexRulesTable";
-import VexRuleStateFilter from "@/components/vex-rules/VexRuleStateFilter";
 import VexSourcesBrowser from "@/components/vex-rules/VexSourcesBrowser";
 import {
   isVexSourceType,
-  toVexRuleState,
   type VexRuleState,
   type VexSource,
 } from "@/types/view/vexRules";
@@ -151,13 +149,9 @@ const VexRulesPage: FunctionComponent = () => {
     [],
   );
 
-  const ruleState = toVexRuleState(searchParams?.get("state"));
   const rulesQuery = new URLSearchParams(
     activeTab === "rules" ? query : defaultQuery,
   );
-  if (ruleState !== "all") {
-    rulesQuery.set("filterQuery[enabled][is]", String(ruleState === "enabled"));
-  }
 
   const handleRuleStateChange = (state: VexRuleState) =>
     pushQuery({
@@ -360,10 +354,6 @@ const VexRulesPage: FunctionComponent = () => {
 
           <TabsContent value="rules" className="mt-4">
             <div className="mb-4 flex flex-row items-start gap-2">
-              <VexRuleStateFilter
-                value={ruleState}
-                onChange={handleRuleStateChange}
-              />
               <Filter
                 options={filterOptions}
                 onFilter={handleFilter}
