@@ -12,13 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../ui/dialog";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
@@ -28,7 +22,6 @@ import { Loader2, CloudUpload } from "lucide-react";
 import useDecodedParams from "@/hooks/useDecodedParams";
 import { createExternalReference } from "@/services/externalReferenceService";
 import { toast } from "@/lib/toast";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import FileUpload from "../FileUpload";
 import AutoHeight from "embla-carousel-auto-height";
 import { Carousel, CarouselContent, CarouselItem } from "../ui/carousel";
@@ -58,9 +51,7 @@ const VexUploadModal: FunctionComponent<VexUploadModalProps> = ({
 
   // Upstream VEX sources state
   const [newVexUrl, setNewVexUrl] = useState("");
-  const [newCsafUrl, setNewCsafUrl] = useState("");
   const [isAdding, setIsAdding] = useState(false);
-  const [activeTab, setActiveTab] = useState<"cyclonedx" | "csaf">("cyclonedx");
 
   // Use a proxy API like RiskScannerDialog does
   const setProxyApi = useCallback((emblaApi: CarouselApi) => {
@@ -88,7 +79,7 @@ const VexUploadModal: FunctionComponent<VexUploadModalProps> = ({
     setTimeout(() => {
       carouselApi?.reInit();
     }, 0);
-  }, [carouselApi, activeTab]);
+  }, [carouselApi]);
 
   const handleUploadClick = async () => {
     if (!vexFile) return;
@@ -108,7 +99,7 @@ const VexUploadModal: FunctionComponent<VexUploadModalProps> = ({
     }
   };
 
-  const handleAddVexUrl = async () => {
+  const handleAddSource = async () => {
     if (!newVexUrl.trim()) {
       toast.error("Please enter a URL");
       return;
@@ -116,11 +107,7 @@ const VexUploadModal: FunctionComponent<VexUploadModalProps> = ({
 
     setIsAdding(true);
     try {
-      await createExternalReference(scope, {
-        url: newVexUrl.trim(),
-        type: "cyclonedx",
-      } as never);
-
+      await createExternalReference(scope, { url: newVexUrl.trim() });
       toast.success("VEX source added successfully");
       setNewVexUrl("");
       onSourceAdded();
@@ -131,34 +118,7 @@ const VexUploadModal: FunctionComponent<VexUploadModalProps> = ({
     }
   };
 
-  const handleAddCsafUrl = async () => {
-    if (!newCsafUrl.trim()) {
-      toast.error("Please enter a URL");
-      return;
-    }
-
-    setIsAdding(true);
-    try {
-      await createExternalReference(scope, {
-        url: newCsafUrl.trim(),
-        type: "csaf",
-      } as never);
-      toast.success("CSAF source added successfully");
-      setNewCsafUrl("");
-      onSourceAdded();
-    } catch (error) {
-      toast.error("Failed to add CSAF source");
-    } finally {
-      setIsAdding(false);
-    }
-  };
-
-  // The footer button submits whichever tab is open.
-  const handleAddSource = () =>
-    activeTab === "csaf" ? handleAddCsafUrl() : handleAddVexUrl();
-  const canAddSource =
-    !isAdding &&
-    (activeTab === "csaf" ? newCsafUrl.trim() : newVexUrl.trim()) !== "";
+  const canAddSource = !isAdding && newVexUrl.trim() !== "";
 
   const isFileUploadDisabled = !vexFile || isUploading;
 
@@ -238,22 +198,12 @@ const VexUploadModal: FunctionComponent<VexUploadModalProps> = ({
                   </DialogDescription>
                 </DialogHeader>
 
-                <div className="space-y-4 mt-6">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-md">VEX File</CardTitle>
-                      <CardDescription>
-                        Select a VEX file in CycloneDX format (JSON)
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <FileUpload
-                        id="file-upload-vex"
-                        files={vexFile ? [vexFile.name] : []}
-                        dropzone={vexDropzone}
-                      />
-                    </CardContent>
-                  </Card>
+                <div className="mt-6">
+                  <FileUpload
+                    id="file-upload-vex"
+                    files={vexFile ? [vexFile.name] : []}
+                    dropzone={vexDropzone}
+                  />
                 </div>
 
                 <div className="mt-8 flex flex-wrap flex-row gap-2 justify-end">
@@ -289,80 +239,22 @@ const VexUploadModal: FunctionComponent<VexUploadModalProps> = ({
                   </DialogDescription>
                 </DialogHeader>
 
-                <div className="space-y-6 mt-6">
-                  <div className="space-y-3">
-                    <Tabs
-                      value={activeTab}
-                      onValueChange={(v) => {
-                        setActiveTab(v as "cyclonedx" | "csaf");
-                      }}
-                    >
-                      <TabsList>
-                        <TabsTrigger value="cyclonedx">
-                          CycloneDX VEX
-                        </TabsTrigger>
-                        <TabsTrigger value="csaf">CSAF</TabsTrigger>
-                      </TabsList>
-                      <TabsContent value="cyclonedx" className="mt-3">
-                        <Card>
-                          <CardContent className="pt-4">
-                            <div className="space-y-3">
-                              <div>
-                                <Label htmlFor="vex-url" className="text-xs">
-                                  VEX Source URL
-                                </Label>
-                                <div className="mt-2">
-                                  <Input
-                                    id="vex-url"
-                                    data-testid="vex-source-url-input"
-                                    placeholder="https://supplier.example.com/vex.json"
-                                    value={newVexUrl}
-                                    onChange={(e) =>
-                                      setNewVexUrl(e.target.value)
-                                    }
-                                    onKeyDown={(e) => {
-                                      if (e.key === "Enter") {
-                                        handleAddSource();
-                                      }
-                                    }}
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </TabsContent>
-                      <TabsContent value="csaf" className="mt-3">
-                        <Card>
-                          <CardContent className="pt-6">
-                            <div className="space-y-3">
-                              <div>
-                                <Label htmlFor="csaf-url" className="text-xs">
-                                  CSAF URL
-                                </Label>
-                                <div className="mt-2">
-                                  <Input
-                                    id="csaf-url"
-                                    data-testid="csaf-source-url-input"
-                                    placeholder="https://supplier.example.com/csaf.json"
-                                    value={newCsafUrl}
-                                    onChange={(e) =>
-                                      setNewCsafUrl(e.target.value)
-                                    }
-                                    onKeyDown={(e) => {
-                                      if (e.key === "Enter") {
-                                        handleAddSource();
-                                      }
-                                    }}
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </TabsContent>
-                    </Tabs>
-                  </div>
+                <div className="mt-6">
+                  <Label htmlFor="vex-url" className="mb-2 block">
+                    Source URL
+                  </Label>
+                  <Input
+                    id="vex-url"
+                    data-testid="vex-source-url-input"
+                    placeholder="https://supplier.example.com/vex.json"
+                    value={newVexUrl}
+                    onChange={(e) => setNewVexUrl(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        handleAddSource();
+                      }
+                    }}
+                  />
                 </div>
 
                 <div className="mt-8 flex flex-wrap flex-row gap-2 justify-end">
@@ -370,7 +262,6 @@ const VexUploadModal: FunctionComponent<VexUploadModalProps> = ({
                     variant="secondary"
                     onClick={() => {
                       setNewVexUrl("");
-                      setNewCsafUrl("");
                       carouselApi?.scrollTo(0);
                     }}
                   >

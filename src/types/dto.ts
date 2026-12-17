@@ -50,7 +50,6 @@ export type ComponentUsage = Pick<
   Schemas["dtos.ComponentOccurrenceAcrossInstance"],
   "purl" | "totalAmount"
 >;
-export type ExternalReference = Schemas["dtos.ExternalReference"];
 export type Relationship = Schemas["dtos.Relationship"];
 export type WebhookDTO = Schemas["dtos.WebhookIntegration"];
 export type SecretDTO = Schemas["dtos.SecretDTO"];

@@ -121,7 +121,6 @@ export class RepoFlow {
   }
 
   async copyPublishedSBOMUrl(): Promise<string> {
-    await this.page.getByTestId("urls-collapsible").click();
     await this.page.locator('button[name="clipboard-sbom-url"]').click();
     return this.page.locator('input[name="inputsbom-url"]').inputValue();
   }

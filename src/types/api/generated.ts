@@ -5257,6 +5257,42 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/csaf.json/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get an aggregated CSAF VEX for the vulnerabilities of all artifacts in all versions of the asset */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description CSAF advisory in JSON format */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": Record<string, never>;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/csaf/white": {
     parameters: {
       query?: never;
@@ -14280,6 +14316,42 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/public/{assetID}/csaf.json": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get an aggregated CSAF VEX for the vulnerabilities of all artifacts in all versions of the asset */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description CSAF advisory in JSON format */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": Record<string, never>;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/public/{assetID}/refs/{assetVersionSlug}/artifacts/{artifactName}/badges/{badge}": {
     parameters: {
       query?: never;
@@ -17296,6 +17368,7 @@ export interface components {
       code: string;
     };
     "dtos.AcceptVEXRuleRecommendationsRequest": {
+      excludedRecommendationIds: string[];
       packages: string[];
       recommendationIds: string[];
     };
@@ -17784,9 +17857,6 @@ export interface components {
       status: string;
     };
     "dtos.CreateExternalReferenceRequest": {
-      /** @description only relevant for csaf references - NEEDS TO BE A VALID PURL */
-      csafPackageScope: string;
-      type: components["schemas"]["dtos.ExternalReferenceType"];
       url: string;
     };
     "dtos.CreateInTotoLinkRequest": {
@@ -18029,15 +18099,11 @@ export interface components {
       reason: string;
       url: string;
     };
-    /** @enum {string} */
-    "dtos.ExternalReferenceType":
-      | "cyclonedx"
-      | "csaf"
-      | "openvex"
-      | "unknown"
-      | "cyclonedx"
-      | "csaf"
-      | "openvex";
+    /**
+     * @description only set for kind url
+     * @enum {string}
+     */
+    "dtos.ExternalReferenceType": "cyclonedx" | "csaf" | "openvex" | "unknown";
     "dtos.ExternalSubprojectRequest": {
       artifact: string;
       assetDescription: string;
@@ -19000,10 +19066,18 @@ export interface components {
       role: string;
     };
     "dtos.VEXDataset": {
+      error: string;
+      kind: components["schemas"]["dtos.VEXDatasetKind"];
       name: string;
+      products: string[];
       ruleCount: number;
+      type: components["schemas"]["dtos.ExternalReferenceType"];
+      /** @description nil for an upstream URL that never yielded a rule */
       updatedAt: string;
     };
+    /** @enum {string} */
+    "dtos.VEXDatasetKind":
+      "url" | "upload" | "instance" | "url" | "upload" | "instance";
     "dtos.VEXRule": {
       /** @description Metrics */
       appliesToAmountOfDependencyVulns: number;
@@ -19871,12 +19945,6 @@ export interface components {
       | 3600000000000
       | -9223372036854776000
       | 9223372036854776000
-      | 1
-      | 1000
-      | 1000000
-      | 1000000000
-      | 60000000000
-      | 3600000000000
       | 1
       | 1000
       | 1000000

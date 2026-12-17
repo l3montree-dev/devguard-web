@@ -5,7 +5,7 @@
 
 import { AsyncButton, Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import useRecommendationSelection from "@/hooks/useRecommendationSelection";
+import useBulkSelection from "@/hooks/useBulkSelection";
 import type { AcceptVexRuleRecommendationsRequest } from "@/services/vexRuleService";
 import type { Paged } from "@/types/view/pagination";
 import {
@@ -41,7 +41,7 @@ const VexRuleRecommendationsByPackageTable: FunctionComponent<Props> = ({
   onAcceptRecommendations,
 }) => {
   const [selected, setSelected] = useState<VexRuleRecommendation>();
-  const selection = useRecommendationSelection();
+  const selection = useBulkSelection();
 
   return (
     <>
@@ -49,21 +49,24 @@ const VexRuleRecommendationsByPackageTable: FunctionComponent<Props> = ({
         <div className="mb-2 flex flex-row items-center justify-end gap-2 rounded-lg border bg-muted/50 px-4 py-2">
           <span className="mr-auto text-sm text-muted-foreground">
             {[
-              selection.packages.size > 0 &&
-                `All recommendations of ${plural(selection.packages.size, "package")}`,
+              selection.groups.size > 0 &&
+                `All recommendations of ${plural(selection.groups.size, "package")}`,
               selection.ids.size > 0 &&
                 plural(selection.ids.size, "recommendation"),
             ]
               .filter(Boolean)
               .join(" and ")}{" "}
             selected
+            {selection.excludedIds.length > 0 &&
+              `, except ${plural(selection.excludedIds.length, "recommendation")}`}
           </span>
           <AsyncButton
             variant="secondary"
             onClick={async () => {
               await onAcceptRecommendations({
                 recommendationIds: [...selection.ids],
-                packages: [...selection.packages],
+                packages: [...selection.groups.keys()],
+                excludedRecommendationIds: selection.excludedIds,
               });
               selection.clear();
             }}
@@ -96,8 +99,12 @@ const VexRuleRecommendationsByPackageTable: FunctionComponent<Props> = ({
         renderPackageAction={(packageName) => (
           <span className="flex" onClick={(e) => e.stopPropagation()}>
             <Checkbox
-              checked={selection.packages.has(packageName)}
-              onCheckedChange={() => selection.togglePackage(packageName)}
+              checked={
+                selection.groups.get(packageName)?.size
+                  ? "indeterminate"
+                  : selection.groups.has(packageName)
+              }
+              onCheckedChange={() => selection.toggleGroup(packageName)}
               aria-label="Select all recommendations of this package"
             />
           </span>
@@ -112,13 +119,12 @@ const VexRuleRecommendationsByPackageTable: FunctionComponent<Props> = ({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <Checkbox
-                    checked={
-                      selection.packages.has(packageName) ||
-                      selection.ids.has(recommendation.id)
-                    }
-                    disabled={selection.packages.has(packageName)}
+                    checked={selection.isSelected(
+                      recommendation.id,
+                      packageName,
+                    )}
                     onCheckedChange={() =>
-                      selection.toggleId(recommendation.id)
+                      selection.toggle(recommendation.id, packageName)
                     }
                     aria-label="Select this recommendation"
                   />
