@@ -5257,6 +5257,42 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/csaf.json/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get an aggregated CSAF VEX for the vulnerabilities of all artifacts in all versions of the asset */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description CSAF advisory in JSON format */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": Record<string, never>;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/csaf/white": {
     parameters: {
       query?: never;
@@ -13983,6 +14019,42 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/public/{assetID}/csaf.json": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get an aggregated CSAF VEX for the vulnerabilities of all artifacts in all versions of the asset */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description CSAF advisory in JSON format */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": Record<string, never>;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/public/{assetID}/refs/{assetVersionSlug}/artifacts/{artifactName}/badges/{badge}": {
     parameters: {
       query?: never;
@@ -17242,7 +17314,7 @@ export interface components {
        * @description either null or github or gitlab, etc.
        * @enum {string}
        */
-      repositoryProvider: "github" | "gitlab";
+      repositoryProvider: "" | "github" | "gitlab";
       sharesInformation: boolean;
       ticketRangeCelExpression: string;
       webhookSecret: string;
@@ -18596,14 +18668,17 @@ export interface components {
       role: string;
     };
     "dtos.VEXDataset": {
-      error?: string;
-      /** @enum {string} */
-      kind: "url" | "upload" | "instance";
+      error: string;
+      kind: components["schemas"]["dtos.VEXDatasetKind"];
       name: string;
       ruleCount: number;
-      type?: components["schemas"]["dtos.ExternalReferenceType"];
-      updatedAt: string | null;
+      /** @description only set for kind url */
+      type: components["schemas"]["dtos.ExternalReferenceType"];
+      /** @description nil for an upstream URL that never yielded a rule */
+      updatedAt: string;
     };
+    /** @enum {string} */
+    "dtos.VEXDatasetKind": "url" | "upload" | "instance";
     "dtos.VEXRule": {
       /** @description Metrics */
       appliesToAmountOfDependencyVulns: number;
@@ -19416,14 +19491,6 @@ export interface components {
     };
     /** @enum {integer} */
     "time.Duration":
-      | -9223372036854776000
-      | 9223372036854776000
-      | 1
-      | 1000
-      | 1000000
-      | 1000000000
-      | 60000000000
-      | 3600000000000
       | -9223372036854776000
       | 9223372036854776000
       | 1

@@ -20,7 +20,6 @@ import VexExportDialog from "@/components/vex-rules/VexExportDialog";
 import VexRuleRecommendationsTable from "@/components/vex-rules/VexRuleRecommendationsTable";
 import VexRulesTable from "@/components/vex-rules/VexRulesTable";
 import VexSourcesBrowser from "@/components/vex-rules/VexSourcesBrowser";
-import { type VexRuleState } from "@/types/view/vexRules";
 import VexUploadModal from "@/components/vex-rules/VexUploadModal";
 import useDebouncedQuerySearch from "@/hooks/useDebouncedQuerySearch";
 import useDecodedParams from "@/hooks/useDecodedParams";
@@ -142,12 +141,6 @@ const VexRulesPage: FunctionComponent = () => {
   const rulesQuery = new URLSearchParams(
     activeTab === "rules" ? query : defaultQuery,
   );
-
-  const handleRuleStateChange = (state: VexRuleState) =>
-    pushQuery({
-      state: state === "enabled" ? undefined : state,
-      page: undefined,
-    });
 
   const recommendationsQuery =
     activeTab === "recommendations" ? query : defaultQuery;
