@@ -34,7 +34,6 @@ import ScannerOptionsSelectionSlide from "./guides/risk-scanner-carousel-slides/
 import ScannerSelectionSlide from "./guides/risk-scanner-carousel-slides/ScannerSelectionSlide";
 import { SetupInformationSourceSlide } from "./guides/risk-scanner-carousel-slides/SetupInformationSourceSlide";
 import { SetupMethodSelectionSlide } from "./guides/risk-scanner-carousel-slides/SetupMethodSelectionSlide";
-import UpdateRepositoryProviderSlide from "./guides/risk-scanner-carousel-slides/UpdateRepositoryProviderSlide";
 import YamlGeneratorSlide from "./guides/risk-scanner-carousel-slides/YamlGeneratorSlide";
 import SelectRepoSlide from "./guides/webhook-setup-carousel-slides/SelectRepoSlide";
 import { Carousel, CarouselContent } from "./ui/carousel";
@@ -55,6 +54,26 @@ interface RiskScannerDialogProps {
   defaultCliTab?: "sca" | "sast";
   onboarding?: boolean;
 }
+
+// position of each slide in the carousel to make it easier to maintain, keep in sync when adding or removing slides
+const SLIDE = {
+  setupMethodSelection: 0,
+  gitlabIntegration: 1,
+  providerSetup: 2,
+  selectRepo: 3,
+  autosetupProgress: 4,
+  scannerSelection: 5,
+  scannerOptions: 6,
+  githubToken: 7,
+  gitlabToken: 8,
+  yamlGenerator: 9,
+  integrationMethodSelection: 10,
+  automatedIntegration: 11,
+  manualIntegration: 12,
+  externalEntityAutosetup: 13,
+  setupInformationSource: 14,
+  devguardCli: 15,
+} as const;
 
 const RiskScannerDialog: FunctionComponent<RiskScannerDialogProps> = ({
   open,
@@ -82,7 +101,7 @@ const RiskScannerDialog: FunctionComponent<RiskScannerDialogProps> = ({
   const asset = useActiveAsset()!;
 
   const [selectedScanner, setSelectedScanner] = React.useState<
-    "custom-setup" | "auto-setup" | "information-source" | undefined
+    "custom-setup" | "auto-setup" | undefined
   >();
 
   const [config, setConfig] = React.useState({
@@ -187,33 +206,29 @@ const RiskScannerDialog: FunctionComponent<RiskScannerDialogProps> = ({
     // a reInit in the middle of it would cancel the animation
   }, [accessToken.accessToken, api, config]);
 
+  // "other" is neither GitHub nor GitLab, and not synced from a GitLab instance
+  const isOtherProvider = !asset.repositoryProvider && !asset.externalEntityId;
+
   const getStartIndex = () => {
-    // display the update repository provider slide if asset is not connected already
-    if (!asset.externalEntityId && !asset.repositoryProvider) {
-      return 0; // start with the update repository provider slide
-    }
     if (initialSlide !== undefined) {
       return initialSlide;
     }
-    if (asset.repositoryProvider === "github") {
-      // we can skip setup method selection slide - and the whole autosetup slides
-      return 6;
+    // only GitLab and synced assets can choose the auto setup, all others go straight to the scanner selection
+    if (asset.repositoryProvider === "github" || isOtherProvider) {
+      return SLIDE.scannerSelection;
     }
 
-    return 1;
-  };
-
-  const indexAfterUpdateRepoProvider = () => {
-    // if the asset is connected to a github repository, there is only a single method to setup: custom. There is no autosetup option at all. Therefore skip the setup method selection slide. We do not need to show the gitlab integration slide either - thus index 3.
-    return asset.repositoryProvider === "github" ? 3 : 1;
+    return SLIDE.setupMethodSelection;
   };
 
   const getAutosetupSlideIndex = () => {
     if (asset.externalEntityProviderId) {
-      return 14;
+      return SLIDE.externalEntityAutosetup;
     }
     // skip the gitlab integration slide if we have integrations, otherwise show it
-    return activeOrg.gitLabIntegrations.length > 0 ? 3 : 2;
+    return activeOrg.gitLabIntegrations.length > 0
+      ? SLIDE.providerSetup
+      : SLIDE.gitlabIntegration;
   };
 
   const [slideHistory, setSlideHistory] = useState<number[]>([getStartIndex()]);
@@ -265,16 +280,9 @@ const RiskScannerDialog: FunctionComponent<RiskScannerDialogProps> = ({
           setApi={setProxyApi}
         >
           <CarouselContent>
-            {/** Only needed if asset is not connected already */}
-            <UpdateRepositoryProviderSlide
-              nextIndex={indexAfterUpdateRepoProvider()}
-              api={api}
-            />
             <SetupMethodSelectionSlide
               api={api}
-              asset={asset!}
-              selectScannerSlideIndex={6}
-              setupInformationSourceSlideIndex={15}
+              selectScannerSlideIndex={SLIDE.scannerSelection}
               autosetupSlideIndex={getAutosetupSlideIndex()} // if we have integrations, present the user directly the provider setup slide. If no, present the gitlab integration slide and SKIP the provider setup slide
               selectedScanner={selectedScanner}
               setSelectedScanner={setSelectedScanner}
@@ -285,14 +293,14 @@ const RiskScannerDialog: FunctionComponent<RiskScannerDialogProps> = ({
                 updateOrg((prev) => ({ ...prev, organization: v }))
               }
               api={api}
-              selectRepoSlideIndex={4}
+              selectRepoSlideIndex={SLIDE.selectRepo}
               prevIndex={prevIndex}
             />
             <ProviderSetupSlide
               selectedProvider={selectedProvider}
               api={api}
-              selectRepoSlideIndex={4}
-              providerIntegrationSlideIndex={2}
+              selectRepoSlideIndex={SLIDE.selectRepo}
+              providerIntegrationSlideIndex={SLIDE.gitlabIntegration}
               org={activeOrg}
               prevIndex={prevIndex}
               isLoadingRepositories={isLoadingRepositories}
@@ -302,7 +310,7 @@ const RiskScannerDialog: FunctionComponent<RiskScannerDialogProps> = ({
               repositoryName={asset.repositoryName}
               repositoryId={asset.repositoryId}
               repositories={repositories}
-              afterSuccessfulConnectionSlideIndex={5}
+              afterSuccessfulConnectionSlideIndex={SLIDE.autosetupProgress}
               prevIndex={prevIndex}
             />
             <AutoSetupProgressSlide
@@ -317,17 +325,22 @@ const RiskScannerDialog: FunctionComponent<RiskScannerDialogProps> = ({
             />
             <ScannerSelectionSlide
               api={api}
-              informationSourceSlideIndex={15}
-              devguardCliSlideIndex={16}
-              devguardToolsSlideIndex={7}
-              customSetupSlideIndex={11}
+              informationSourceSlideIndex={SLIDE.setupInformationSource}
+              devguardCliSlideIndex={SLIDE.devguardCli}
+              devguardToolsSlideIndex={SLIDE.scannerOptions}
+              customSetupSlideIndex={SLIDE.integrationMethodSelection}
               prevIndex={slideHistory.length > 1 ? prevIndex : undefined}
+              showCiIntegration={!isOtherProvider}
             />
             <ScannerOptionsSelectionSlide
               config={config}
               setConfig={setConfig}
               api={api}
-              tokenSlideIndex={asset.repositoryProvider === "github" ? 8 : 9}
+              tokenSlideIndex={
+                asset.repositoryProvider === "github"
+                  ? SLIDE.githubToken
+                  : SLIDE.gitlabToken
+              }
               prevIndex={prevIndex}
               onboarding={onboarding}
             />
@@ -339,7 +352,7 @@ const RiskScannerDialog: FunctionComponent<RiskScannerDialogProps> = ({
               projectSlug={activeProject.slug}
               assetSlug={asset!.slug}
               config={config}
-              yamlGeneratorSlideIndex={10}
+              yamlGeneratorSlideIndex={SLIDE.yamlGenerator}
               prevIndex={prevIndex}
             />
             <GitlabTokenSlide
@@ -347,7 +360,7 @@ const RiskScannerDialog: FunctionComponent<RiskScannerDialogProps> = ({
               api={api}
               apiUrl={apiUrl}
               orgSlug={activeOrg.slug}
-              yamlGeneratorSlideIndex={10}
+              yamlGeneratorSlideIndex={SLIDE.yamlGenerator}
               prevIndex={prevIndex}
               projectSlug={activeProject.slug}
               assetSlug={asset!.slug}
@@ -375,8 +388,8 @@ const RiskScannerDialog: FunctionComponent<RiskScannerDialogProps> = ({
             <IntegrationMethodSelectionSlide
               setVariant={setVariant}
               api={api}
-              cliSlideIndex={12}
-              fileUploadSlideIndex={13}
+              cliSlideIndex={SLIDE.automatedIntegration}
+              fileUploadSlideIndex={SLIDE.manualIntegration}
               prevIndex={prevIndex}
               onboarding={onboarding}
             />

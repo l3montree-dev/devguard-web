@@ -40,6 +40,8 @@ export const CreateRepositoryForm: FunctionComponent<Props> = ({
   description = defaultDescription,
 }) => {
   const form = useForm<AssetFormValues>({
+    // "github" is silent default until the onboarding screen so it is pre-selected there and
+    // repositoryProvider is never NULL except for the user selecting "Other"
     defaultValues: {
       repositoryProvider: "github",
       confidentialityRequirement: "medium",
@@ -67,6 +69,7 @@ export const CreateRepositoryForm: FunctionComponent<Props> = ({
           <AssetFormGeneral
             form={form}
             inputVariant={variant === "inline" ? "onCard" : "default"}
+            showProviderSection={false}
           />
         </Section>
         {variant === "dialog" ? (

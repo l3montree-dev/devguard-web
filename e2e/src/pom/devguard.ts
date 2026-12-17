@@ -124,6 +124,11 @@ export class DevGuardPOM {
       username,
       envConfig.devGuard.password,
     );
+    // registration is submitted via fetch; wait for the redirect to /setup so the
+    // session cookie is set before callers navigate away and abort the request
+    await this.page
+      .getByTestId("org-name-label")
+      .waitFor({ state: "visible", timeout: 30_000 });
   }
 
   async setupSbomUpload(sbomFile: string = "sbom.json") {

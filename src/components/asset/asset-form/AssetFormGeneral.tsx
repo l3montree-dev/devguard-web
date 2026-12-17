@@ -18,13 +18,14 @@ import { type FunctionComponent } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { createUpdateHandler } from "./createUpdateHandler";
 import type { AssetFormValues } from "@/types/view/asset";
-import { SquareOff } from "lucide-react";
+import { Wrench } from "lucide-react";
 
 interface Props {
   form: UseFormReturn<AssetFormValues, any, AssetFormValues>;
   disable?: boolean;
   onUpdate?: (values: Partial<AssetFormValues>) => Promise<void>;
   inputVariant?: InputProps["variant"];
+  showProviderSection?: boolean;
 }
 
 export const AssetFormGeneral: FunctionComponent<Props> = ({
@@ -32,6 +33,7 @@ export const AssetFormGeneral: FunctionComponent<Props> = ({
   disable,
   onUpdate: handleUpdate,
   inputVariant,
+  showProviderSection = true,
 }) => {
   const gitInstance = form.watch("repositoryProvider");
   const externalEntityProviderId = form.watch("externalEntityProviderId");
@@ -81,7 +83,7 @@ export const AssetFormGeneral: FunctionComponent<Props> = ({
           </FormItem>
         )}
       />
-      {!externalEntityProviderId && (
+      {!externalEntityProviderId && showProviderSection && (
         <>
           <Label className="mt-4">
             Which Repository provider are you using?
@@ -147,8 +149,8 @@ export const AssetFormGeneral: FunctionComponent<Props> = ({
                 });
               }}
             >
-              <SquareOff className="mr-2 w-5 h-5" />
-              None
+              <Wrench className="mr-2 w-5 h-5" />
+              Other
             </Button>
           </div>
           <span className="text-sm text-muted-foreground">

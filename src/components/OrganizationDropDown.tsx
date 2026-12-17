@@ -18,7 +18,7 @@
 import type { OrganizationDTO } from "@/types/dto";
 import { truncateMiddle } from "@/utils/common";
 import { ChevronUpDownIcon } from "@heroicons/react/24/outline";
-import { Building2Icon, Loader2, PlusIcon } from "lucide-react";
+import { Building2, Loader2, PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useConfig } from "../context/ConfigContext";
@@ -140,7 +140,7 @@ const OrganizationDropDown = () => {
                               }
                             />
                           ) : (
-                            <Building2Icon className="h-4 w-4 relative" />
+                            <Building2 className="h-4 w-4 text-muted-foreground" />
                           )}
                         </div>
                         {truncateMiddle(o.name, 35)}

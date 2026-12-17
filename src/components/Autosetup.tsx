@@ -18,6 +18,7 @@ import { useActiveAsset } from "@/hooks/useActiveAsset";
 import { Button } from "./ui/button";
 import Link from "next/link";
 import { toast } from "@/lib/toast";
+import RepositorySelector from "./guides/webhook-setup-carousel-slides/RepositorySelector";
 
 interface Props {
   handleAutosetup: (pendingAutosetup: false) => Promise<void>;
@@ -56,6 +57,9 @@ const Autosetup: FunctionComponent<Props> = ({
   const isReallyLoading = isLoading && !timedOut;
 
   const asset = useActiveAsset();
+  const isSynced = Boolean(asset?.externalEntityProviderId);
+  const needsGitLabRepository =
+    !isSynced && !asset?.repositoryId?.startsWith("gitlab:");
   return (
     <div className="">
       <div className="relative isolate">
@@ -92,6 +96,16 @@ const Autosetup: FunctionComponent<Props> = ({
                 </CardDescription>
               </CardContent>
               <CardFooter className="flex flex-col items-start justify-start gap-4">
+                {!isSynced && (
+                  <div className="w-full">
+                    <RepositorySelector
+                      repositoryId={asset?.repositoryId}
+                      repositoryName={asset?.repositoryName}
+                      repositoryIdPrefix="gitlab:"
+                      variant="onCard"
+                    />
+                  </div>
+                )}
                 {progress.mergeRequest.status === "success" &&
                 progress.mergeRequest.url !== undefined ? (
                   <Link
@@ -110,7 +124,7 @@ const Autosetup: FunctionComponent<Props> = ({
                   </Link>
                 ) : (
                   <Button
-                    disabled={isReallyLoading}
+                    disabled={isReallyLoading || needsGitLabRepository}
                     onClick={() => handleAutosetup(false)}
                   >
                     <Loader />
