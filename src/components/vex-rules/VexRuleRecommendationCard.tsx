@@ -9,6 +9,7 @@ import { documentationLinks } from "@/const/documentationLinks";
 
 import { removeUnderscores, vexOptionMessages } from "@/utils/view";
 import { Users } from "lucide-react";
+import Markdown from "@/components/common/Markdown";
 import Link from "next/link";
 import type { FunctionComponent, ReactNode } from "react";
 import {
@@ -42,74 +43,69 @@ const VexRuleRecommendationCard: FunctionComponent<
       : undefined;
 
   return (
-    <div data-testid="vex-rule-recommendation-card">
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success-muted text-success">
-              <Users className="h-4 w-4" />
-            </span>
-            <div className="flex flex-col">
-              <span className="text-base font-medium text-muted-foreground">
-                {recommendation.type === "session"
-                  ? "Recommended by your organization"
-                  : recommendation.type === "upstream"
-                    ? `From the VEX dataset ${recommendation.source ?? ""}`.trim()
-                    : "Recommended by other DevGuard users"}
-              </span>
-              <span className="text-base font-semibold">
-                {recommendation.type === "session"
-                  ? "Your organization"
-                  : recommendation.type === "upstream"
-                    ? "The dataset"
-                    : "Other DevGuard users"}{" "}
-                assess this vulnerability as not exploitable
-              </span>
-            </div>
-          </div>
-          <div className="flex flex-row flex-wrap items-center gap-1.5">
-            {recommendation.type !== "session" && recommendation.source && (
-              <>
-                <VexDatasetBadge dataset={recommendation.source} />
-                <VexConfidenceBadge confidence={recommendation.confidence} />
-              </>
-            )}
-            <VexRuleResult
-              eventType={recommendation.eventType}
-              mechanicalJustification={mechanical}
-            />
-          </div>
+    <div
+      data-testid="vex-rule-recommendation-card"
+      className="flex flex-col gap-3"
+    >
+      <div className="flex items-center gap-2.5">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success-muted text-success">
+          <Users className="h-4 w-4" />
+        </span>
+        <div className="flex flex-col">
+          <span className="text-base font-medium text-muted-foreground">
+            {recommendation.type === "session"
+              ? "Recommended by your organization"
+              : recommendation.type === "upstream"
+                ? "Recommended by a VEX dataset"
+                : "Recommended by other DevGuard users"}
+          </span>
+          <span className="text-base font-semibold">
+            {recommendation.title || "VEX rule"}
+          </span>
         </div>
-
-        {mechanical && (
-          <p className="text-sm text-muted-foreground">
-            {vexOptionMessages[mechanical] ?? removeUnderscores(mechanical)}
-          </p>
+      </div>
+      <div className="flex flex-row flex-wrap items-center gap-1.5">
+        {recommendation.type !== "session" && recommendation.source && (
+          <>
+            <VexDatasetBadge dataset={recommendation.source} />
+            <VexConfidenceBadge confidence={recommendation.confidence} />
+          </>
         )}
+        <VexRuleResult
+          eventType={recommendation.eventType}
+          mechanicalJustification={mechanical}
+        />
+      </div>
 
-        {recommendation.justification && (
-          <p className="border-l-2 border-border pl-3 text-sm text-muted-foreground">
-            {recommendation.justification}
-          </p>
-        )}
+      {mechanical && (
+        <p className="text-sm text-muted-foreground">
+          {vexOptionMessages[mechanical] ?? removeUnderscores(mechanical)}
+        </p>
+      )}
 
-        {recommendation.celExpression && (
-          <div className="mt-4">
-            <CelCodeBlock
-              value={recommendation.celExpression}
-              readOnly
-              label="Recommended rule (CEL)"
-            />
-          </div>
-        )}
+      {recommendation.justification && (
+        <div className="border-l-2 border-border pl-3 text-sm text-muted-foreground">
+          <Markdown>{recommendation.justification}</Markdown>
+        </div>
+      )}
 
-        {legal && <VexDatasetLegal legal={legal} />}
+      {recommendation.celExpression && (
+        <CelCodeBlock
+          value={recommendation.celExpression}
+          readOnly
+          label="Recommended rule (CEL)"
+        />
+      )}
 
-        <div className="mt-2 flex flex-row items-center justify-between gap-2 border-t pt-4 text-xs text-muted-foreground">
-          <span className="">
+      {legal && <VexDatasetLegal legal={legal} />}
+
+      <div className="mt-2 flex flex-row items-center justify-between gap-4 border-t pt-4 text-xs text-muted-foreground">
+        <div className="flex flex-col gap-1">
+          <span>
             {footnote ??
               "Nothing is applied until you accept it, unless it reaches the confidence threshold of this repository."}
-            <br />
+          </span>
+          <span>
             Read the{" "}
             <Link
               href={documentationLinks.vexRecommendationWhitepaper}
@@ -121,13 +117,13 @@ const VexRuleRecommendationCard: FunctionComponent<
             </Link>
             .
           </span>
-          <AsyncButton size="sm" onClick={onCreateRule}>
-            {actionLabel ??
-              (recommendation.id
-                ? "Accept recommendation"
-                : "Create VEX rule from recommendation")}
-          </AsyncButton>
         </div>
+        <AsyncButton size="sm" className="shrink-0" onClick={onCreateRule}>
+          {actionLabel ??
+            (recommendation.id
+              ? "Accept recommendation"
+              : "Create VEX rule from recommendation")}
+        </AsyncButton>
       </div>
     </div>
   );

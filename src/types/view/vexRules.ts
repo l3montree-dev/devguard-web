@@ -44,12 +44,12 @@ export const isVexSourceType = (type: string): type is VexSourceType =>
 
 export type VexSource = ExternalReference & { type: VexSourceType };
 
-export type VexRuleState = "enabled" | "disabled" | "all";
+export type VexRulePackage = S["dtos.VEXRulePackage"];
 
-export const toVexRuleState = (
-  value: string | null | undefined,
-): VexRuleState =>
-  value === "disabled" || value === "all" ? value : "enabled";
+export interface VexRulesByVulnerability<T> {
+  vulnerability: string;
+  rules: T[];
+}
 
 export interface VexRuleMatchCount {
   // Syntax error of the current expression, or null when it parses.
@@ -114,15 +114,11 @@ export type VexRuleRecommendation = Omit<
   projectSlug?: string;
 };
 
+export const isStoredRecommendation = (
+  recommendation: VexRuleRecommendation,
+): recommendation is VexRuleRecommendation & { id: string } =>
+  Boolean(recommendation.id);
+
 export type VexDataset = S["dtos.VEXDataset"];
 
 export type VexRuleSource = S["dtos.VEXRuleSource"];
-
-export type DatasetVexRule = Omit<
-  S["dtos.DatasetVEXRule"],
-  "eventType" | "confidence"
-> & {
-  eventType: VexRuleEventType;
-  // missing when the dataset is authoritative about the rule
-  confidence?: number | null;
-};

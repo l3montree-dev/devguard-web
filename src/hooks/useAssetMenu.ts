@@ -204,6 +204,20 @@ export const useAssetMenu = () => {
             testId: "nav-asset-dependency-risks",
           },
           {
+            title: "VEX Rules",
+            href:
+              "/" +
+              orgSlug +
+              "/projects/" +
+              projectSlug +
+              "/assets/" +
+              assetSlug +
+              "/vex-rules",
+            Icon: BookCheckIcon,
+            isActive: pathname.includes("vex-rules"),
+            testId: "nav-asset-vex-rules",
+          },
+          {
             title: "License Risks",
             href:
               "/" +
@@ -234,20 +248,6 @@ export const useAssetMenu = () => {
             Icon: ShareIcon,
             isActive: pathname.includes("dependencies"),
             testId: "nav-asset-dependency-insights",
-          },
-          {
-            title: "VEX Rules",
-            href:
-              "/" +
-              orgSlug +
-              "/projects/" +
-              projectSlug +
-              "/assets/" +
-              assetSlug +
-              "/vex-rules",
-            Icon: BookCheckIcon,
-            isActive: pathname.includes("vex-rules"),
-            testId: "nav-asset-vex-rules",
           },
         ],
       },

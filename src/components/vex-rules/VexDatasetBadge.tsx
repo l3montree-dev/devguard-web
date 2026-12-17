@@ -154,7 +154,7 @@ export const VexDatasetBadge: FunctionComponent<{
         <Badge
           variant={variant}
           className={classNames(
-            "w-fit cursor-default gap-1 break-normal",
+            "w-fit max-w-full cursor-default gap-1 break-normal",
             className,
           )}
         >
