@@ -10863,7 +10863,12 @@ export interface paths {
     /** Accept the VEX rule recommendations of an asset in bulk */
     post: {
       parameters: {
-        query?: never;
+        query?: {
+          /** @description Search term of the listed recommendations */
+          search?: string;
+          /** @description Filter query of the listed recommendations */
+          filterQuery?: string;
+        };
         header?: never;
         path: {
           /** @description Organization slug */

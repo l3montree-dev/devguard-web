@@ -49,11 +49,13 @@ export const acceptVexRuleRecommendation = async (
 export const acceptVexRuleRecommendations = async (
   scope: AssetScope,
   body: AcceptVexRuleRecommendationsRequest,
+  query: URLSearchParams,
 ) =>
   unwrap(
     await browserClient.POST(`${VEX_RULES}/recommendations/accept`, {
       params: { path: scope },
       body,
+      querySerializer: () => query.toString(),
     }),
   );
 

@@ -53,9 +53,14 @@ export default function useCreateRuleFromRecommendation(
 
   const acceptRecommendations = async (
     body: AcceptVexRuleRecommendationsRequest,
+    query: URLSearchParams,
   ) => {
     try {
-      const { createdRules } = await acceptVexRuleRecommendations(scope, body);
+      const { createdRules } = await acceptVexRuleRecommendations(
+        scope,
+        body,
+        query,
+      );
       toast.success(
         `${createdRules} VEX ${createdRules === 1 ? "rule" : "rules"} created from the recommendations`,
       );

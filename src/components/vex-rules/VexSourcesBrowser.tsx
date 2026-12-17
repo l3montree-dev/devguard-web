@@ -228,7 +228,7 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
     }
   };
 
-  const selectedSource = urlSources.find(
+  const selectedSource = [...urlSources, ...uploadedDocuments].find(
     (source) => source.name === selection?.id,
   );
   const selectedTitle = selectedSource
@@ -349,9 +349,11 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
                   data-testid="vex-source-tile"
                   key={upload.name}
                   icon={<FileUp className="h-4 w-4" />}
-                  title={upload.name}
+                  title={productsOf(upload)}
                   subtitle={`Uploaded file · ${pluralRules(upload.ruleCount)}`}
-                  description="Rules of an uploaded VEX document."
+                  description={
+                    <span className="break-all font-mono">{upload.name}</span>
+                  }
                   selected={isSelected(next)}
                   onSelect={() => select(next)}
                   footer={

@@ -416,7 +416,9 @@ const VexRulesPage: FunctionComponent = () => {
                   query={recommendationsQuery}
                   isLoading={isRecommendationsLoading}
                   onCreateRule={createRuleFromRecommendation}
-                  onAcceptRecommendations={acceptRecommendations}
+                  onAcceptRecommendations={(body) =>
+                    acceptRecommendations(body, recommendationsQuery)
+                  }
                 />
               )}
             </TabsContent>
