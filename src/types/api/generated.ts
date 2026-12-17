@@ -4173,7 +4173,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.Invitation"];
+            "application/json": components["schemas"]["dtos.InvitationResponse"];
           };
         };
       };
@@ -17879,6 +17879,13 @@ export interface components {
     };
     "dtos.InstanceUsageStatistics": Record<string, never>;
     /** @enum {string} */
+    "dtos.InvitationResponse": {
+      code: string;
+      email: string;
+      expiryDate: string;
+      id: string;
+      invitationStatus: components["schemas"]["dtos.InvitationStatus"];
+    };
     "dtos.InvitationStatus": "pending" | "expired";
     "dtos.InviteRequest": {
       email: string;

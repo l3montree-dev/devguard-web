@@ -20,7 +20,7 @@ import Callout from "./common/Callout";
 import { Button } from "./ui/button";
 import { Form, FormItem, FormLabel } from "./ui/form";
 import { Input } from "./ui/input";
-import { useActiveOrg } from "@/hooks/useActiveOrg";
+import { usePatchOrgContext } from "@/hooks/usePatchOrgContext";
 import InlineCopy from "./common/InlineCopy";
 import { truncateMiddle } from "@/utils/common";
 
@@ -33,7 +33,7 @@ const MemberDialog: FunctionComponent<Props> = ({ isOpen, onOpenChange }) => {
   const form = useForm<InviteRequest>();
   const [invitationCode, setInvitationCode] = useState<string | null>(null);
 
-  const activeOrg = useActiveOrg();
+  const [activeOrg, patchOrg] = usePatchOrgContext();
 
   const handleInvite = async (data: InviteRequest) => {
     let invitation;
@@ -48,7 +48,10 @@ const MemberDialog: FunctionComponent<Props> = ({ isOpen, onOpenChange }) => {
       return;
     }
 
-    const { code } = invitation as { code: string };
+    const { code, ...invitedMember } = invitation;
+    patchOrg({
+      invitedMembers: [...(activeOrg.invitedMembers ?? []), invitedMember],
+    });
     const url = new URL(window.location.href);
     setInvitationCode(url.origin + "/accept-invitation?code=" + code);
     form.reset();
