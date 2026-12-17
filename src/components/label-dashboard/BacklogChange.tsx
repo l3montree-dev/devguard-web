@@ -62,7 +62,7 @@ const BacklogChange: FunctionComponent<Props> = ({ opened, closed }) => {
           />
         )}
       </div>
-      <div className="mt-1.5 flex justify-between text-xs text-muted-foreground">
+      <div className="mt-1 flex justify-between text-sm text-muted-foreground">
         <span>{closed} closed</span>
         <span>{opened} opened</span>
       </div>

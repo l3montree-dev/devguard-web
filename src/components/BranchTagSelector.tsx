@@ -18,7 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-import { Input } from "./ui/input";
+import DropdownSearchInput from "./common/DropdownSearchInput";
 import { useUpdateAsset } from "../context/AssetContext";
 import Link from "next/link";
 import { isAdmin, useCurrentUserRole } from "@/hooks/useUserRole";
@@ -146,12 +146,10 @@ export function BranchTagSelector({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="z-50 w-80">
-        <Input
-          onKeyDown={(e) => e.stopPropagation()}
-          placeholder="Search"
+        <DropdownSearchInput
+          placeholder={view === "branches" ? "Search branches" : "Search tags"}
           value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          className="mb-1"
+          onChange={setFilter}
         />
         <div className="p-1">
           <div className="mb-0 flex space-x-2">

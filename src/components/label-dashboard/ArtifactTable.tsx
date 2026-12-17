@@ -62,7 +62,7 @@ const ArtifactTable: FunctionComponent<Props> = ({
             Failed to load the artifacts. Please try again later.
           </p>
         ) : (
-          <div className="-mt-4 flex flex-col">
+          <div className="-mt-4 -mb-2 flex flex-col">
             {!data ? (
               <OverviewListSkeleton />
             ) : (

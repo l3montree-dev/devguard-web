@@ -27,7 +27,7 @@ const formatDay = (value: string) =>
   });
 
 const OpenOverTimeChart: FunctionComponent<Props> = ({ points }) => (
-  <ChartContainer config={chartConfig} className="h-[120px] w-full">
+  <ChartContainer config={chartConfig} className="h-[120px] w-full text-sm">
     <AreaChart accessibilityLayer data={points}>
       <XAxis
         dataKey="day"

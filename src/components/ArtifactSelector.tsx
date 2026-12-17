@@ -19,7 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-import { Input } from "./ui/input";
+import DropdownSearchInput from "./common/DropdownSearchInput";
 import Link from "next/link";
 import { isAdmin, useCurrentUserRole } from "@/hooks/useUserRole";
 
@@ -122,12 +122,10 @@ export function SimpleArtifactSelector({
         align="start"
         className="z-50 max-h-[500px] overflow-y-auto w-80"
       >
-        <Input
-          onKeyDown={(e) => e.stopPropagation()}
-          placeholder="Search"
+        <DropdownSearchInput
+          placeholder="Search artifacts"
           value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          className="mb-2"
+          onChange={setFilter}
         />
         {unassignPossible && (
           <DropdownMenuCheckboxItem

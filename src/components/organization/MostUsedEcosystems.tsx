@@ -120,7 +120,7 @@ const MostUsedEcosystems: FunctionComponent<Props> = ({ ecosystems }) => {
                 startAngle={90}
                 endAngle={-270}
                 fillOpacity={0.2}
-                strokeWidth={2}
+                strokeWidth={1}
               />
               <ChartLegend
                 content={
