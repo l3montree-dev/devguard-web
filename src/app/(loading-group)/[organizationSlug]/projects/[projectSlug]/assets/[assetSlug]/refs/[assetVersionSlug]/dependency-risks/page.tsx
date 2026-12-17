@@ -528,11 +528,9 @@ const Index: FunctionComponent = () => {
                 ) : (
                   <Card className="flex flex-1 flex-col">
                     <CardHeader className="pb-2">
-                      <CardTitle className="flex flex-row items-center gap-2">
+                      <CardTitle className="flex flex-row items-center gap-2 text-base">
                         <CircleHelp className="h-5 w-5 text-muted-foreground" />
-                        <span className="text-sm font-medium">
-                          No VEX-Rule recommendations yet
-                        </span>
+                        No VEX rule recommendations yet
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
