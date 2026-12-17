@@ -51,6 +51,11 @@ export class LabelFlow {
         `${DevGuardNavigationLevel.Group} [data-testid="nav-group-overview"]`,
       )
       .click();
+    const removeLatest = this.page.getByRole("button", {
+      name: "Remove label latest",
+    });
+    await removeLatest.click();
+    await expect(removeLatest).toBeHidden();
     await this.page.getByTestId("label-filter-button").click();
     await this.page.getByRole("option", { name: label }).click();
     await this.page.keyboard.press("Escape");
