@@ -17911,6 +17911,7 @@ export interface components {
     "dtos.Label": {
       assetID: string;
       backgroundColor: string;
+      celExpression: string;
       createdAt: string;
       description: string;
       id: string;
@@ -17920,6 +17921,7 @@ export interface components {
     };
     "dtos.LabelRequest": {
       backgroundColor: string;
+      celExpression: string;
       description: string;
       label: string;
     };
@@ -19130,6 +19132,7 @@ export interface components {
       artifacts: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Artifact"][];
       assetID: string;
       backgroundColor: string;
+      celExpression: string;
       createdAt: string;
       description: string;
       id: string;
