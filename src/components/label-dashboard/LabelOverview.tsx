@@ -20,7 +20,9 @@ import { isContactLabel } from "@/services/labelService";
 import { useViewMode } from "@/hooks/useViewMode";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState, type FunctionComponent } from "react";
+import { useEffect, useRef, useState, type FunctionComponent } from "react";
+
+const DEFAULT_LABEL = "latest";
 
 interface Props {
   orgSlug: string;
@@ -56,6 +58,18 @@ const LabelOverview: FunctionComponent<Props> = ({
   const labels = allLabels.filter((label) => !isContactLabel(label));
   const contacts = allLabels.filter(isContactLabel);
   const hasNoLabels = !isLabelsLoading && allLabels.length === 0;
+
+  const hasFilter = selectedLabels.length > 0 || selectedContact !== null;
+  const hasDefaultLabel = labels.some((label) => label.label === DEFAULT_LABEL);
+  const defaultApplied = useRef(false);
+  useEffect(() => {
+    if (defaultApplied.current || isLabelsLoading) return;
+    defaultApplied.current = true;
+    if (!hasFilter && hasDefaultLabel) {
+      pushQuery({ labels: [DEFAULT_LABEL] });
+    }
+  }, [isLabelsLoading, hasFilter, hasDefaultLabel, pushQuery]);
+
   const labelSettingsHref = projectSlug
     ? `/${orgSlug}/projects/${projectSlug}/settings/labels`
     : `/${orgSlug}/settings/labels`;

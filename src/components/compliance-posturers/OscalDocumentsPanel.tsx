@@ -22,7 +22,7 @@ import type { DefaultOscalDocument } from "@/services/oscalDocumentService";
 import { capitalize } from "lodash";
 import { FileUp, Trash2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { FunctionComponent } from "react";
+import type { FunctionComponent, ReactNode } from "react";
 import Image from "next/image";
 import { classNames } from "@/utils/common";
 
@@ -73,6 +73,15 @@ export const DefaultDocumentLogo: FunctionComponent<{
   ) : (
     <Fallback className="h-4 w-4" />
   );
+
+const ExternalLink: FunctionComponent<{
+  href: string;
+  children: ReactNode;
+}> = ({ href, children }) => (
+  <a href={href} target="_blank" rel="noreferrer" className="hover:underline">
+    {children}
+  </a>
+);
 
 // Lists the default and uploaded OSCAL documents of a scope and lets admins
 // activate, upload and remove them.
@@ -147,6 +156,19 @@ const OscalDocumentsPanel: FunctionComponent<Props> = ({
       </div>
     );
   };
+
+  const renderSourceAndLicense = (document: DefaultOscalDocument) => (
+    <span className="flex flex-row gap-2">
+      {document.sourceUrl && (
+        <ExternalLink href={document.sourceUrl}>Source</ExternalLink>
+      )}
+      {document.license && (
+        <ExternalLink href={document.license.url}>
+          {document.license.name}
+        </ExternalLink>
+      )}
+    </span>
+  );
 
   const renderAction = (
     entry: OscalDocumentEntry | undefined,
@@ -223,7 +245,12 @@ const OscalDocumentsPanel: FunctionComponent<Props> = ({
                 subtitle={`${capitalize(documentLabel)} · ${d.publisher}`}
                 description={d.description}
                 action={renderAction(entry, d.name, d)}
-                footer={renderStatus(entry)}
+                footer={
+                  <div className="flex flex-row items-center justify-between gap-2">
+                    {renderStatus(entry)}
+                    {renderSourceAndLicense(d)}
+                  </div>
+                }
               />
             );
           })}

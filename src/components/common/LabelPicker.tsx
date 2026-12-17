@@ -44,6 +44,8 @@ const LabelPicker: FunctionComponent<Props> = ({
 
   const toggle = (labelID: string) => onChange(xor(value, [labelID]));
 
+  const hasRule = (label: Label) => Boolean(label.celExpression);
+
   return (
     <div className="flex flex-wrap items-center gap-1">
       {selected.map((label) => (
@@ -51,7 +53,7 @@ const LabelPicker: FunctionComponent<Props> = ({
           key={label.id}
           label={label.label}
           backgroundColor={label.backgroundColor}
-          onRemove={() => toggle(label.id)}
+          onRemove={hasRule(label) ? undefined : () => toggle(label.id)}
         />
       ))}
       <Popover open={open} onOpenChange={setOpen} modal>
@@ -79,6 +81,7 @@ const LabelPicker: FunctionComponent<Props> = ({
                     value={label.id}
                     keywords={[label.label, label.description]}
                     onSelect={() => toggle(label.id)}
+                    disabled={hasRule(label)}
                     className="items-start gap-2"
                   >
                     <Check
@@ -97,6 +100,11 @@ const LabelPicker: FunctionComponent<Props> = ({
                       {label.description && (
                         <div className="truncate text-xs text-muted-foreground">
                           {label.description}
+                        </div>
+                      )}
+                      {hasRule(label) && (
+                        <div className="truncate text-xs text-muted-foreground">
+                          Set automatically by its rule
                         </div>
                       )}
                     </div>

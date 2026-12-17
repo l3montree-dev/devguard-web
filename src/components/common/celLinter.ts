@@ -882,6 +882,39 @@ export const TICKET_RANGE_COMPLETIONS: CelField[] = [
   ...SEMVER_COMPLETIONS,
 ];
 
+// Mirrors models.Artifact.ToCELMap() (devguard/database/models/artifact_model.go).
+const ARTIFACT_FIELDS: CelField[] = [
+  {
+    label: "name",
+    type: "property",
+    detail: "string",
+    info: 'The artifact name, e.g. "pkg:oci/devguard"',
+  },
+];
+
+// Mirrors celrules.artifactLabelCelEnv (devguard/celrules/artifact_label_rules.go).
+export const ARTIFACT_LABEL_COMPLETIONS: CelField[] = [
+  {
+    label: "artifact",
+    type: "variable",
+    detail: "map",
+    info: "The artifact being evaluated - return true to attach the label",
+    fields: ARTIFACT_FIELDS,
+  },
+  {
+    label: "ref",
+    type: "variable",
+    detail: "map",
+    info: "The branch or tag of the artifact",
+    fields: REF_FIELDS,
+  },
+  OTHER_REFS_COMPLETION,
+  NOW_COMPLETION,
+  TIMESTAMP_COMPLETION,
+  DURATION_COMPLETION,
+  ...SEMVER_COMPLETIONS,
+];
+
 function propertyPathBefore(text: string, pos: number): string[] {
   let i = pos;
   const parts: string[] = [];
@@ -979,6 +1012,10 @@ export function createCelCompletionSource(completions: CelField[]) {
 
 export const celCompletionSource =
   createCelCompletionSource(VEX_RULE_COMPLETIONS);
+
+export const artifactLabelCelCompletionSource = createCelCompletionSource(
+  ARTIFACT_LABEL_COMPLETIONS,
+);
 
 export const assetVersionCelCompletionSource = createCelCompletionSource(
   ASSET_VERSION_COMPLETIONS,

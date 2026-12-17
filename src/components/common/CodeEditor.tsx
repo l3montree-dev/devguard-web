@@ -22,7 +22,9 @@ import { keymap, placeholder as placeholderExtension } from "@codemirror/view";
 import { indentWithTab } from "@codemirror/commands";
 import { cn } from "@/lib/utils";
 import {
+  ARTIFACT_LABEL_COMPLETIONS,
   ASSET_VERSION_COMPLETIONS,
+  artifactLabelCelCompletionSource,
   assetVersionCelCompletionSource,
   celCompletionSource,
   celParseLinter,
@@ -115,6 +117,11 @@ const languageExtensions = {
     StreamLanguage.define(javascript),
     autocompletion({ override: [ticketRangeCelCompletionSource] }),
   ],
+  // CEL evaluated against an artifact and its ref (artifact, ref, otherRefs) - the rule of a label.
+  "cel-artifact-label": [
+    StreamLanguage.define(javascript),
+    autocompletion({ override: [artifactLabelCelCompletionSource] }),
+  ],
 };
 
 const languageLinters: Record<Language, (view: EditorView) => Diagnostic[]> = {
@@ -124,6 +131,7 @@ const languageLinters: Record<Language, (view: EditorView) => Diagnostic[]> = {
   cel: celParseLinter(VEX_RULE_COMPLETIONS),
   "cel-asset-version": celParseLinter(ASSET_VERSION_COMPLETIONS),
   "cel-ticket-range": celParseLinter(TICKET_RANGE_COMPLETIONS),
+  "cel-artifact-label": celParseLinter(ARTIFACT_LABEL_COMPLETIONS),
 };
 
 const CodeEditor = ({

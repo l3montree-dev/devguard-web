@@ -14,7 +14,17 @@ export interface DefaultOscalDocument {
   logo?: string;
   // logos with black parts that must not be inverted, like the federal eagle
   logoNeedsLightBackground?: boolean;
+  sourceUrl?: string;
+  license?: { name: string; url: string };
 }
+
+const BSI_SOURCE_URL =
+  "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek";
+
+const BSI_LICENSE = {
+  name: "CC BY-SA 4.0",
+  url: `${BSI_SOURCE_URL}/blob/main/LICENSE`,
+};
 
 export const DEFAULT_CATALOGS: DefaultOscalDocument[] = [
   {
@@ -22,6 +32,8 @@ export const DEFAULT_CATALOGS: DefaultOscalDocument[] = [
     publisher: "BSI",
     logo: "/assets/bsi.svg",
     logoNeedsLightBackground: true,
+    sourceUrl: BSI_SOURCE_URL,
+    license: BSI_LICENSE,
     description:
       "The modernised IT-Grundschutz of the German Federal Office for Information Security as a machine-readable catalog.",
     url: "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/685defc38c3ecbe5534bee922244c4b105c7d218/control_layer/Grundschutz%2B%2B/Grundschutz%2B%2B-resolved_catalog.json",
@@ -31,6 +43,8 @@ export const DEFAULT_CATALOGS: DefaultOscalDocument[] = [
     publisher: "BSI",
     logo: "/assets/bsi.svg",
     logoNeedsLightBackground: true,
+    sourceUrl: BSI_SOURCE_URL,
+    license: BSI_LICENSE,
     description: "Requirements of the BSI for risk management.",
     url: "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/13f3b11dbd5c6947155abc8bcc14877749542f2c/control_layer/Risikomanagement/BSI-Anforderungen-zum-Risikomanagement-catalog.json",
   },
@@ -39,6 +53,8 @@ export const DEFAULT_CATALOGS: DefaultOscalDocument[] = [
     publisher: "BSI",
     logo: "/assets/bsi.svg",
     logoNeedsLightBackground: true,
+    sourceUrl: BSI_SOURCE_URL,
+    license: BSI_LICENSE,
     description: "Requirements of the BSI for supply chain security.",
     url: "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/13f3b11dbd5c6947155abc8bcc14877749542f2c/control_layer/Lieferkettensicherheit/Lieferkettensicherheit-resolved_catalog.json",
   },
