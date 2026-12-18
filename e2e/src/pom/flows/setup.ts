@@ -1,7 +1,9 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import fs from "fs";
+import path from "path";
 import { RepoFlow } from "./repo";
 import { clickNavDropdownItem } from "../../utils";
 
@@ -49,7 +51,29 @@ export class SetupFlow {
       .waitFor({ state: "visible" });
   }
 
-  async uploadVEX(inputFile: string) {
+  // A CycloneDX VEX states about its metadata component, and its rules only
+  // apply to an asset whose artifact is that product. The fixture names a fixed
+  // product, so retarget it to the default artifact of the current asset.
+  async uploadVEXForCurrentAsset(inputFile: string) {
+    const [, organizationSlug, , projectSlug, , assetSlug] = new URL(
+      this.page.url(),
+    ).pathname.split("/");
+    const artifactPurl = `pkg:devguard/${organizationSlug}/${projectSlug}/${assetSlug}`;
+    const vex = JSON.parse(fs.readFileSync(inputFile, "utf-8"));
+    vex.metadata.component = {
+      ...vex.metadata.component,
+      "bom-ref": artifactPurl,
+      name: artifactPurl,
+      purl: artifactPurl,
+    };
+    await this.uploadVEX({
+      name: path.basename(inputFile),
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(vex)),
+    });
+  }
+
+  async uploadVEX(inputFile: Parameters<Locator["setInputFiles"]>[0]) {
     await clickNavDropdownItem(
       this.page,
       "nav-asset-dependencies",
