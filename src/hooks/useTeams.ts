@@ -46,6 +46,7 @@ export const useTeamRows = (scope: TeamScope) => {
       name: t.name,
       role: t.role,
       isTeam: true,
+      inherited: t.inherited,
     })),
     isTeam: (id: string) => teamIds.has(id),
     changeRole: async (id: string, role: UserRole.Admin | UserRole.Member) => {

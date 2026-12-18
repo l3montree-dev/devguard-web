@@ -8,7 +8,6 @@ import { toast } from "@/lib/toast";
 import { ApiError } from "@/services/apiClient";
 import type { Team, TeamRequest } from "@/services/teamService";
 import { createTeam, updateTeam } from "@/services/teamService";
-import { classNames } from "@/utils/common";
 import { useState, type FunctionComponent, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -26,9 +25,9 @@ import {
   FormField,
   FormItem,
   FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 
 interface Props {
   Trigger: ReactNode;
@@ -81,64 +80,55 @@ const TeamDialog: FunctionComponent<Props> = ({ Trigger, onSuccess, team }) => {
       <DialogTrigger asChild>{Trigger}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{team ? "Edit team" : "New team"}</DialogTitle>
+          <DialogTitle>{team ? "Edit team" : "Create new Team"}</DialogTitle>
           <DialogDescription>
             After creating a team you can add members to it and give it access
-            to projects and repositories.
+            to groups and repositories.
           </DialogDescription>
         </DialogHeader>
+        <hr />
         <Form {...form}>
           <form
-            className="flex flex-col gap-4"
+            className="space-y-8"
             onSubmit={form.handleSubmit(handleSubmit)}
           >
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Name</FormLabel>
-                  <FormControl>
-                    <Input required maxLength={nameMaxLength} {...field} />
-                  </FormControl>
-                  <p
-                    className={classNames(
-                      "m-1 text-right text-xs",
-                      field.value.length > nameMaxLength
-                        ? "text-destructive"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    {field.value.length} / {nameMaxLength}
-                  </p>
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description (optional)</FormLabel>
-                  <FormControl>
-                    <Textarea {...field} />
-                  </FormControl>
-                  <p
-                    className={classNames(
-                      "m-1 text-right text-xs",
-                      field.value.length > descriptionMaxLength
-                        ? "text-destructive"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    {field.value.length} / {descriptionMaxLength}
-                  </p>
-                </FormItem>
-              )}
-            />
+            <div className="mt-4 flex flex-col gap-6">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input
+                        required
+                        maxLength={nameMaxLength}
+                        type="text"
+                        autoFocus
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Input maxLength={descriptionMaxLength} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <div className="flex justify-end">
-              <Button type="submit" disabled={form.formState.isSubmitting}>
-                {team ? "Save" : "Add"} team
+              <Button type="submit" isSubmitting={form.formState.isSubmitting}>
+                {team ? "Save" : "Create"}
               </Button>
             </div>
           </form>
