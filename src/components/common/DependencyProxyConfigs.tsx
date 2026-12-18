@@ -22,45 +22,10 @@ import { DocDrawer } from "./DocDrawer";
 import { DelayedDownloadButton } from "./DelayedDownloadButton";
 import { ClockIcon, DownloadIcon } from "lucide-react";
 
-const rulesPlaceholder = `# Available fields: pkg.name, pkg.version, pkg.purl, pkg.registry, pkg.releasedAt,
-# pkg.ecosystem (npm, go, pypi, maven, composer, deb, apk, oci)
-# npm only: pkg.publisher.name, pkg.publisher.changedSinceLastVersion
-# has() checks whether a field exists. Without it, a rule on a missing field
-# fails and the package is blocked. Quote expressions that start with !.
-#
-# Examples:
-# rules:
-#   - name: min-release-age
-#     action: deny
-#     # OCI images have no release time to check here
-#     expr: pkg.ecosystem != "oci" && now() - timestamp(pkg.releasedAt) < duration("120h")
-#   - name: allow-lodash
-#     action: allow
-#     expr: pkg.name == "lodash"
-#   - name: block-scope
-#     action: deny
-#     expr: pkg.name.startsWith("@evil-scope/")
-#
-# registries:
-#   npm:
-#     # packages of these scopes are loaded from this registry.
-#     # Quote the scopes, YAML does not allow a plain @ at the start of a value.
-#     - url: https://npm.example.com
-#       scopes: ["@example", "@example-internal"]
-#       # optional - $npm_token references a secret of this organization, project or repository
-#       auth:
-#         type: token
-#         token: $npm_token
-#     # an entry without scopes is the fallback for all other packages
-#     - url: https://nexus.example.com/repository/npm/
-#   deb:
-#     url: https://deb.example.com
-#     # optional - the key(s) the upstream Release is signed with.
-#     # Paste several armored key blocks one after another.
-#     keyring: |
-#       -----BEGIN PGP PUBLIC KEY BLOCK-----
-#       ...
-#       -----END PGP PUBLIC KEY BLOCK-----`;
+const rulesPreset = `rules: []
+
+registries: {}
+`;
 
 const exampleRules = [
   {
@@ -128,6 +93,16 @@ const exampleRules = [
         type: basic-auth
         username: ci-user
         password: $nexus_password`,
+  },
+  {
+    label: "Debian registry with signing keyring",
+    rule: `registries:
+  deb:
+    url: https://deb.example.com
+    keyring: |
+      -----BEGIN PGP PUBLIC KEY BLOCK-----
+      ...
+      -----END PGP PUBLIC KEY BLOCK-----`,
   },
 ];
 
@@ -542,10 +517,15 @@ const DependencyProxyConfigs = ({ scope, forceVertical }: Props) => {
 
   useEffect(() => {
     if (data !== undefined && initializedForScope.current !== scopeKey) {
-      setRulesText(data ?? "");
+      setRulesText(data ?? rulesPreset);
       initializedForScope.current = scopeKey;
+      if (data === null) {
+        saveConfig(rulesPreset).catch(() =>
+          toast.error("Failed to save default dependency proxy settings"),
+        );
+      }
     }
-  }, [data, scopeKey]);
+  }, [data, scopeKey, saveConfig]);
 
   const handleEditorValidation = (
     isValid: boolean,
@@ -676,7 +656,6 @@ const DependencyProxyConfigs = ({ scope, forceVertical }: Props) => {
                 value={rulesText}
                 language="yaml"
                 label="YAML"
-                placeholder={rulesPlaceholder}
                 onChange={setRulesText}
                 onValidation={handleEditorValidation}
                 onSave={
