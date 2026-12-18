@@ -99,12 +99,12 @@ export function AffectedBranchesTags({
       }));
     }
     return Object.entries(data)
+      .filter(([refName]) => refByName[refName]?.type === type)
       .map(([refName, dist]) => ({
         refName,
         refSlug: refByName[refName].slug,
         dist,
       }))
-      .filter(({ refName }) => refByName[refName]?.type === type)
       .toSorted(
         (a, b) =>
           b.dist.critical - a.dist.critical ||
