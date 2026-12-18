@@ -11,7 +11,7 @@ rec {
     targetPkgs.glibc
     targetPkgs.stdenv.cc.cc.lib
   ];
-  nodeVersion = "26.15.0";
+  nodeVersion = "26.15.1";
   common = {
     installPhase = ''
       mkdir -p $out
@@ -49,7 +49,7 @@ rec {
     name = "nodejs-${nodeVersion}-darwin-arm64";
     src = pkgs.fetchurl {
       url = "https://nodejs.org/dist/v${nodeVersion}/node-v${nodeVersion}-darwin-arm64.tar.gz";
-      sha256 = "sha256-beYi3hCtG9ZqJdbV2c7wmq/JuZhaeeg9+g1S8Mk75AY=";
+      sha256 = "sha256-YXNrZRmtzDFCq6Wnz/4HY811D5a1iifqTJXxCdn+ZRU=";
     };
     inherit (common) installPhase;
   };
@@ -58,7 +58,7 @@ rec {
     name = "nodejs-${nodeVersion}-linux-arm64";
     src = pkgs.fetchurl {
       url = "https://nodejs.org/dist/v${nodeVersion}/node-v${nodeVersion}-linux-arm64.tar.gz";
-      sha256 = "sha256-f+6DmyrE5fHtTPVsLkhLMX6cqOBreCn6ELpGWpglHmc=";
+      sha256 = "sha256-RFy+IPjdEG2r1HDIG8sPd1hoTayB3Cto3/y4r23pJ7U=";
     };
     targetPkgs = pkgsLinuxArm64;
     interpreter = "${pkgsLinuxArm64.glibc}/lib/ld-linux-aarch64.so.1";
@@ -68,7 +68,7 @@ rec {
     name = "nodejs-${nodeVersion}-linux-x64";
     src = pkgs.fetchurl {
       url = "https://nodejs.org/dist/v${nodeVersion}/node-v${nodeVersion}-linux-x64.tar.gz";
-      sha256 = "sha256-pTH1wIFWgoUGyw2wKe8O1MRBFIKilhdjvLFAj/LbwMA=";
+      sha256 = "sha256-GGa05aARbgBs3/1AwymAQpdgYTQG3xj6XokA79CmYs0=";
     };
     targetPkgs = pkgsLinuxAmd64;
     interpreter = "${pkgsLinuxAmd64.glibc}/lib/ld-linux-x86-64.so.2";
@@ -78,7 +78,7 @@ rec {
     name = "nodejs-${nodeVersion}-darwin-x64";
     src = pkgs.fetchurl {
       url = "https://nodejs.org/dist/v${nodeVersion}/node-v${nodeVersion}-darwin-x64.tar.gz";
-      sha256 = "sha256-TLe7LUdX8hFZNZWI00CnffMcYFWvSUjgiR3pEEdPfwY=";
+      sha256 = "sha256-4Duu2evfdNmJh7/xM5hNNUZFis5Rf+ZmnG6ZX/DGGjI=";
     };
     inherit (common) installPhase;
   };
