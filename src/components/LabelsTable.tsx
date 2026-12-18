@@ -107,13 +107,16 @@ const LabelsTable: FunctionComponent<Props> = ({ scope }) => {
                       )}
                     >
                       <td className="p-4">
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2">
                           <LabelBadge
                             label={label.label}
                             backgroundColor={label.backgroundColor}
                           />
                           {inheritedFrom && (
-                            <Badge variant="secondary">
+                            <Badge
+                              variant="secondary"
+                              className="shrink-0 whitespace-nowrap"
+                            >
                               Inherited from {inheritedFrom}
                             </Badge>
                           )}

@@ -17,6 +17,8 @@ export type CreateVexRuleRequest =
   components["schemas"]["dtos.CreateVEXRuleRequest"];
 export type TestVexRulesRequest =
   components["schemas"]["dtos.TestVEXRulesRequest"];
+export type AcceptVexRuleRecommendationsRequest =
+  components["schemas"]["dtos.AcceptVEXRuleRecommendationsRequest"];
 
 export const createVexRule = async (
   scope: AssetScope,
@@ -42,6 +44,19 @@ export const acceptVexRuleRecommendation = async (
       `${VEX_RULES}/recommendations/{recommendationId}/accept`,
       { params: { path: { ...scope, recommendationId } } },
     ),
+  );
+
+export const acceptVexRuleRecommendations = async (
+  scope: AssetScope,
+  body: AcceptVexRuleRecommendationsRequest,
+  query: URLSearchParams,
+) =>
+  unwrap(
+    await browserClient.POST(`${VEX_RULES}/recommendations/accept`, {
+      params: { path: scope },
+      body,
+      querySerializer: () => query.toString(),
+    }),
   );
 
 export const testVexRules = async (

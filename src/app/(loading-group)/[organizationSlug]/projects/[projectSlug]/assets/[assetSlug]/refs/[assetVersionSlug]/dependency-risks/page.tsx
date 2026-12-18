@@ -48,6 +48,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { FunctionComponent } from "react";
 import { useCallback, useMemo, useState } from "react";
+import useBulkSelection from "@/hooks/useBulkSelection";
 import { toast } from "@/lib/toast";
 import SbomDownloadModal from "../../../../../../../../../../components/dependencies/SbomDownloadModal";
 import VexDownloadModal from "../../../../../../../../../../components/dependencies/VexDownloadModal";
@@ -112,34 +113,17 @@ const Index: FunctionComponent = () => {
   const [showSBOMModal, setShowSBOMModal] = useState(false);
   const [showVexModal, setShowVexModal] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedVulnIds, setSelectedVulnIds] = useState<Set<string>>(
-    new Set(),
-  );
+  const {
+    ids: selectedVulnIds,
+    toggle: handleToggleVuln,
+    toggleAll: handleToggleAll,
+    deselect: deselectVulns,
+    clear: clearSelectedVulns,
+  } = useBulkSelection();
 
   // Batch action dialog state
   const [acceptDialogOpen, setAcceptDialogOpen] = useState(false);
   const [falsePositiveDialogOpen, setFalsePositiveDialogOpen] = useState(false);
-
-  const handleToggleVuln = useCallback((id: string) => {
-    setSelectedVulnIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
-  }, []);
-
-  const handleToggleAll = useCallback((ids: string[]) => {
-    setSelectedVulnIds((prev) => {
-      const allSelected = ids.every((id) => prev.has(id));
-      const next = new Set(prev);
-      ids.forEach((id) => (allSelected ? next.delete(id) : next.add(id)));
-      return next;
-    });
-  }, []);
   const config = useConfig();
   const latestScannerImage = useScannerImage();
 
@@ -263,12 +247,7 @@ const Index: FunctionComponent = () => {
             mechanicalJustification: params.mechanicalJustification ?? "",
           } as never);
 
-          // clear selection for the affected IDs
-          setSelectedVulnIds((prev) => {
-            const next = new Set(prev);
-            params.vulnIds.forEach((id) => next.delete(id));
-            return next;
-          });
+          deselectVulns(params.vulnIds);
 
           // SWR will revalidate (revalidate: true), so returning undefined is fine
           return undefined;
@@ -280,7 +259,7 @@ const Index: FunctionComponent = () => {
         },
       );
     },
-    [vulnScope, mutateVulns, vulns],
+    [vulnScope, mutateVulns, vulns, deselectVulns],
   );
 
   const handleSearch = useDebouncedQuerySearch();
@@ -723,7 +702,7 @@ const Index: FunctionComponent = () => {
                               )}
                               <Button
                                 variant="ghost"
-                                onClick={() => setSelectedVulnIds(new Set())}
+                                onClick={clearSelectedVulns}
                               >
                                 Clear
                               </Button>

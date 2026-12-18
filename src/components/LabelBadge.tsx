@@ -17,7 +17,10 @@ const LabelBadge: FunctionComponent<Props> = ({
   backgroundColor,
   onRemove,
 }) => (
-  <Badge className="gap-1" style={labelStyle(backgroundColor)}>
+  <Badge
+    className="shrink-0 gap-1 whitespace-nowrap"
+    style={labelStyle(backgroundColor)}
+  >
     {label}
     {onRemove && (
       <button

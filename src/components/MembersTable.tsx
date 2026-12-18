@@ -47,6 +47,7 @@ interface Props {
     avatarUrl?: string;
     role?: string;
     isTeam?: boolean;
+    inheritedRole?: string;
   }>;
   onRemoveMember: (id: string) => void;
   onChangeMemberRole: (
@@ -85,6 +86,14 @@ const MembersTable: FunctionComponent<Props> = ({
                   !(m.id.startsWith("gitlab") || m.id.startsWith("github")),
               )
               .map((m, i, arr) => {
+                const canMakeAdmin = m.role === UserRole.Member;
+                const canMakeMember =
+                  m.role === UserRole.Admin &&
+                  (!m.inheritedRole || m.inheritedRole === UserRole.Member);
+                const canRemove = !m.inheritedRole;
+                const canManageTeam = Boolean(m.isTeam) && isOrgAdmin;
+                const hasActions =
+                  canMakeAdmin || canMakeMember || canRemove || canManageTeam;
                 return (
                   <tr
                     className={classNames(
@@ -120,6 +129,14 @@ const MembersTable: FunctionComponent<Props> = ({
                         {currentUser?.id === m.id && (
                           <Badge variant="default">It&apos;s you</Badge>
                         )}
+                        {m.inheritedRole && m.inheritedRole === m.role && (
+                          <Badge
+                            variant="secondary"
+                            title="This role is inherited from the organization or a parent project and can only be changed there"
+                          >
+                            Inherited
+                          </Badge>
+                        )}
                       </div>
                     </td>
                     <td className="p-4 capitalize">
@@ -129,7 +146,8 @@ const MembersTable: FunctionComponent<Props> = ({
                     </td>
                     <td className="p-4 text-right">
                       {currentUser?.id === m.id ||
-                      !allowedActionsCheck(currentUserRole, m.role) ? (
+                      !allowedActionsCheck(currentUserRole, m.role) ||
+                      !hasActions ? (
                         <span className="text-muted-foreground">
                           No actions
                         </span>
@@ -145,7 +163,7 @@ const MembersTable: FunctionComponent<Props> = ({
                             <EllipsisVerticalIcon className="h-5 w-5" />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent>
-                            {m.role === UserRole.Member && (
+                            {canMakeAdmin && (
                               <DropdownMenuItem
                                 className="cursor-pointer"
                                 data-testid="make-user-admin"
@@ -157,7 +175,7 @@ const MembersTable: FunctionComponent<Props> = ({
                               </DropdownMenuItem>
                             )}
 
-                            {m.role === UserRole.Admin && (
+                            {canMakeMember && (
                               <DropdownMenuItem
                                 className="cursor-pointer"
                                 onClick={() =>
@@ -168,8 +186,11 @@ const MembersTable: FunctionComponent<Props> = ({
                               </DropdownMenuItem>
                             )}
 
-                            <DropdownMenuSeparator />
-                            {m.isTeam && isOrgAdmin && (
+                            {(canMakeAdmin || canMakeMember) &&
+                              (canManageTeam || canRemove) && (
+                                <DropdownMenuSeparator />
+                              )}
+                            {canManageTeam && (
                               <DropdownMenuItem
                                 className="cursor-pointer"
                                 asChild
@@ -182,12 +203,14 @@ const MembersTable: FunctionComponent<Props> = ({
                                 </Link>
                               </DropdownMenuItem>
                             )}
-                            <DropdownMenuItem
-                              className="cursor-pointer"
-                              onClick={() => onRemoveMember(m.id)}
-                            >
-                              Remove
-                            </DropdownMenuItem>
+                            {canRemove && (
+                              <DropdownMenuItem
+                                className="cursor-pointer"
+                                onClick={() => onRemoveMember(m.id)}
+                              >
+                                Remove
+                              </DropdownMenuItem>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       )}

@@ -16,15 +16,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AddVexRuleDialog from "@/components/vex-rules/AddVexRuleDialog";
 import CelPlayground from "@/components/vex-rules/CelPlayground";
+import Link from "next/link";
+import { ChevronLeftIcon } from "lucide-react";
 import VexExportDialog from "@/components/vex-rules/VexExportDialog";
-import VexRuleRecommendationsTable from "@/components/vex-rules/VexRuleRecommendationsTable";
+import VexRuleRecommendationsByPackageTable from "@/components/vex-rules/VexRuleRecommendationsByPackageTable";
 import VexRulesTable from "@/components/vex-rules/VexRulesTable";
 import VexSourcesBrowser from "@/components/vex-rules/VexSourcesBrowser";
-import {
-  isVexSourceType,
-  type VexRuleState,
-  type VexSource,
-} from "@/types/view/vexRules";
 import VexUploadModal from "@/components/vex-rules/VexUploadModal";
 import useDebouncedQuerySearch from "@/hooks/useDebouncedQuerySearch";
 import useDecodedParams from "@/hooks/useDecodedParams";
@@ -33,15 +30,18 @@ import useRouterQuery from "@/hooks/useRouterQuery";
 import { toast } from "@/lib/toast";
 import { uploadVex } from "@/services/scanUploadService";
 import {
+  useVexDatasets,
   useVexRuleSources,
-  useVexRules,
-  useVexSources,
+  useVexRulePackages,
+  vexRulePackagesPath,
+  vexRuleRecommendationPackagesPath,
 } from "@/hooks/useVexRules";
 import { buildFilterSearchParams } from "@/utils/url";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState, type FunctionComponent } from "react";
-import useVexRuleRecommendations from "@/hooks/useVexRuleRecommendations";
+import useCreateRuleFromRecommendation from "@/hooks/useCreateRuleFromRecommendation";
 import { useActiveAsset } from "@/hooks/useActiveAsset";
+import { isMember, useCurrentUserRole } from "@/hooks/useUserRole";
 
 const recommendationFilterOptions = [
   {
@@ -83,7 +83,7 @@ const filterOptions = [
   },
   {
     label: "CVE ID",
-    value: "cveId",
+    value: "vulnerability",
     operators: [
       { value: "ilike", label: "contains" },
       { value: "is" },
@@ -143,21 +143,9 @@ const VexRulesPage: FunctionComponent = () => {
     [],
   );
 
-  // the sources are tiles, there is no paging
-  const allSourcesQuery = useMemo(
-    () => new URLSearchParams({ page: "1", pageSize: "100" }),
-    [],
-  );
-
   const rulesQuery = new URLSearchParams(
     activeTab === "rules" ? query : defaultQuery,
   );
-
-  const handleRuleStateChange = (state: VexRuleState) =>
-    pushQuery({
-      state: state === "enabled" ? undefined : state,
-      page: undefined,
-    });
 
   const recommendationsQuery =
     activeTab === "recommendations" ? query : defaultQuery;
@@ -167,8 +155,7 @@ const VexRulesPage: FunctionComponent = () => {
     error,
     isLoading,
     mutate,
-  } = useVexRules(scope, rulesQuery);
-  const vexRules = vexRulesResponse?.data ?? [];
+  } = useVexRulePackages(vexRulePackagesPath(scope), rulesQuery);
 
   const handleVexUpload = async (params: { file: File }) => {
     try {
@@ -189,55 +176,53 @@ const VexRulesPage: FunctionComponent = () => {
     refreshSources();
   };
 
+  const canSeeRecommendations = isMember(useCurrentUserRole());
+  const {
+    data: recommendationsResponse,
+    isLoading: isRecommendationsLoading,
+    mutate: mutateRecommendations,
+  } = useVexRulePackages(
+    canSeeRecommendations ? vexRuleRecommendationPackagesPath(scope) : null,
+    recommendationsQuery,
+  );
+
+  const refreshRules = () => {
+    mutate();
+    mutateRecommendations();
+  };
+
   const {
     setRulePrefill,
-    canSeeRecommendations,
     addRuleDialogOpen,
     rulePrefill,
-    recommendationsResponse,
-    isRecommendationsLoading,
-    mutateRecommendations,
     setAddRuleDialogOpen,
     createRuleFromRecommendation,
-  } = useVexRuleRecommendations(recommendationsQuery, () => mutate());
+    acceptRecommendations,
+  } = useCreateRuleFromRecommendation(refreshRules);
 
   const openCreateDialog = (celExpression?: string) => {
     setRulePrefill(celExpression ? { celExpression } : undefined);
     setAddRuleDialogOpen(true);
   };
 
-  const {
-    data: vexSourcesResponse,
-    isLoading: isVexSourcesLoading,
-    mutate: mutateVexSources,
-  } = useVexSources(scope, allSourcesQuery);
+  const { data: datasets, mutate: mutateDatasets } = useVexDatasets(
+    canSeeRecommendations ? scope : null,
+  );
   const { mutate: mutateRuleSources } = useVexRuleSources(scope);
+  // instance datasets are no sources of this asset
+  const assetSourceCount =
+    datasets?.filter((dataset) => dataset.kind !== "instance").length ?? 0;
 
   const refreshSources = () => {
-    mutateVexSources();
+    mutateDatasets();
     mutateRuleSources();
     mutate();
   };
-
-  // The API already excludes references of type "unknown", so every returned
-  // reference is a VEX source. This only narrows the type - it must not drop
-  // rows, or `total` would no longer match the tab badge and the pagination.
-  const vexSources = useMemo(
-    () =>
-      vexSourcesResponse && {
-        ...vexSourcesResponse,
-        data: vexSourcesResponse.data.filter((ref): ref is VexSource =>
-          isVexSourceType(ref.type),
-        ),
-      },
-    [vexSourcesResponse],
-  );
 
   const handleTabChange = (tab: string) => {
     const reset: Record<string, undefined> = {
       search: undefined,
       page: undefined,
-      state: undefined,
     };
     searchParams?.forEach((_, key) => {
       if (key.startsWith("filterQuery[") || key.startsWith("sort["))
@@ -303,13 +288,9 @@ const VexRulesPage: FunctionComponent = () => {
             docsUrl="https://docs.devguard.org/explanations/compliance/csaf-vex-explained/"
           />
         </div>
-
-        <AuthGuard require="member">
-          <CelPlayground scope={scope} onCreateRule={openCreateDialog} />
-        </AuthGuard>
       </Section>
 
-      <Section forceVertical className="mb-6 border-t pt-6">
+      <Section forceVertical className="mb-6">
         <Tabs value={activeTab}>
           <TabsList>
             <TabsTrigger
@@ -317,7 +298,7 @@ const VexRulesPage: FunctionComponent = () => {
               onClick={() => handleTabChange("rules")}
               value="rules"
             >
-              VEX rules
+              Your VEX rules
               {!!vexRulesResponse?.total && (
                 <Badge variant="secondary" className="ml-2 font-medium">
                   {vexRulesResponse.total}
@@ -325,34 +306,43 @@ const VexRulesPage: FunctionComponent = () => {
               )}
             </TabsTrigger>
             {canSeeRecommendations && (
-              <TabsTrigger
-                data-testid="vex-rules-tab-recommendations"
-                onClick={() => handleTabChange("recommendations")}
-                value="recommendations"
-              >
-                Recommendations
-                {!!recommendationsResponse?.total && (
-                  <Badge variant="secondary" className="ml-2 font-medium">
-                    {recommendationsResponse.total}
-                  </Badge>
-                )}
-              </TabsTrigger>
+              <>
+                <ChevronLeftIcon className="mx-1 h-4 w-4 shrink-0 text-muted-foreground" />
+                <TabsTrigger
+                  data-testid="vex-rules-tab-recommendations"
+                  onClick={() => handleTabChange("recommendations")}
+                  value="recommendations"
+                >
+                  Recommendations
+                  {!!recommendationsResponse?.total && (
+                    <Badge variant="secondary" className="ml-2 font-medium">
+                      {recommendationsResponse.total}
+                    </Badge>
+                  )}
+                </TabsTrigger>
+              </>
             )}
+            <ChevronLeftIcon className="mx-1 h-4 w-4 shrink-0 text-muted-foreground" />
             <TabsTrigger
               data-testid="vex-rules-tab-sources"
               onClick={() => handleTabChange("sources")}
               value="sources"
             >
               Sources
-              {!!vexSources?.total && (
+              {!!assetSourceCount && (
                 <Badge variant="secondary" className="ml-2 font-medium">
-                  {vexSources.total}
+                  {assetSourceCount}
                 </Badge>
               )}
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="rules" className="mt-4">
+            <AuthGuard require="member">
+              <div className="mb-6">
+                <CelPlayground scope={scope} onCreateRule={openCreateDialog} />
+              </div>
+            </AuthGuard>
             <div className="mb-4 flex flex-row items-start gap-2">
               <Filter
                 options={filterOptions}
@@ -363,25 +353,20 @@ const VexRulesPage: FunctionComponent = () => {
                   onChange: handleSearch,
                   defaultValue: searchParams?.get("search") ?? "",
                   placeholder:
-                    "Search VEX rules by title, justification, or CVE ID...",
+                    "Search VEX rules by package, title, justification, or CVE ID...",
                 }}
               />
             </div>
-            {vexRules.length === 0 ? (
+            {vexRulesResponse?.data.length === 0 ? (
               <EmptyParty
                 title="No VEX rules found."
                 description="VEX rules define how vulnerabilities are handled based on their context. Try an expression in the playground above to create your first rule, or sync one from an upstream source."
               />
             ) : (
               <VexRulesTable
-                rules={
-                  vexRulesResponse ?? {
-                    data: [],
-                    total: 0,
-                    page: 1,
-                    pageSize: 25,
-                  }
-                }
+                packages={vexRulesResponse}
+                path={vexRulePackagesPath(scope)}
+                query={rulesQuery}
                 scope={scope}
                 isLoading={isLoading}
                 onMutate={() => mutate()}
@@ -395,9 +380,14 @@ const VexRulesPage: FunctionComponent = () => {
                 VEX datasets and other users of DevGuard assessed
                 vulnerabilities that are found in your repository already.
                 Recommendations reaching the confidence threshold of this
-                repository are applied automatically, you can change it in the
-                repository settings. All others are only applied once you accept
-                them.
+                repository are applied automatically, you can change it in the{" "}
+                <Link
+                  href={`/${organizationSlug}/projects/${projectSlug}/assets/${assetSlug}/settings/vulnerability-management`}
+                  className="text-link hover:underline"
+                >
+                  repository settings
+                </Link>
+                . All others are only applied once you accept them.
               </p>
               <div className="mb-4 flex flex-row gap-2">
                 <Filter
@@ -420,17 +410,15 @@ const VexRulesPage: FunctionComponent = () => {
                   description="Recommendations appear once other DevGuard users or VEX datasets have assessed vulnerabilities that also show up in this repository."
                 />
               ) : (
-                <VexRuleRecommendationsTable
-                  recommendations={
-                    recommendationsResponse ?? {
-                      data: [],
-                      total: 0,
-                      page: 1,
-                      pageSize: 25,
-                    }
-                  }
+                <VexRuleRecommendationsByPackageTable
+                  packages={recommendationsResponse}
+                  path={vexRuleRecommendationPackagesPath(scope)}
+                  query={recommendationsQuery}
                   isLoading={isRecommendationsLoading}
                   onCreateRule={createRuleFromRecommendation}
+                  onAcceptRecommendations={(body) =>
+                    acceptRecommendations(body, recommendationsQuery)
+                  }
                 />
               )}
             </TabsContent>
@@ -439,8 +427,6 @@ const VexRulesPage: FunctionComponent = () => {
           <TabsContent value="sources" className="mt-4">
             <VexSourcesBrowser
               scope={scope}
-              sources={vexSources?.data ?? []}
-              isSourcesLoading={isVexSourcesLoading}
               onSourcesChanged={refreshSources}
               onAddSource={() => setUploadDialogOpen(true)}
               showDatasets={canSeeRecommendations}
@@ -459,10 +445,7 @@ const VexRulesPage: FunctionComponent = () => {
         open={addRuleDialogOpen}
         onOpenChange={setAddRuleDialogOpen}
         scope={scope}
-        onCreated={() => {
-          mutate();
-          mutateRecommendations();
-        }}
+        onCreated={refreshRules}
         prefill={rulePrefill}
       />
       <VexExportDialog
