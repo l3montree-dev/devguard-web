@@ -14,13 +14,13 @@ import {
 
 import { inviteOrgMember } from "@/services/organizationService";
 import type { InviteRequest } from "@/types/dto";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "@/lib/toast";
 import Callout from "./common/Callout";
 import { Button } from "./ui/button";
 import { Form, FormItem, FormLabel } from "./ui/form";
 import { Input } from "./ui/input";
-import { useActiveOrg } from "@/hooks/useActiveOrg";
+import { usePatchOrgContext } from "@/hooks/usePatchOrgContext";
 import InlineCopy from "./common/InlineCopy";
 import { truncateMiddle } from "@/utils/common";
 
@@ -31,9 +31,10 @@ interface Props {
 
 const MemberDialog: FunctionComponent<Props> = ({ isOpen, onOpenChange }) => {
   const form = useForm<InviteRequest>();
+  const email = useWatch({ control: form.control, name: "email" });
   const [invitationCode, setInvitationCode] = useState<string | null>(null);
 
-  const activeOrg = useActiveOrg();
+  const [activeOrg, patchOrg] = usePatchOrgContext();
 
   const handleInvite = async (data: InviteRequest) => {
     let invitation;
@@ -48,7 +49,10 @@ const MemberDialog: FunctionComponent<Props> = ({ isOpen, onOpenChange }) => {
       return;
     }
 
-    const { code } = invitation as { code: string };
+    const { code, ...invitedMember } = invitation;
+    patchOrg({
+      invitedMembers: [...(activeOrg.invitedMembers ?? []), invitedMember],
+    });
     const url = new URL(window.location.href);
     setInvitationCode(url.origin + "/accept-invitation?code=" + code);
     form.reset();
@@ -85,7 +89,11 @@ const MemberDialog: FunctionComponent<Props> = ({ isOpen, onOpenChange }) => {
             </FormItem>
             <DialogFooter className="mt-4">
               <div className="flex flex-col items-end justify-end gap-2">
-                <Button data-testid="invite-member-button" type="submit">
+                <Button
+                  data-testid="invite-member-button"
+                  type="submit"
+                  disabled={!email}
+                >
                   Invite
                 </Button>
                 {Boolean(invitationCode) && (

@@ -141,7 +141,11 @@ const AssetMemberDialog: FunctionComponent<Props> = ({
         />
         <DialogFooter className="mt-2">
           <div className="flex flex-col items-end justify-end gap-2">
-            <Button onClick={handleInviteSelectedMembers} type="submit">
+            <Button
+              onClick={handleInviteSelectedMembers}
+              type="submit"
+              disabled={selectedMembers.length === 0}
+            >
               Invite
             </Button>
           </div>

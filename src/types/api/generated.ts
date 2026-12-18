@@ -4173,7 +4173,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_database_models.Invitation"];
+            "application/json": components["schemas"]["dtos.InvitationResponse"];
           };
         };
       };
@@ -18220,6 +18220,13 @@ export interface components {
       singleOrganizationMode: boolean;
     };
     "dtos.InstanceUsageStatistics": Record<string, never>;
+    "dtos.InvitationResponse": {
+      code: string;
+      email: string;
+      expiryDate: string;
+      id: string;
+      invitationStatus: components["schemas"]["dtos.InvitationStatus"];
+    };
     /** @enum {string} */
     "dtos.InvitationStatus": "pending" | "expired";
     "dtos.InviteRequest": {
@@ -19042,6 +19049,7 @@ export interface components {
     "dtos.TeamWithRole": {
       description: string;
       id: string;
+      inheritedRole?: string;
       name: string;
       role: string;
     };
@@ -19550,17 +19558,6 @@ export interface components {
        */
       supplyChainId: string;
     };
-    "github_com_l3montree-dev_devguard_database_models.Invitation": {
-      code: string;
-      createdAt: string;
-      /** @description Email is the email address of the user the invitation is for */
-      email: string;
-      id: string;
-      organization?: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Org"];
-      /** @description OrganizationID is the ID of the organization the invitation is for */
-      organizationId: string;
-      updatedAt: string;
-    };
     "github_com_l3montree-dev_devguard_database_models.JiraIntegration": {
       accountId: string;
       createdAt: string;
@@ -19956,6 +19953,26 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
+      | 1
+      | 1000
+      | 1000000
+      | 1000000000
+      | 60000000000
+      | 3600000000000
+      | 1
+      | 1000
+      | 1000000
+      | 1000000000
+      | 60000000000
+      | 3600000000000
+      | 1
+      | 1000
+      | 1000000
+      | 1000000000
+      | 60000000000
+      | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
