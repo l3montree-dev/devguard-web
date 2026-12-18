@@ -1,19 +1,14 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
-import { useState } from "react";
 import useSWR from "swr";
 import { fetcher } from "@/data-fetcher/fetcher";
 import { apiFetch, ApiError } from "@/services/apiClient";
-import { acceptVexRuleRecommendation } from "@/services/vexRuleService";
-import { toast } from "@/lib/toast";
 import type { Paged } from "@/types/view/pagination";
-import type {
-  VexRulePrefill,
-  VexRuleRecommendation,
-} from "@/types/view/vexRules";
+import type { VexRuleRecommendation } from "@/types/view/vexRules";
 import { useCurrentUserRole, isMember } from "./useUserRole";
 import useDecodedParams from "./useDecodedParams";
+import useCreateRuleFromRecommendation from "./useCreateRuleFromRecommendation";
 
 export default function useVexRuleRecommendations(
   recommendationsQuery?: URLSearchParams | null,
@@ -26,8 +21,6 @@ export default function useVexRuleRecommendations(
       assetSlug: string;
       assetVersionSlug: string;
     };
-  const [rulePrefill, setRulePrefill] = useState<VexRulePrefill>();
-  const [addRuleDialogOpen, setAddRuleDialogOpen] = useState(false);
   const currentUserRole = useCurrentUserRole();
   const canSeeRecommendations = isMember(currentUserRole);
   const recommendationsUrl = vexRuleRecommendationsURL({
@@ -47,46 +40,16 @@ export default function useVexRuleRecommendations(
     fetcher,
   );
 
-  // Only a stored recommendation can be accepted, and only accepting it marks
-  // the rule as recommended. A session recommendation goes through the dialog
-  // and becomes a manual rule.
-  const createRuleFromRecommendation = async (
-    recommendation: VexRuleRecommendation,
-  ) => {
-    if (!recommendation.id) {
-      setRulePrefill({
-        celExpression: recommendation.celExpression,
-        justification: recommendation.justification,
-        mechanicalJustification: recommendation.mechanicalJustification,
-        title: recommendation.title,
-      });
-      setAddRuleDialogOpen(true);
-      return;
-    }
-
-    try {
-      await acceptVexRuleRecommendation(
-        { organization: organizationSlug, projectSlug, assetSlug },
-        recommendation.id,
-      );
-    } catch (error) {
-      toast.error("Failed to accept recommendation: " + String(error));
-      return;
-    }
-    toast.success("VEX rule created from recommendation");
+  const createRule = useCreateRuleFromRecommendation(() => {
     mutateRecommendations();
     onRuleCreated?.();
-  };
+  });
 
   return {
-    rulePrefill,
-    setRulePrefill,
-    addRuleDialogOpen,
-    setAddRuleDialogOpen,
+    ...createRule,
     recommendationsResponse,
     isRecommendationsLoading,
     mutateRecommendations,
-    createRuleFromRecommendation,
     canSeeRecommendations,
   };
 }

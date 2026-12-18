@@ -41,6 +41,13 @@ export type VexSourceType = "cyclonedx" | "csaf" | "openvex";
 export const isVexSourceType = (type: string): type is VexSourceType =>
   type === "cyclonedx" || type === "csaf" || type === "openvex";
 
+export type VexRulePackage = S["dtos.VEXRulePackage"];
+
+export interface VexRulesByVulnerability<T> {
+  vulnerability: string;
+  rules: T[];
+}
+
 export interface VexRuleMatchCount {
   // Syntax error of the current expression, or null when it parses.
   syntaxError?: ReturnType<typeof checkCelSyntax>;
@@ -104,15 +111,11 @@ export type VexRuleRecommendation = Omit<
   projectSlug?: string;
 };
 
+export const isStoredRecommendation = (
+  recommendation: VexRuleRecommendation,
+): recommendation is VexRuleRecommendation & { id: string } =>
+  Boolean(recommendation.id);
+
 export type VexDataset = S["dtos.VEXDataset"];
 
 export type VexRuleSource = S["dtos.VEXRuleSource"];
-
-export type DatasetVexRule = Omit<
-  S["dtos.DatasetVEXRule"],
-  "eventType" | "confidence"
-> & {
-  eventType: VexRuleEventType;
-  // missing when the dataset is authoritative about the rule
-  confidence?: number | null;
-};

@@ -5,25 +5,20 @@
 
 import CustomPagination from "@/components/common/CustomPagination";
 import SortingCaret from "@/components/common/SortingCaret";
-import { AsyncButton, Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import useTable, { createAppColumnHelper } from "@/hooks/useTable";
 import type { TableColumnDef } from "@/hooks/useTable";
 import type { Paged } from "@/types/view/pagination";
-import type { VexRuleRecommendation } from "@/types/view/vexRules";
+import {
+  isStoredRecommendation,
+  type VexRuleRecommendation,
+} from "@/types/view/vexRules";
 import { classNames } from "@/utils/common";
 import { flexRender } from "@tanstack/react-table";
 import { useState } from "react";
 import type { FunctionComponent } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import VexRuleRecommendationCard from "./VexRuleRecommendationCard";
-import { VexConfidenceBadge, VexDatasetBadge } from "./VexDatasetBadge";
-import VexRuleResult from "./VexRuleResult";
+import VexRuleRecommendationCells from "./VexRuleRecommendationCells";
+import VexRuleRecommendationDialog from "./VexRuleRecommendationDialog";
 
 interface VexRuleRecommendationsTableProps {
   recommendations: Paged<VexRuleRecommendation>;
@@ -129,76 +124,24 @@ const VexRuleRecommendationsTable: FunctionComponent<
                   ))
                 : table.getRowModel().rows.map((row, index) => {
                     const recommendation = row.original;
-                    // A session recommendation goes straight to the create
-                    // dialog, a stored one is shown first since accepting it
-                    // creates the rule right away.
-                    const opensDialog = !recommendation.id;
                     return (
                       <tr
                         data-testid="vex-rule-recommendation-row"
                         key={row.id}
                         onClick={() =>
-                          opensDialog
-                            ? onCreateRule(recommendation)
-                            : setSelected(recommendation)
+                          isStoredRecommendation(recommendation)
+                            ? setSelected(recommendation)
+                            : onCreateRule(recommendation)
                         }
                         className={classNames(
                           "cursor-pointer border-b transition-colors last:border-0 hover:bg-muted/50",
                           index % 2 !== 0 && "bg-card/50",
                         )}
                       >
-                        <td className="max-w-[420px] p-4">
-                          {recommendation.type === "session" && (
-                            <span className="block text-xs text-muted-foreground">
-                              Created by your organization
-                            </span>
-                          )}
-                          {recommendation.type !== "session" &&
-                            recommendation.source && (
-                              <span className="mb-1 flex flex-row flex-wrap items-center gap-1.5">
-                                <VexDatasetBadge
-                                  dataset={recommendation.source}
-                                />
-                                <VexConfidenceBadge
-                                  confidence={recommendation.confidence}
-                                />
-                              </span>
-                            )}
-                          <span className="block truncate font-medium">
-                            {recommendation.title}
-                          </span>
-                          {recommendation.justification && (
-                            <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                              {recommendation.justification}
-                            </span>
-                          )}
-                        </td>
-                        <td className="p-4">
-                          <VexRuleResult
-                            eventType={recommendation.eventType}
-                            mechanicalJustification={
-                              recommendation.mechanicalJustification
-                            }
-                          />
-                        </td>
-                        <td
-                          className="p-4"
-                          onClick={(e) => !opensDialog && e.stopPropagation()}
-                        >
-                          {opensDialog ? (
-                            <Button size="sm" variant="secondary">
-                              Create rule
-                            </Button>
-                          ) : (
-                            <AsyncButton
-                              size="sm"
-                              variant="secondary"
-                              onClick={() => onCreateRule(recommendation)}
-                            >
-                              Accept
-                            </AsyncButton>
-                          )}
-                        </td>
+                        <VexRuleRecommendationCells
+                          recommendation={recommendation}
+                          onCreateRule={onCreateRule}
+                        />
                       </tr>
                     );
                   })}
@@ -211,25 +154,11 @@ const VexRuleRecommendationsTable: FunctionComponent<
           </div>
         )}
       </div>
-      <Dialog
-        open={selected !== undefined}
-        onOpenChange={(open) => !open && setSelected(undefined)}
-      >
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>VEX rule recommendation</DialogTitle>
-          </DialogHeader>
-          {selected && (
-            <VexRuleRecommendationCard
-              recommendation={selected}
-              onCreateRule={async () => {
-                await onCreateRule(selected);
-                setSelected(undefined);
-              }}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      <VexRuleRecommendationDialog
+        recommendation={selected}
+        onClose={() => setSelected(undefined)}
+        onCreateRule={onCreateRule}
+      />
     </div>
   );
 };

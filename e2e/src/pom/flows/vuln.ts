@@ -26,6 +26,14 @@ export class VulnFlow {
     await editor.fill(text);
   }
 
+  private async expandVexRulePackages() {
+    const packageRows = this.page.getByTestId("vex-rules-package-row");
+    await expect(packageRows.first()).toBeVisible({ timeout: 20_000 });
+    for (const packageRow of await packageRows.all()) {
+      await packageRow.click();
+    }
+  }
+
   async openFirstAffectedComponent() {
     const packageRows = this.page.getByTestId("package-row");
     await expect(packageRows.first()).toBeVisible({ timeout: 180_000 });
@@ -144,8 +152,9 @@ export class VulnFlow {
     await dialog.getByTestId("vex-rule-mark-reopened").click();
     await expect(dialog).toBeHidden({ timeout: 20_000 });
 
+    await this.expandVexRulePackages();
     const reopenRuleRow = this.page
-      .getByTestId("vex-rule-row")
+      .getByTestId("vex-rules-rule-row")
       .filter({ hasText: ruleTitle });
     await expect(reopenRuleRow).toBeVisible({ timeout: 20_000 });
     await reopenRuleRow.click();
@@ -167,7 +176,8 @@ export class VulnFlow {
       "nav-asset-dependencies",
       "nav-asset-vex-rules",
     );
-    const firstRuleRow = this.page.getByTestId("vex-rule-row").first();
+    await this.expandVexRulePackages();
+    const firstRuleRow = this.page.getByTestId("vex-rules-rule-row").first();
     await expect(firstRuleRow).toBeVisible({ timeout: 20_000 });
     await firstRuleRow.click();
 
@@ -204,7 +214,8 @@ export class VulnFlow {
       "nav-asset-vex-rules",
     );
 
-    const firstRuleRow = this.page.getByTestId("vex-rule-row").first();
+    await this.expandVexRulePackages();
+    const firstRuleRow = this.page.getByTestId("vex-rules-rule-row").first();
     await expect(firstRuleRow).toBeVisible({ timeout: 20_000 });
 
     await firstRuleRow.getByRole("button").click();

@@ -154,7 +154,7 @@ export const VexDatasetBadge: FunctionComponent<{
         <Badge
           variant={variant}
           className={classNames(
-            "w-fit cursor-default gap-1 break-normal",
+            "w-fit max-w-full cursor-default gap-1 break-normal",
             className,
           )}
         >
@@ -216,25 +216,6 @@ export const VexConfidenceBadge: FunctionComponent<{
     </Tooltip>
   );
 };
-
-export const VexAuthoritativeBadge: FunctionComponent<{
-  className?: string;
-}> = ({ className }) => (
-  <Tooltip>
-    <TooltipTrigger asChild>
-      <Badge
-        variant="success"
-        className={classNames("w-fit cursor-default break-normal", className)}
-      >
-        Authoritative
-      </Badge>
-    </TooltipTrigger>
-    <TooltipContent className="max-w-xs font-normal">
-      The source states no confidence, as most VEX documents do. Its rules are
-      applied whenever this repository has a confidence threshold set.
-    </TooltipContent>
-  </Tooltip>
-);
 
 export const VexDatasetLegal: FunctionComponent<{
   legal: NonNullable<DatasetLook["legal"]>;
