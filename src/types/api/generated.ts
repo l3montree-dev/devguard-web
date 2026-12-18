@@ -19049,8 +19049,7 @@ export interface components {
     "dtos.TeamWithRole": {
       description: string;
       id: string;
-      /** @description Inherited is true if the team has no direct role but inherits one, e.g. from the (parent) project */
-      inherited: boolean;
+      inheritedRole?: string;
       name: string;
       role: string;
     };
