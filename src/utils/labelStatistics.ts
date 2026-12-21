@@ -8,8 +8,8 @@ export type ArtifactStatistics =
   components["schemas"]["dtos.ArtifactStatistics"];
 export type KnownExploitedVuln =
   components["schemas"]["dtos.KnownExploitedVuln"];
-export type MaliciousPackageInOrg =
-  components["schemas"]["dtos.MaliciousPackageInOrg"];
+export type MaliciousComponent =
+  components["schemas"]["dtos.MaliciousComponent"];
 export type OutdatedArtifact = components["schemas"]["dtos.OutdatedArtifact"];
 type VulnSeverityDistribution =
   components["schemas"]["dtos.VulnSeverityDistribution"];
@@ -152,6 +152,14 @@ export const artifactHref = (
   artifact: RefLocation & { artifactName?: string | null },
 ) =>
   `${refHref(orgSlug, artifact)}?artifact=${encodeURIComponent(artifact.artifactName ?? "")}`;
+
+export const artifactSearchHref = (
+  orgSlug: string,
+  artifact: RefLocation & { artifactName: string },
+  page: "dependencies" | "dependency-risks",
+  search: string,
+) =>
+  `${refHref(orgSlug, artifact)}/${page}?${new URLSearchParams({ artifact: artifact.artifactName, search })}`;
 
 export const dependencyVulnHref = (
   orgSlug: string,

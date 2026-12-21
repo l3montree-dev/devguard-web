@@ -56,6 +56,16 @@ export interface SearchSort {
   direction: "asc" | "desc";
 }
 
+export const nextSort = (
+  sort: SearchSort | null,
+  field: string,
+): SearchSort | null => {
+  if (sort?.field !== field) {
+    return { field, direction: "asc" };
+  }
+  return sort.direction === "asc" ? { field, direction: "desc" } : null;
+};
+
 interface ListParams {
   organization: string;
   projectSlug?: string;

@@ -9,24 +9,13 @@ interface Props {
   checked: boolean | "indeterminate";
   onToggle: () => void;
   ariaLabel: string;
-  className?: string;
 }
 
-const SelectionCheckbox = ({
-  checked,
-  onToggle,
-  ariaLabel,
-  className,
-}: Props) => {
+const SelectionCheckbox = ({ checked, onToggle, ariaLabel }: Props) => {
   const disabled = !isMember(useCurrentUserRole());
 
   return (
-    <div
-      className={classNames(
-        "relative flex size-4 shrink-0 items-center justify-center",
-        className,
-      )}
-    >
+    <div className="relative flex size-4 shrink-0 items-center justify-center">
       <Checkbox
         checked={checked}
         onCheckedChange={onToggle}

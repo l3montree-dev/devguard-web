@@ -139,10 +139,7 @@ const VexRuleRecommendationsByPackageTable: FunctionComponent<Props> = ({
             recommendation={recommendation}
             checkbox={
               isStoredRecommendation(recommendation) && (
-                <span
-                  className="ml-6 flex"
-                  onClick={(e) => e.stopPropagation()}
-                >
+                <span className="flex" onClick={(e) => e.stopPropagation()}>
                   <Checkbox
                     checked={selection.isSelected(
                       recommendation.id,

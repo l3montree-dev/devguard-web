@@ -1,7 +1,6 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import Purl from "@/components/common/Purl";
 import Severity from "@/components/common/Severity";
 import VulnState from "@/components/common/VulnState";
 import GroupRows from "@/components/package-table/GroupRows";
@@ -9,11 +8,11 @@ import { labelListUrl } from "@/hooks/useLabelStatistics";
 import type { components } from "@/types/api/generated";
 import type { Group } from "@/types/view/group";
 import { dependencyVulnHref } from "@/utils/labelStatistics";
-import Link from "next/link";
 import type { FunctionComponent } from "react";
 import ArtifactCell from "./ArtifactCell";
 import ContactCell from "./ContactCell";
 import ImpactSearchTable, { type ImpactSearchProps } from "./ImpactSearchTable";
+import PurlLinkCell from "./PurlLinkCell";
 
 type DependencyVulnInArtifact =
   components["schemas"]["dtos.DependencyVulnInArtifact"];
@@ -65,14 +64,10 @@ const CveSearchResults: FunctionComponent<ImpactSearchProps> = (props) => (
         })}
         renderItem={(vuln) => (
           <>
-            <td className="px-4 py-3">
-              <Link
-                href={dependencyVulnHref(props.orgSlug, vuln)}
-                className="flex min-w-0 !text-foreground hover:underline"
-              >
-                <Purl purl={vuln.componentPurl} />
-              </Link>
-            </td>
+            <PurlLinkCell
+              href={dependencyVulnHref(props.orgSlug, vuln)}
+              purl={vuln.componentPurl}
+            />
             <ArtifactCell {...vuln} orgSlug={props.orgSlug} />
             <ContactCell
               contact={vuln.contact}

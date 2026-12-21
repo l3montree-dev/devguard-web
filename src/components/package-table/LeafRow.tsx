@@ -18,7 +18,7 @@ const LeafRow = ({ testId, shallow, onClick, children }: Props) => (
     onClick={onClick}
     className={classNames(
       "border-b border-border last:border-0 hover:bg-muted/50",
-      shallow ? "[&>td:first-child]:pl-10" : "[&>td:first-child]:pl-[72px]",
+      shallow ? "[&>td:first-child]:pl-10" : "[&>td:first-child]:pl-24",
       onClick && "cursor-pointer",
     )}
   >
