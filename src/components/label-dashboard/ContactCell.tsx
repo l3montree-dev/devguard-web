@@ -11,12 +11,12 @@ interface Props {
 
 const ContactCell: FunctionComponent<Props> = ({ contact, description }) =>
   contact ? (
-    <td className="p-4">
+    <td className="py-3 px-4">
       {contactName(contact)}
       <span className="block text-xs text-muted-foreground">{description}</span>
     </td>
   ) : (
-    <td className="p-4 text-muted-foreground">–</td>
+    <td className="py-3 px-4 text-muted-foreground">–</td>
   );
 
 export default ContactCell;

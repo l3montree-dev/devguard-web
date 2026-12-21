@@ -139,8 +139,13 @@ type RefLocation = Pick<
   "projectSlug" | "assetSlug" | "assetVersionSlug"
 >;
 
+export const assetHref = (
+  orgSlug: string,
+  asset: Pick<RefLocation, "projectSlug" | "assetSlug">,
+) => `/${orgSlug}/projects/${asset.projectSlug}/assets/${asset.assetSlug}`;
+
 const refHref = (orgSlug: string, ref: RefLocation) =>
-  `/${orgSlug}/projects/${ref.projectSlug}/assets/${ref.assetSlug}/refs/${ref.assetVersionSlug}`;
+  `${assetHref(orgSlug, ref)}/refs/${ref.assetVersionSlug}`;
 
 export const artifactHref = (
   orgSlug: string,

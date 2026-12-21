@@ -18,7 +18,12 @@ export interface ImpactSearchProps {
 
 interface Props<T> extends ImpactSearchProps {
   path: string;
-  columns: { field: string; label: string; className?: string }[];
+  columns: {
+    field: string;
+    label: string;
+    className?: string;
+    sortable?: boolean;
+  }[];
   emptyText: string;
   renderRows: (items: T[]) => ReactNode;
 }
@@ -81,17 +86,17 @@ const ImpactSearchTable = <T,>({
         columns={columns.map((column) => ({
           header: column.label,
           className: column.className,
-          sortDirection: sort?.field === column.field ? sort.direction : false,
-          onSort: () => handleSort(column.field),
+          ...(column.sortable !== false && {
+            sortDirection: sort?.field === column.field && sort.direction,
+            onSort: () => handleSort(column.field),
+          }),
         }))}
       >
         {renderRows(data.data)}
       </PackageTable>
-      {data.total > data.pageSize && (
-        <div className="mt-4">
-          <CustomPagination {...data} onPageChange={setPage} />
-        </div>
-      )}
+      <div className="mt-4">
+        <CustomPagination {...data} onPageChange={setPage} />
+      </div>
     </div>
   );
 };

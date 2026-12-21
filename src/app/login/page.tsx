@@ -44,16 +44,28 @@ const LoginPage = (props: OryPageParams) => {
   return (
     <div className="relative flex min-h-screen flex-col bg-background">
       <FourSideGridPattern />
-      <div className="absolute top-9 right-7 z-10">
+      <div
+        theme-id="login-theme-toggle"
+        className="absolute top-9 right-7 z-10"
+      >
         <ThemeToggle />
       </div>
-      <div className="flex min-h-screen items-center justify-center flex-col pt-6">
-        <div className="w-full max-w-6xl">
-          <Card className="overflow-hidden p-0">
-            <CardContent className="grid p-0 md:grid-cols-5">
+      <div
+        theme-id="login-main"
+        className="flex min-h-screen items-center justify-center flex-col pt-6"
+      >
+        <div theme-id="login-container" className="w-full max-w-6xl">
+          <Card theme-id="login-card" className="overflow-hidden p-0">
+            <CardContent
+              theme-id="login-grid"
+              className="grid p-0 md:grid-cols-5"
+            >
               {/* Left: login form */}
-              <div className="flex flex-col justify-center p-8 col-span-2">
-                <div className="mb-6 flex justify-center">
+              <div
+                theme-id="login-column"
+                className="flex flex-col justify-center p-8 col-span-2"
+              >
+                <div theme-id="login-logo" className="mb-6 flex justify-center">
                   <Image
                     className="hidden h-16 w-auto dark:block"
                     src={"/logo_inverse_horizontal.svg"}
@@ -74,17 +86,21 @@ const LoginPage = (props: OryPageParams) => {
                   <LoginForm searchParams={props.searchParams} />
                 </Suspense>
 
-                <p className="mt-6 text-center text-xs text-muted-foreground">
+                <p
+                  theme-id="login-terms"
+                  className="mt-6 text-center text-xs text-muted-foreground"
+                >
                   By using DevGuard you agree to our <TermsOfUseLink /> and{" "}
                   <PrivacyPolicyLink />.
                 </p>
               </div>
-
-              <ShipyardPanel />
+              <div theme-id="login-shipyard" className="contents">
+                <ShipyardPanel />
+              </div>
             </CardContent>
           </Card>
         </div>
-        <div className="mt-14">
+        <div theme-id="login-footer" className="mt-14">
           <Footer />
         </div>
       </div>

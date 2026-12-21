@@ -16,8 +16,10 @@ interface Props {
   trend?: ReactNode;
   emptyText?: string;
   timeRange?: string;
+  action?: ReactNode;
   isLoading?: boolean;
   comingSoon?: boolean;
+  className?: string;
   children?: ReactNode;
 }
 
@@ -29,29 +31,33 @@ const KpiCard: FunctionComponent<Props> = ({
   trend,
   emptyText,
   timeRange,
+  action,
   isLoading = false,
   comingSoon = false,
+  className,
   children,
 }) => (
   <Card
     className={classNames(
       "flex flex-col",
       comingSoon && "border-dashed opacity-60 shadow-none",
+      className,
     )}
   >
-    <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
+    <CardHeader className="flex-row pb-2 items-center justify-between gap-2 space-y-0">
       <CardInfoTitle title={title} description={description} />
       {timeRange && (
         <span
           title="Depends on the selected time range"
-          className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground/70"
+          className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground"
         >
-          <ClockIcon className="h-3.5 w-3.5" />
+          <ClockIcon className="h-4 w-4" />
           {timeRange}
         </span>
       )}
+      {action}
     </CardHeader>
-    <CardContent className="mt-auto">
+    <CardContent className="flex flex-1 flex-col">
       {comingSoon ? (
         <>
           <div aria-hidden className="space-y-2">
@@ -73,14 +79,15 @@ const KpiCard: FunctionComponent<Props> = ({
         <p className="text-sm text-muted-foreground">{emptyText}</p>
       ) : (
         <>
-          {children ?? (
+          {value !== undefined && (
             <div className="flex items-center gap-2">
               <p className="text-3xl font-semibold">{value}</p>
               {trend}
             </div>
           )}
+          {children}
           {detail && (
-            <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
               {detail}
             </div>
           )}

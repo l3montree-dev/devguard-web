@@ -17,7 +17,7 @@ interface Props {
 }
 
 const chartConfig = {
-  open: { label: "Open", color: "hsl(0 84% 60%)" },
+  open: { label: "Open", color: "hsl(var(--primary))" },
 } satisfies ChartConfig;
 
 const formatDay = (value: string) =>
@@ -27,7 +27,10 @@ const formatDay = (value: string) =>
   });
 
 const OpenOverTimeChart: FunctionComponent<Props> = ({ points }) => (
-  <ChartContainer config={chartConfig} className="h-[120px] w-full text-sm">
+  <ChartContainer
+    config={chartConfig}
+    className="aspect-auto min-h-[120px] w-full flex-1 text-sm"
+  >
     <AreaChart accessibilityLayer data={points}>
       <XAxis
         dataKey="day"
