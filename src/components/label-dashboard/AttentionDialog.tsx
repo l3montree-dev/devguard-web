@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import CustomPagination from "@/components/common/CustomPagination";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -31,13 +30,11 @@ export interface AttentionSource<T> {
 interface Props<T> extends AttentionSource<T> {
   title: string;
   description: string;
-  total: number;
 }
 
 const AttentionDialog = <T,>({
   title,
   description,
-  total,
   orgSlug,
   projectSlug,
   labels,
@@ -70,13 +67,9 @@ const AttentionDialog = <T,>({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="w-full text-muted-foreground"
-        >
-          See all {total}
-        </Button>
+        <button className="shrink-0 text-sm !text-muted-foreground">
+          See all
+        </button>
       </DialogTrigger>
       <DialogContent setOpen={setOpen} className="max-w-2xl">
         <DialogHeader>

@@ -7,17 +7,20 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { ChevronRightIcon } from "@heroicons/react/24/outline";
+import { classNames } from "@/utils/common";
 import type { FunctionComponent, ReactNode } from "react";
 
 interface Props {
   title: string;
   defaultOpen?: boolean;
+  className?: string;
   children: ReactNode;
 }
 
 const KpiRow: FunctionComponent<Props> = ({
   title,
   defaultOpen = true,
+  className = "md:grid-cols-3",
   children,
 }) => (
   <Collapsible defaultOpen={defaultOpen}>
@@ -26,7 +29,9 @@ const KpiRow: FunctionComponent<Props> = ({
       {title}
     </CollapsibleTrigger>
     <CollapsibleContent>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">{children}</div>
+      <div className={classNames("grid grid-cols-1 gap-4", className)}>
+        {children}
+      </div>
     </CollapsibleContent>
   </Collapsible>
 );

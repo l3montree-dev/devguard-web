@@ -5,10 +5,14 @@ import EcosystemImage from "@/components/common/EcosystemImage";
 import Section from "@/components/common/Section";
 import DependencyAge from "@/components/organization/DependencyAge";
 import MostUsedEcosystems from "@/components/organization/MostUsedEcosystems";
-import StructureCard from "@/components/organization/StructureCard";
-import { RiskHistoryDistributionDiagram } from "@/components/RiskHistoryDistributionDiagram";
-import SeverityCard from "@/components/SeverityCard";
+import {
+  RiskHistoryDistributionChart,
+  riskHistoryDescription,
+  riskHistoryTitle,
+} from "@/components/RiskHistoryDistributionDiagram";
+import SeverityBadges from "@/components/SeverityBadges";
 import { Skeleton } from "@/components/ui/skeleton";
+import { capitalize } from "lodash";
 import { Box } from "lucide-react";
 import type { FunctionComponent } from "react";
 import ArtifactTable from "./ArtifactTable";
@@ -34,6 +38,33 @@ import {
   type MaliciousPackageInOrg,
   type OutdatedArtifact,
 } from "@/utils/labelStatistics";
+
+const structureCards: {
+  title: string;
+  description: string;
+  amount: keyof LabelStatistics["structure"];
+}[] = [
+  {
+    title: "Groups",
+    description: "Groups containing the selected artifacts",
+    amount: "numProjects",
+  },
+  {
+    title: "Repositories",
+    description: "Repositories containing the selected artifacts",
+    amount: "numAssets",
+  },
+  {
+    title: "Refs",
+    description: "Branches and tags containing the selected artifacts",
+    amount: "numAssetVersions",
+  },
+  {
+    title: "Artifacts",
+    description: "Artifacts with all selected labels and the selected contact",
+    amount: "numArtifacts",
+  },
+];
 
 type SeverityCardSpec = {
   variant: "critical" | "high" | "medium" | "low";
@@ -141,13 +172,47 @@ const LabelDashboard: FunctionComponent<Props> = ({
       >
         <KpiRow
           title={`Dependency vulnerabilities (high & critical ${severityLabel})`}
+          className="md:grid-cols-2 xl:grid-cols-4"
         >
           <KpiCard
+            className="md:col-span-2 xl:row-span-2"
+            title="Open over time"
+            description="Open vulnerabilities over the time range, a vulnerability found in several artifacts is counted per artifact"
+            value={delivery?.openAtEnd}
+            trend={
+              delivery && (
+                <TrendBadge
+                  percent={percentChange(
+                    delivery.openAtEnd,
+                    delivery.openAtStart,
+                  )}
+                  title="Compared to the start of the time range"
+                />
+              )
+            }
+            timeRange={rangeLabel}
+            isLoading={isLoading}
+            emptyText={
+              delivery && !delivery.hasOpen
+                ? "No high or critical open in this time range"
+                : undefined
+            }
+          >
+            {delivery && <OpenOverTimeChart points={delivery.openPoints} />}
+          </KpiCard>
+          <KpiCard
+            className="xl:col-span-2"
             title="Opened vs. closed"
             description="Opened minus closed in the time range. Below 0 means the backlog shrank. Opened includes reopened, closed includes fixed, accepted, false positive and removed from the artifact. A vulnerability found in several artifacts is counted per artifact."
+            value={delivery && signedCount(delivery.opened - delivery.closed)}
+            trend={
+              delivery && (
+                <BacklogChange net={delivery.opened - delivery.closed} />
+              )
+            }
             detail={
               delivery &&
-              `Previous ${rangeLabel}: ${signedCount(delivery.previousNet)}`
+              `${delivery.closed} closed · ${delivery.opened} opened · previous ${rangeLabel}: ${signedCount(delivery.previousNet)}`
             }
             timeRange={rangeLabel}
             isLoading={isLoading}
@@ -156,19 +221,12 @@ const LabelDashboard: FunctionComponent<Props> = ({
                 ? "No high or critical opened/ closed in this time range"
                 : undefined
             }
-          >
-            {delivery && (
-              <BacklogChange
-                opened={delivery.opened}
-                closed={delivery.closed}
-              />
-            )}
-          </KpiCard>
+          />
           <KpiCard
+            className="xl:col-span-2"
             title="Mean time to remediate"
             description="Average time the vulnerabilities closed in the time range were open. Closed includes fixed, accepted, false positive and removed from the artifact, counted per artifact."
-            value={remediation?.duration}
-            detail={remediation?.type}
+            value={remediation && `${remediation.duration} ${remediation.type}`}
             trend={
               delivery && (
                 <TrendBadge
@@ -188,33 +246,6 @@ const LabelDashboard: FunctionComponent<Props> = ({
                 : undefined
             }
           />
-          <KpiCard
-            title="Open over time"
-            description="Open vulnerabilities over the time range, a vulnerability found in several artifacts is counted per artifact"
-            detail={
-              delivery && (
-                <>
-                  {delivery.openAtEnd} open now
-                  <TrendBadge
-                    percent={percentChange(
-                      delivery.openAtEnd,
-                      delivery.openAtStart,
-                    )}
-                    title="Compared to the start of the time range"
-                  />
-                </>
-              )
-            }
-            timeRange={rangeLabel}
-            isLoading={isLoading}
-            emptyText={
-              delivery && !delivery.hasOpen
-                ? "No high or critical open in this time range"
-                : undefined
-            }
-          >
-            {delivery && <OpenOverTimeChart points={delivery.openPoints} />}
-          </KpiCard>
         </KpiRow>
         {["Code risks", "License risks"].map((title) => (
           <KpiRow key={title} title={title} defaultOpen={false}>
@@ -237,22 +268,33 @@ const LabelDashboard: FunctionComponent<Props> = ({
         ))}
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {severityCards.map(({ variant, current, fixable }) => (
-            <SeverityCard
+            <KpiCard
               key={variant}
-              variant={variant}
-              mode={mode}
+              title={capitalize(variant)}
+              description={`Open dependency vulnerabilities with ${variant} ${severityLabel}, counted per artifact`}
+              value={latestRisk?.[current] ?? 0}
+              detail={
+                <SeverityBadges
+                  variant={variant}
+                  fixableAmount={latestRisk?.[fixable] ?? 0}
+                />
+              }
               isLoading={isLoading}
-              currentAmount={latestRisk?.[current] ?? 0}
-              fixableAmount={latestRisk?.[fixable] ?? 0}
             />
           ))}
         </div>
-        <RiskHistoryDistributionDiagram
-          data={statistics?.riskHistory ?? []}
-          mode={mode}
-          countBy="artifact"
-          isLoading={isLoading}
-        />
+        <KpiCard
+          title={riskHistoryTitle(mode)}
+          description={riskHistoryDescription(mode, "artifact")}
+          timeRange={rangeLabel}
+        >
+          <RiskHistoryDistributionChart
+            data={statistics?.riskHistory ?? []}
+            mode={mode}
+            countBy="artifact"
+            isLoading={isLoading}
+          />
+        </KpiCard>
       </Section>
 
       <Section
@@ -317,23 +359,30 @@ const LabelDashboard: FunctionComponent<Props> = ({
         title="Dependency insights"
         description="The dependencies of the selected artifacts, independent of the time range."
       >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           {statistics ? (
             <>
               <DependencyAge
+                className="xl:col-span-2"
                 averageAge={statistics.averageAgeOfDependencies}
                 footnote={`based on ${statistics.numDependenciesWithAge} of ${statistics.numDependencies} dependencies`}
               />
               <ScorecardScore
+                className="xl:col-span-2"
                 averageScore={statistics.averageScorecardScore}
                 footnote={`based on ${statistics.numDependenciesWithScorecard} of ${statistics.numDependencies} dependencies`}
               />
-              <MostUsedEcosystems ecosystems={statistics.ecosystems} />
+              <MostUsedEcosystems
+                className="md:col-span-2 xl:col-start-3 xl:row-span-2 xl:row-start-1"
+                ecosystems={statistics.ecosystems}
+              />
             </>
           ) : (
-            [1, 2, 3].map((card) => (
-              <Skeleton key={card} className="h-72 w-full rounded-xl" />
-            ))
+            <>
+              <Skeleton className="h-48 w-full rounded-xl xl:col-span-2" />
+              <Skeleton className="h-48 w-full rounded-xl xl:col-span-2" />
+              <Skeleton className="h-full min-h-48 w-full rounded-xl md:col-span-2 xl:col-start-3 xl:row-span-2 xl:row-start-1" />
+            </>
           )}
         </div>
       </Section>
@@ -344,10 +393,15 @@ const LabelDashboard: FunctionComponent<Props> = ({
         description="Where the selected artifacts live, independent of the time range."
       >
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StructureCard label="Groups" amount={structure?.numProjects} />
-          <StructureCard label="Repositories" amount={structure?.numAssets} />
-          <StructureCard label="Refs" amount={structure?.numAssetVersions} />
-          <StructureCard label="Artifacts" amount={structure?.numArtifacts} />
+          {structureCards.map(({ title, description, amount }) => (
+            <KpiCard
+              key={title}
+              title={title}
+              description={description}
+              value={structure?.[amount]}
+              isLoading={!structure}
+            />
+          ))}
         </div>
       </Section>
 
