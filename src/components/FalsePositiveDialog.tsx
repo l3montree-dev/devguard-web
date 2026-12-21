@@ -33,7 +33,7 @@ import { removeUnderscores, vexOptionMessages } from "@/utils/view";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { documentationLinks } from "../const/documentationLinks";
-import { PathPattern } from "@/components/common/DependencyPath";
+import DependencyPath from "@/components/common/DependencyPath";
 
 const MarkdownEditor = dynamic(
   () => import("@/components/common/MarkdownEditor"),
@@ -168,8 +168,8 @@ const FalsePositiveDialog: FunctionComponent<FalsePositiveDialogProps> = ({
                               <span className="text-xs text-muted-foreground">
                                 Matches {count} {count === 1 ? "path" : "paths"}
                               </span>
-                              <PathPattern
-                                pattern={["*", ...suffix.split(" > ")]}
+                              <DependencyPath
+                                path={["*", ...suffix.split(" > ")]}
                               />
                             </div>
                           </SelectItem>

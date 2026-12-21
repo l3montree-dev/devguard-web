@@ -1,9 +1,12 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
+import LeafRow from "@/components/package-table/LeafRow";
+import VulnRow from "@/components/package-table/VulnRow";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useVexRulePackageVulns } from "@/hooks/useVexRules";
-import React, { type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 interface Props<T> {
   path: string;
@@ -49,26 +52,26 @@ const VexRulesPackageVulns = <T,>({
   return (
     <>
       {data?.data.map((vuln) => (
-        <React.Fragment key={vuln.vulnerability}>
-          <tr
-            data-testid="vex-rules-vuln-row"
-            className="border-b border-border bg-muted/30"
-          >
-            <td className="px-4 py-3 pl-10 font-medium" colSpan={columnCount}>
-              {vuln.vulnerability || "Any vulnerability"}
-            </td>
-          </tr>
+        <VulnRow
+          key={vuln.vulnerability}
+          name={vuln.vulnerability || "Any vulnerability"}
+          colSpan={columnCount}
+          badges={
+            <Badge variant="outline">
+              {vuln.rules.length} {vuln.rules.length === 1 ? "rule" : "rules"}
+            </Badge>
+          }
+        >
           {vuln.rules.map((rule) => (
-            <tr
-              data-testid="vex-rules-rule-row"
+            <LeafRow
+              testId="vex-rules-rule-row"
               key={ruleKey(rule)}
               onClick={() => onOpenRule(rule)}
-              className="cursor-pointer border-b border-border transition-colors last:border-0 hover:bg-muted/50 [&>td:first-child]:pl-16"
             >
               {renderRule(rule, packageName)}
-            </tr>
+            </LeafRow>
           ))}
-        </React.Fragment>
+        </VulnRow>
       ))}
       {onShowMore && data && data.total > page * data.pageSize && (
         <tr
