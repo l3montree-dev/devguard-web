@@ -10177,13 +10177,7 @@ export interface paths {
       /** @description SBOM file */
       requestBody: {
         content: {
-          "multipart/form-data": {
-            /**
-             * Format: binary
-             * @description SBOM file
-             */
-            file: string;
-          };
+          "application/x-www-form-urlencoded": Record<string, never>;
         };
       };
       responses: {
@@ -19049,7 +19043,7 @@ export interface components {
     "dtos.TeamWithRole": {
       description: string;
       id: string;
-      inheritedRole?: string;
+      inheritedRole: string;
       name: string;
       role: string;
     };
@@ -19074,6 +19068,7 @@ export interface components {
     "dtos.User": {
       avatarUrl: string;
       id: string;
+      inheritedRole: string;
       name: string;
       pending: boolean;
       role: string;
@@ -19953,18 +19948,8 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
-      | 1
-      | 1000
-      | 1000000
-      | 1000000000
-      | 60000000000
-      | 3600000000000
-      | 1
-      | 1000
-      | 1000000
-      | 1000000000
-      | 60000000000
-      | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
@@ -19979,12 +19964,16 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000

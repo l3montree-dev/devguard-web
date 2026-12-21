@@ -26,6 +26,7 @@ export const useMemberCandidates = () => {
         avatarUrl: "",
         role: "member",
         pending: true,
+        inheritedRole: "",
       })),
   ];
 

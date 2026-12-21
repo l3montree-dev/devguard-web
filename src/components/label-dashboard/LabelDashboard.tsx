@@ -121,7 +121,7 @@ const LabelDashboard: FunctionComponent<Props> = ({
                 statistics.structure.numAssets,
               )
             }
-            detail={`${statistics?.assetsWithContact} of ${structure?.numAssets} repositories`}
+            detail={`${statistics?.assetsWithContact} of ${structure?.numAssets} repositories (with matching artifacts)`}
             isLoading={!statistics}
           />
           <KpiCard

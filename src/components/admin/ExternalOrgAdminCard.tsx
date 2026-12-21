@@ -108,6 +108,7 @@ export default function ExternalOrgAdminCard({ orgs: initialOrgs }: Props) {
               avatarUrl: created.avatarUrl ?? null,
               role: created.role ?? "admin",
               pending: created.pending ?? false,
+              inheritedRole: created.inheritedRole ?? "",
             }
           : {
               id: `generated-${Date.now()}`,
@@ -115,6 +116,7 @@ export default function ExternalOrgAdminCard({ orgs: initialOrgs }: Props) {
               avatarUrl: null,
               role: "admin",
               pending: false,
+              inheritedRole: "",
             };
 
         setOrgs((prev) =>

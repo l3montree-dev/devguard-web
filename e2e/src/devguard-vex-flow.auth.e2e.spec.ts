@@ -37,7 +37,7 @@ test.describe("DevGuard handle vuln flows", () => {
   test("test to upload VEX and verify", async () => {
     await devguardPOM.setupSbomUpload();
     const inputFile = path.join(__dirname, "../assets/", "vex.json");
-    await devguardPOM.setup().uploadVEX(inputFile);
+    await devguardPOM.setup().uploadVEXForCurrentAsset(inputFile);
     await devguardPOM.vuln().verifyVEXRule();
   });
 
