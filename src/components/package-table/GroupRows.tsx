@@ -33,13 +33,10 @@ export const groupChildrenUrl = (
 
 // Without cells the name cell spans the whole row.
 interface RowParts {
+  name?: ReactNode;
   checkbox?: ReactNode;
   badges?: ReactNode;
   cells?: ReactNode;
-}
-
-export interface GroupRowParts extends RowParts {
-  name?: ReactNode;
 }
 
 export interface SubgroupRowParts extends RowParts {
@@ -52,11 +49,11 @@ interface Config<T> {
   columnCount: number;
   childrenUrl: (groupKey: string, page: number) => string;
   countLabel?: Plural;
-  renderGroup?: (group: Group) => GroupRowParts;
+  renderGroup?: (group: Group) => RowParts;
   // set when the children of a group are subgroups with items, otherwise they are items
   subgroup?: {
     countLabel?: Plural;
-    emptyName: string;
+    emptyName?: string;
     render?: (
       subgroup: GroupWithItems<T>,
       groupKey: string,
@@ -134,7 +131,7 @@ const ChildrenPage = <T,>({
             return (
               <VulnRow
                 key={child.key}
-                name={child.key || subgroup.emptyName}
+                name={parts.name ?? (child.key || subgroup.emptyName)}
                 href={parts.href}
                 colSpan={parts.cells ? undefined : columnCount}
                 checkbox={parts.checkbox}

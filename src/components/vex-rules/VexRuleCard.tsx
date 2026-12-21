@@ -9,7 +9,7 @@ import { formatDate } from "@/utils/format";
 import { removeUnderscores, vexOptionMessages } from "@/utils/view";
 import { Lock } from "lucide-react";
 import Link from "next/link";
-import type { FunctionComponent } from "react";
+import type { FunctionComponent, ReactNode } from "react";
 import Markdown from "../common/Markdown";
 import type { VexRule } from "@/types/view/vexRules";
 import VexRuleResult from "./VexRuleResult";
@@ -20,12 +20,14 @@ interface VexRuleCardProps {
   // Optional link to the VEX rules page where the rule can be managed / deleted.
   vexRulesUrl?: string;
   heading?: string;
+  matchStatus?: ReactNode;
 }
 
 const VexRuleCard: FunctionComponent<VexRuleCardProps> = ({
   vexRule,
   vexRulesUrl,
   heading = "Handled by a VEX rule",
+  matchStatus,
 }) => {
   const mechanical = vexRule.mechanicalJustification;
 
@@ -76,6 +78,7 @@ const VexRuleCard: FunctionComponent<VexRuleCardProps> = ({
             readOnly
             label="Matching rule (CEL)"
           />
+          {matchStatus && <div className="mt-1.5">{matchStatus}</div>}
         </div>
       )}
 

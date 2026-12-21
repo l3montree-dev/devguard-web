@@ -115,7 +115,7 @@ const reachabilityLook = (ecosystem?: string): DatasetLook => ({
     ? `Reachability analysis (${ecosystem})`
     : "Reachability analysis",
   description:
-    "The vulnerable code was found to be unreachable by a call graph analysis of DevGuard.",
+    "The vulnerable code was found to be unreachable by a call graph analysis by DevGuard.",
   icon: Waypoints,
   variant: "blue",
   legal: {

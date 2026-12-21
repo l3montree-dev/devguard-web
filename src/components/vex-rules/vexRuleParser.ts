@@ -94,6 +94,16 @@ export function extractPathPattern(cel: string): string[] | null {
   }
 }
 
+// The pattern of a rule matching nothing but a path, optionally of one vulnerability.
+export function pathPatternOf(cel: string): string[] | null {
+  const others = splitTopLevelConjuncts(stripCelComments(cel).trim())?.filter(
+    (conjunct) => !/^vuln\.cveId\s*==\s*"[^"]*"$/.test(conjunct),
+  );
+  return others?.length === 1 && others[0].startsWith("matchesPattern(")
+    ? extractPathPattern(others[0])
+    : null;
+}
+
 // A pattern's ROOT anchor, wildcards and concrete purls.
 function splitPattern(pattern: string[]): {
   anchoredAtRoot: boolean;

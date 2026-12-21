@@ -29,6 +29,7 @@ import VexRuleCard from "./VexRuleCard";
 import VexRuleForm from "./VexRuleForm";
 import VexRuleResult from "./VexRuleResult";
 import VexRuleSourceBadge from "./VexRuleSourceBadge";
+import VexRuleTestedMatchStatus from "./VexRuleTestedMatchStatus";
 
 import type { AssetScope } from "@/services/vexRuleService";
 
@@ -176,7 +177,12 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
               This rule is copied from a dataset and cannot be changed.
             </DialogDescription>
           </DialogHeader>
-          <VexRuleCard vexRule={vexRule} />
+          <VexRuleCard
+            vexRule={vexRule}
+            matchStatus={
+              <VexRuleTestedMatchStatus scope={scope} vexRule={vexRule} />
+            }
+          />
           <DialogFooter className="mt-2">
             <Button variant="secondary" onClick={() => handleOpenChange(false)}>
               Close

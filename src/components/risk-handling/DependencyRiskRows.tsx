@@ -184,7 +184,6 @@ const DependencyRiskRows = ({
             selection &&
             vuln.state !== "fixed" && (
               <SelectionCheckbox
-                className="ml-6"
                 checked={selection.isSelected(vuln.id, packageName)}
                 onToggle={() => selection.toggle([vuln.id], packageName)}
                 ariaLabel="Select vulnerability path"

@@ -61,7 +61,11 @@ export const Tile: FunctionComponent<{
         </span>
       </div>
       {action && (
-        <div onClick={(e) => e.stopPropagation()} className="shrink-0">
+        <div
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+          className="shrink-0"
+        >
           {action}
         </div>
       )}

@@ -6,6 +6,7 @@ import {
   analyzeVexRuleEffect,
   buildPathPatternRule,
   extractPathPattern,
+  pathPatternOf,
   resolveCut,
 } from "./vexRuleParser";
 import type { VexRuleVulnContext } from "@/types/view/vexRules";
@@ -209,5 +210,22 @@ describe("analyzeVexRuleEffect", () => {
     expect(
       analyzeVexRuleEffect('// vuln.cveId == "CVE-2021-1234"', vuln).type,
     ).toBe("indeterminate");
+  });
+});
+
+describe("pathPatternOf", () => {
+  it("returns the pattern of a path rule", () => {
+    expect(
+      pathPatternOf(buildPathPatternRule(path, 1, "CVE-2021-1234")),
+    ).toEqual(["*", ...path]);
+  });
+
+  it.each([
+    'vuln.cveId == "CVE-2021-1234" && vuln.componentFixedVersion != null',
+    '!matchesPattern(vuln, ["pkg:npm/a@1.0.0"])',
+    'matchesPattern(vuln, ["pkg:npm/a@1.0.0"]) && vuln.componentPurl.startsWith("pkg:npm/")',
+    'matchesPattern(vuln, ["pkg:npm/a@1.0.0"]) || vuln.cveId == "CVE-2021-1234"',
+  ])("returns null for %s", (cel) => {
+    expect(pathPatternOf(cel)).toBeNull();
   });
 });

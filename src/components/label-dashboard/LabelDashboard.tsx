@@ -1,8 +1,6 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import EcosystemImage from "@/components/common/EcosystemImage";
-import Purl from "@/components/common/Purl";
 import Section from "@/components/common/Section";
 import DependencyAge from "@/components/organization/DependencyAge";
 import MostUsedEcosystems from "@/components/organization/MostUsedEcosystems";
@@ -11,36 +9,26 @@ import {
   riskHistoryDescription,
   riskHistoryTitle,
 } from "@/components/RiskHistoryDistributionDiagram";
-import Severity from "@/components/common/Severity";
-import PackageTable, {
-  type PackageTableColumn,
-} from "@/components/package-table/PackageTable";
 import SeverityBadges from "@/components/SeverityBadges";
 import { Skeleton } from "@/components/ui/skeleton";
 import { capitalize } from "lodash";
 import type { FunctionComponent } from "react";
-import type { Group } from "@/types/view/group";
 import ArtifactTable from "./ArtifactTable";
-import AttentionList from "./AttentionList";
 import BacklogChange from "./BacklogChange";
 import KpiCard from "./KpiCard";
-import KnownExploitedRows from "./KnownExploitedRows";
 import KpiRow from "./KpiRow";
+import NeedsAttentionTabs from "./NeedsAttentionTabs";
 import OpenOverTimeChart from "./OpenOverTimeChart";
 import ScorecardScore from "./ScorecardScore";
 import { timeRangeLabel } from "./TimeRangeTabs";
 import TrendBadge from "./TrendBadge";
 import { getHumanReadableDuration } from "@/utils/common";
 import {
-  artifactHref,
   deliveryIndicators,
-  OUTDATED_AFTER_DAYS,
   percentage,
   percentChange,
   signedCount,
   type LabelStatistics,
-  type MaliciousPackageInOrg,
-  type OutdatedArtifact,
 } from "@/utils/labelStatistics";
 
 const structureCards: {
@@ -68,12 +56,6 @@ const structureCards: {
     description: "Artifacts with all selected labels and the selected contact",
     amount: "numArtifacts",
   },
-];
-
-const knownExploitedColumns: PackageTableColumn[] = [
-  { header: "Package" },
-  { header: "Repository", className: "w-1/5" },
-  { header: "Risk", className: "w-40" },
 ];
 
 type SeverityCardSpec = {
@@ -312,70 +294,7 @@ const LabelDashboard: FunctionComponent<Props> = ({
         title="Needs attention"
         description="Current findings, independent of the time range."
       >
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <AttentionList<Group>
-            {...scope}
-            path="/stats/label-statistics/known-exploited-vulns/packages/"
-            title="Known exploited"
-            description="Packages with open dependency vulnerabilities which are known to be exploited (CISA KEV or EUVD)"
-            emptyText="No known exploited vulnerabilities."
-            toEntry={(pkg) => ({
-              key: pkg.key,
-              icon: <EcosystemImage size={20} packageName={pkg.key} />,
-              title: <Purl purl={pkg.key} showIcon={false} />,
-              badge: <Severity risk={pkg.maxRisk ?? 0} />,
-              subtitle: `${pkg.total} ${pkg.total === 1 ? "CVE" : "CVEs"}`,
-            })}
-            renderItems={(packages, search) => (
-              <PackageTable columns={knownExploitedColumns}>
-                <KnownExploitedRows
-                  key={search}
-                  {...scope}
-                  search={search}
-                  packages={packages}
-                  columnCount={knownExploitedColumns.length}
-                />
-              </PackageTable>
-            )}
-          />
-          <AttentionList<MaliciousPackageInOrg>
-            {...scope}
-            path="/stats/label-statistics/malicious-packages/"
-            title="Malicious packages"
-            description="Known malicious packages in the dependencies, listed per ref"
-            emptyText="No malicious packages found."
-            toEntry={(pkg) => ({
-              key: `${pkg.maliciousPackageID}/${pkg.component}/${pkg.projectName}/${pkg.assetName}/${pkg.assetVersionName}`,
-              icon: <EcosystemImage size={20} packageName={pkg.component} />,
-              title: <Purl purl={pkg.component} showIcon={false} />,
-              subtitle: `${pkg.maliciousPackageID} in ${pkg.assetName} (${pkg.assetVersionName})`,
-            })}
-          />
-          <AttentionList<OutdatedArtifact>
-            {...scope}
-            path="/stats/label-statistics/outdated-artifacts/"
-            title="Outdated artifacts"
-            description={`No SBOM received for more than ${OUTDATED_AFTER_DAYS} days or never`}
-            emptyText="All artifacts are up to date."
-            toEntry={(artifact) => {
-              const href = artifactHref(orgSlug, artifact);
-              return {
-                key: href,
-                href,
-                icon: (
-                  <EcosystemImage
-                    size={20}
-                    packageName={artifact.artifactName}
-                  />
-                ),
-                title: <Purl purl={artifact.artifactName} showIcon={false} />,
-                subtitle: artifact.lastSbomAt
-                  ? `Last SBOM ${new Date(artifact.lastSbomAt).toLocaleDateString()} in ${artifact.assetName}`
-                  : `No SBOM yet in ${artifact.assetName}`,
-              };
-            }}
-          />
-        </div>
+        <NeedsAttentionTabs key={labels.join("|")} {...scope} />
       </Section>
 
       <Section

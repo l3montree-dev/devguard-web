@@ -10,6 +10,7 @@ import type { VexRule } from "@/types/view/vexRules";
 import { useState, type FunctionComponent } from "react";
 import VexRuleActionsCell from "./VexRuleActionsCell";
 import VexRuleDetailsDialog from "./VexRuleDetailsDialog";
+import VexRuleMatcher from "./VexRuleMatcher";
 import VexRuleResult from "./VexRuleResult";
 import VexRulesByPackageTable from "./VexRulesByPackageTable";
 import VexRuleSourceBadge from "./VexRuleSourceBadge";
@@ -51,14 +52,7 @@ const VexRulesTable: FunctionComponent<VexRulesTableProps> = ({
         renderRule={(rule) => (
           <>
             <td className="px-4 py-3">
-              <span className="block truncate font-medium">
-                {rule.title || rule.cveId || "Untitled rule"}
-              </span>
-              {rule.justification && (
-                <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                  {rule.justification}
-                </span>
-              )}
+              <VexRuleMatcher celExpression={rule.celExpression} />
             </td>
             <td className="px-4 py-3">
               <VexRuleSourceBadge
@@ -72,7 +66,7 @@ const VexRulesTable: FunctionComponent<VexRulesTableProps> = ({
                 mechanicalJustification={rule.mechanicalJustification}
               />
             </td>
-            <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+            <td className="px-4 py-2" onClick={(e) => e.stopPropagation()}>
               <VexRuleActionsCell
                 scope={scope}
                 ruleId={rule.id}

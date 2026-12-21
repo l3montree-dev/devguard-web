@@ -4,7 +4,11 @@
 import CustomPagination from "@/components/common/CustomPagination";
 import PackageTable from "@/components/package-table/PackageTable";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useLabelList, type SearchSort } from "@/hooks/useLabelStatistics";
+import {
+  nextSort,
+  useLabelList,
+  type SearchSort,
+} from "@/hooks/useLabelStatistics";
 import { useState, type ReactNode } from "react";
 
 const PAGE_SIZE = 20;
@@ -28,16 +32,6 @@ interface Props<T> extends ImpactSearchProps {
   emptyText: string;
   renderRows: (items: T[]) => ReactNode;
 }
-
-const nextSort = (
-  sort: SearchSort | null,
-  field: string,
-): SearchSort | null => {
-  if (sort?.field !== field) {
-    return { field, direction: "asc" };
-  }
-  return sort.direction === "asc" ? { field, direction: "desc" } : null;
-};
 
 const ImpactSearchTable = <T,>({
   orgSlug,
