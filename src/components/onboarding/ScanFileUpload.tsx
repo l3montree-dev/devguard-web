@@ -145,7 +145,9 @@ const ScanFileUpload: FunctionComponent<Props> = ({
         return;
       }
       setFile({ file: dropped, content, kind });
-      setOrigin(kind.toUpperCase() + "_DEFAULT");
+      setOrigin(
+        kind === "vex" ? dropped.name : kind.toUpperCase() + "_DEFAULT",
+      );
     };
     reader.readAsText(dropped);
   }, []);
