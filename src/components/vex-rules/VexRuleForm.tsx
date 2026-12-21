@@ -4,7 +4,8 @@
 "use client";
 
 import CelCodeBlock from "@/components/common/CelCodeBlock";
-import { PathChip, PathConnector } from "@/components/common/DependencyPath";
+import PathChip from "@/components/common/PathChip";
+import PathConnector from "@/components/common/PathConnector";
 import Purl from "@/components/common/Purl";
 import { classNames } from "@/utils/common";
 import { ChevronDown } from "lucide-react";

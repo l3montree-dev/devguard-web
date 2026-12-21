@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import CustomPagination from "@/components/common/CustomPagination";
-import SortingCaret from "@/components/common/SortingCaret";
+import PackageTable from "@/components/package-table/PackageTable";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLabelList, type SearchSort } from "@/hooks/useLabelStatistics";
 import { useState, type ReactNode } from "react";
@@ -18,9 +18,9 @@ export interface ImpactSearchProps {
 
 interface Props<T> extends ImpactSearchProps {
   path: string;
-  columns: { field: string; label: string }[];
+  columns: { field: string; label: string; className?: string }[];
   emptyText: string;
-  renderRow: (item: T) => ReactNode;
+  renderRows: (items: T[]) => ReactNode;
 }
 
 const nextSort = (
@@ -41,7 +41,7 @@ const ImpactSearchTable = <T,>({
   path,
   columns,
   emptyText,
-  renderRow,
+  renderRows,
 }: Props<T>) => {
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<SearchSort | null>(null);
@@ -77,35 +77,16 @@ const ImpactSearchTable = <T,>({
   return (
     <div>
       <p className="mb-2 text-sm text-muted-foreground">{data.total} matches</p>
-      <div className="overflow-hidden rounded-lg border">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-card text-foreground">
-              <tr>
-                {columns.map((column) => (
-                  <th
-                    key={column.field}
-                    className="cursor-pointer whitespace-nowrap bg-card p-4 text-left"
-                    onClick={() => handleSort(column.field)}
-                  >
-                    <div className="flex flex-row items-center gap-2">
-                      {column.label}
-                      <SortingCaret
-                        sortDirection={
-                          sort?.field === column.field ? sort.direction : false
-                        }
-                      />
-                    </div>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="text-foreground">
-              {data.data.map(renderRow)}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <PackageTable
+        columns={columns.map((column) => ({
+          header: column.label,
+          className: column.className,
+          sortDirection: sort?.field === column.field ? sort.direction : false,
+          onSort: () => handleSort(column.field),
+        }))}
+      >
+        {renderRows(data.data)}
+      </PackageTable>
       {data.total > data.pageSize && (
         <div className="mt-4">
           <CustomPagination {...data} onPageChange={setPage} />

@@ -1,536 +1,104 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
-import type { VulnByPackage, VulnWithCVE } from "@/types/view/vuln";
-import { classNames, stateLabels } from "@/utils/common";
-import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
-import type { Row } from "@tanstack/react-table";
-import { useRouter } from "next/navigation";
-import React, { type FunctionComponent, useMemo, useState } from "react";
-import useDecodedPathname from "../../hooks/useDecodedPathname";
-import { isMember, useCurrentUserRole } from "../../hooks/useUserRole";
-import Severity, { CVSSBadge } from "../common/Severity";
-import Purl from "../common/Purl";
-import { Badge } from "../ui/badge";
-import { Checkbox } from "../ui/checkbox";
-import { Tooltip, TooltipContent } from "../ui/tooltip";
-import { TooltipTrigger } from "@radix-ui/react-tooltip";
-import { LinkBreak2Icon } from "@radix-ui/react-icons";
+import type { VulnByPackage } from "@/types/view/vuln";
 import { groupBy } from "lodash";
-import Link from "next/link";
-import { isDirectDependencyUpdateAvailable } from "../Quickfix";
+import { useMemo } from "react";
 import WarningWithDescription from "../common/WarningWithDescription";
-import type { TableFeatures } from "@/hooks/useTable";
+import PackageRow from "../package-table/PackageRow";
+import { Badge } from "../ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+import CveGroupRows from "./CveGroupRows";
+import CvssCell from "./CvssCell";
+import FixableBadge from "./FixableBadge";
+import SelectionCheckbox from "./SelectionCheckbox";
+import SeverityCell from "./SeverityCell";
+import {
+  hasOpenQuickfix,
+  isExploited,
+  selectableIds,
+  type VulnSelection,
+} from "./vulns";
 
 interface Props {
-  row: Row<TableFeatures, VulnByPackage>;
+  vulnPackage: VulnByPackage;
   index: number;
-  arrLength: number;
-  selectedVulnIds: Set<string>;
-  selectable?: boolean;
-  onToggleVuln: (id: string) => void;
-  onToggleAll: (ids: string[]) => void;
-  onBulkAction: (params: {
-    vulnIds: string[];
-    status: string;
-    justification: string;
-    mechanicalJustification?: string;
-  }) => Promise<void>;
+  selection?: VulnSelection;
 }
 
-const hasOpenQuickfix = (v: VulnWithCVE) =>
-  v.state !== "fixed" && isDirectDependencyUpdateAvailable(v);
-
-const SelectionCheckbox = ({
-  checked,
-  onToggle,
-  disabled,
-  className,
-  ariaLabel,
-}: {
-  checked: boolean | "indeterminate";
-  onToggle: () => void;
-  disabled?: boolean;
-  className?: string;
-  ariaLabel?: string;
-}) => (
-  <div
-    className={classNames(
-      "relative flex size-4 shrink-0 items-center justify-center",
-      className,
-    )}
-  >
-    <Checkbox
-      checked={checked}
-      onCheckedChange={onToggle}
-      disabled={disabled}
-      aria-label={ariaLabel}
-    />
-    <span
-      aria-hidden
-      className={classNames(
-        "absolute -inset-2",
-        disabled ? "cursor-not-allowed" : "cursor-pointer",
-      )}
-      onClick={(e) => {
-        e.stopPropagation();
-        if (disabled) return;
-        onToggle();
-      }}
-    />
-  </div>
-);
-
-const CvssCell = ({ cvss }: { cvss?: number | null }) => (
-  <div className="flex">
-    {cvss == null || cvss === -1 ? (
-      <span className="text-sm">N/A</span>
-    ) : (
-      <CVSSBadge cvss={cvss} />
-    )}
-  </div>
-);
-
-const FixableBadge = ({ message }: { message: string }) => (
-  <Tooltip>
-    <TooltipTrigger onClick={(e) => e.stopPropagation()}>
-      <Badge variant="secondary" className="text-xs gap-1">
-        Fixable
-      </Badge>
-    </TooltipTrigger>
-    <TooltipContent className="max-w-xs">{message}</TooltipContent>
-  </Tooltip>
-);
-
-const QuickfixWrench = ({ vuln }: { vuln: VulnWithCVE }) => {
-  if (!hasOpenQuickfix(vuln)) {
-    return null;
-  }
-  return (
-    <FixableBadge message="A quick fix is available: this vulnerability can be resolved by a direct dependency update. Consider prioritizing it as it can be resolved faster. Open the vulnerability to see the exact upgrade command." />
+const RiskHandlingRow = ({ vulnPackage, index, selection }: Props) => {
+  const { packageName, vulns, maxRisk, maxCvss, vulnCount } = vulnPackage;
+  const vulnsByCve = useMemo(
+    () => Object.entries(groupBy(vulns, "cveID")),
+    [vulns],
   );
-};
+  const ids = selectableIds(vulns);
 
-const VulnWithCveTableRow = ({
-  vuln,
-  href,
-  selectable,
-  selected,
-  onToggle,
-}: {
-  vuln: VulnWithCVE;
-  href: string;
-  selectable: boolean;
-  selected: boolean;
-  onToggle: () => void;
-}) => {
-  const isMemberRole = isMember(useCurrentUserRole());
-  const router = useRouter();
   return (
-    <tr
-      className="border-b border-border last:border-0 hover:bg-muted/50 cursor-pointer"
-      key={vuln.id}
-      onClick={(e) => {
-        // Don't navigate if clicking on checkbox
-        if (
-          (e.target as HTMLElement).closest(
-            'a, button, input, [role="checkbox"]',
-          )
+    <PackageRow
+      packageName={packageName}
+      index={index}
+      checkbox={
+        selection && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="flex">
+                <SelectionCheckbox
+                  ids={ids}
+                  selection={selection}
+                  ariaLabel={`Select all vulnerabilities of ${packageName}`}
+                />
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              Select {ids.length === 1 ? "" : "all"} {ids.length} vulnerabilit
+              {ids.length === 1 ? "y" : "ies"} of this package
+            </TooltipContent>
+          </Tooltip>
         )
-          return;
-        router.push(href);
-      }}
-    >
-      <td className="py-3 pl-[72px] pr-4">
-        <div className="flex items-start gap-3">
-          {selectable && (
-            <SelectionCheckbox
-              className="mt-0.5 ml-6"
-              checked={selected}
-              onToggle={onToggle}
-              disabled={!isMemberRole}
-              ariaLabel="Select vulnerability path"
-            />
-          )}
-          <div className="flex-1 min-w-0">
-            <Tooltip>
-              <TooltipTrigger className="text-left">
-                <Link href={href}>
-                  <div className="text-sm text-foreground truncate max-w-md">
-                    <span className="mr-2 text-xs text-muted-foreground">
-                      {vuln.state !== "open" && (
-                        <>{stateLabels[vuln.state] ?? vuln.state}, </>
-                      )}
-                      {vuln.vulnerabilityPath.length === 1
-                        ? "Direct"
-                        : `${vuln.vulnerabilityPath.length} hops`}
-                    </span>
-                    {vuln.vulnerabilityPath.length <= 2 ? (
-                      <span>
-                        {vuln.vulnerabilityPath.map((p, i) => (
-                          <span key={i}>
-                            {i > 0 && " → "}
-                            <Purl
-                              purl={p}
-                              showIcon={false}
-                              showVersion={false}
-                              showQualifiers={false}
-                            />
-                          </span>
-                        ))}
-                      </span>
-                    ) : (
-                      <span>
-                        <Purl
-                          purl={vuln.vulnerabilityPath[0]}
-                          showIcon={false}
-                          showVersion={false}
-                          showQualifiers={false}
-                        />
-                        {" → ... → "}
-                        <Purl
-                          purl={
-                            vuln.vulnerabilityPath[
-                              vuln.vulnerabilityPath.length - 1
-                            ]
-                          }
-                          showIcon={false}
-                          showVersion={false}
-                          showQualifiers={false}
-                        />
-                      </span>
-                    )}
-                  </div>
-                </Link>
-              </TooltipTrigger>
-            </Tooltip>
-          </div>
-        </div>
-      </td>
-      <td className="py-3 px-4 flex-col">
-        <div className="flex">
-          <Severity risk={vuln.riskAssessment} />
-        </div>
-      </td>
-      <td className="py-3 px-4">
-        <CvssCell cvss={vuln.cve?.cvss} />
-      </td>
-      <td className="py-3 px-4">
-        <div className="flex items-center gap-2">
-          <QuickfixWrench vuln={vuln} />
-        </div>
-      </td>
-    </tr>
-  );
-};
-
-const RiskHandlingRow: FunctionComponent<Props> = ({
-  row,
-  index,
-  selectedVulnIds,
-  onToggleVuln,
-  onToggleAll,
-  selectable = true,
-}) => {
-  const isMemberRole = isMember(useCurrentUserRole());
-  const [isPackageOpen, setIsPackageOpen] = useState(false);
-  const [expandedCves, setExpandedCves] = useState<Set<string>>(new Set());
-  const pathname = useDecodedPathname();
-  const router = useRouter();
-  const vulnGroups = useMemo(
-    () => groupBy(row.original.vulns, "cveID"),
-    [row.original.vulns],
-  );
-  const packageHasOpenQuickfix = useMemo(
-    () => row.original.vulns.some(hasOpenQuickfix),
-    [row.original.vulns],
-  );
-
-  const isActivelyExploited = row.original.vulns.some(
-    (v) => v.cve?.cisaExploitAdd || v.cve?.euvdExploitAdd,
-  );
-
-  const packageSelectableIds = useMemo(
-    () =>
-      row.original.vulns.filter((v) => v.state !== "fixed").map((v) => v.id),
-    [row.original.vulns],
-  );
-
-  const allPackageSelected =
-    packageSelectableIds.length > 0 &&
-    packageSelectableIds.every((id) => selectedVulnIds.has(id));
-  const somePackageSelected = packageSelectableIds.some((id) =>
-    selectedVulnIds.has(id),
-  );
-
-  const toggleCve = (cveID: string) => {
-    setExpandedCves((prev) => {
-      const next = new Set(prev);
-      if (next.has(cveID)) {
-        next.delete(cveID);
-      } else {
-        next.add(cveID);
       }
-      return next;
-    });
-  };
-
-  return (
-    <>
-      {/* Package header row - clickable to expand/collapse */}
-      <tr
-        data-testid="package-row"
-        className={classNames(
-          "cursor-pointer hover:bg-muted/50 border-b last:border-0",
-          index % 2 !== 0 && "bg-card/50",
-        )}
-        onClick={() => setIsPackageOpen((prev) => !prev)}
-      >
-        <td className="py-3 px-4">
-          <div className="flex min-w-0 items-center gap-2">
-            {isPackageOpen ? (
-              <ChevronDownIcon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-            ) : (
-              <ChevronRightIcon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-            )}
-            {selectable && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span className="flex">
-                    <SelectionCheckbox
-                      checked={
-                        allPackageSelected
-                          ? true
-                          : somePackageSelected
-                            ? "indeterminate"
-                            : false
-                      }
-                      onToggle={() => onToggleAll(packageSelectableIds)}
-                      disabled={!isMemberRole}
-                      ariaLabel={`Select all vulnerabilities of ${row.original.packageName}`}
-                    />
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent>
-                  Select {packageSelectableIds.length === 1 ? "" : "all"}{" "}
-                  {packageSelectableIds.length} vulnerabilit
-                  {packageSelectableIds.length === 1 ? "y" : "ies"} of this
-                  package
-                </TooltipContent>
-              </Tooltip>
-            )}
-            <Purl purl={row.original.packageName} />
-            {isActivelyExploited ? (
-              <WarningWithDescription
-                description={
-                  <>
-                    <span className="font-bold">
-                      A vulnerability in this package is actively exploited!
-                    </span>
-                    <br />
-                    Present in official KEV catalogue. See the details page for
-                    more information.
-                  </>
-                }
-              />
-            ) : null}
-          </div>
-        </td>
-        <td className="py-3 px-4 flex">
-          <Severity risk={row.original.maxRisk} />
-        </td>
-        <td className="py-3 px-4">
-          <CvssCell cvss={row.original.maxCvss} />
-        </td>
-        <td className="py-3 px-4">
-          <div className="flex items-center gap-2">
-            <Badge variant="outline" className="w-fit">
-              {row.original.vulnCount}
-            </Badge>
-            {packageHasOpenQuickfix && (
-              <FixableBadge message="A quick fix is available for at least one vulnerability in this package. Expand it to see the affected dependency and the exact upgrade command." />
-            )}
-          </div>
-        </td>
-      </tr>
-
-      {isPackageOpen &&
-        Object.entries(vulnGroups).map(([cveID, vulns]) => {
-          const selectableIds = vulns
-            .filter((v) => v.state !== "fixed")
-            .map((v) => v.id);
-          const allSelected =
-            selectableIds.length > 0 &&
-            selectableIds.every((id) => selectedVulnIds.has(id));
-          const someSelected = selectableIds.some((id) =>
-            selectedVulnIds.has(id),
-          );
-          const hasMultiplePaths = vulns.length > 1;
-          const isCveExpanded = expandedCves.has(cveID);
-          const sortedVulns = vulns.sort(
-            (a, b) => b.riskAssessment - a.riskAssessment,
-          );
-          const isPathExplosion =
-            sortedVulns[0]?.vulnerabilityPath?.length === 0;
-
-          const pathExplosionOrOnlySinglePath =
-            isPathExplosion || !hasMultiplePaths;
-
-          const cveHasOpenQuickfix = vulns.some(hasOpenQuickfix);
-
-          const vulnDetailHref =
-            pathname + "/../dependency-risks/" + sortedVulns[0]?.id;
-
-          return (
-            <React.Fragment key={cveID}>
-              {/* CVE subheader */}
-              <tr
-                data-testid="cve-row"
-                className="bg-muted/30 border-b border-border last:border-0 hover:bg-muted/50 cursor-pointer"
-                onClick={(e) => {
-                  // Don't act if clicking on checkbox or button
-                  if (
-                    (e.target as HTMLElement).closest(
-                      'a, button, input, [role="checkbox"]',
-                    )
-                  )
-                    return;
-                  if (pathExplosionOrOnlySinglePath) {
-                    router.push(vulnDetailHref);
-                  } else {
-                    toggleCve(cveID);
-                  }
-                }}
-              >
-                <td className="py-3 px-4 pl-10">
-                  <div className="flex flex-row items-center gap-3">
-                    {pathExplosionOrOnlySinglePath ? (
-                      <div className="size-5 shrink-0" />
-                    ) : (
-                      <button
-                        className="p-0.5 hover:bg-muted rounded"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleCve(cveID);
-                        }}
-                        aria-label={
-                          isCveExpanded
-                            ? `Collapse ${cveID} paths`
-                            : `Expand ${cveID} paths`
-                        }
-                        aria-expanded={isCveExpanded}
-                      >
-                        {isCveExpanded ? (
-                          <ChevronDownIcon className="w-4 h-4 text-muted-foreground" />
-                        ) : (
-                          <ChevronRightIcon className="w-4 h-4 text-muted-foreground" />
-                        )}
-                      </button>
-                    )}
-                    {selectable && (
-                      <SelectionCheckbox
-                        checked={
-                          allSelected
-                            ? true
-                            : someSelected
-                              ? "indeterminate"
-                              : false
-                        }
-                        onToggle={() => onToggleAll(selectableIds)}
-                        disabled={!isMemberRole}
-                        ariaLabel={`Select all paths of ${cveID}`}
-                      />
-                    )}
-                    {pathExplosionOrOnlySinglePath ? (
-                      <Link
-                        href={vulnDetailHref}
-                        className="font-medium !text-foreground hover:underline"
-                      >
-                        {cveID}
-                      </Link>
-                    ) : (
-                      <span className="font-medium text-foreground">
-                        {cveID}
-                      </span>
-                    )}
-                    {isPathExplosion ? (
-                      <Tooltip>
-                        <TooltipTrigger>
-                          <Badge variant="outline" className="text-xs gap-1">
-                            <LinkBreak2Icon className="w-3 h-3" />
-                            Path Explosion
-                          </Badge>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p className="max-w-xs">
-                            This vulnerability has too many dependency paths to
-                            display individually. Click the CVE ID to view
-                            details and manage this vulnerability.
-                          </p>
-                        </TooltipContent>
-                      </Tooltip>
-                    ) : vulns.length > 1 ? (
-                      <Badge variant="outline" className="text-xs">
-                        {vulns.length} path{vulns.length !== 1 ? "s" : ""}
-                      </Badge>
-                    ) : null}
-                    {sortedVulns[0]?.cve?.cisaExploitAdd ||
-                    sortedVulns[0]?.cve?.euvdExploitAdd ? (
-                      <WarningWithDescription
-                        description={
-                          <>
-                            <span className="font-bold">
-                              This vulnerability is known to be actively
-                              exploited!
-                            </span>
-                            <br />
-                            Present in official KEV catalogue. See the details
-                            page for more information.
-                          </>
-                        }
-                      />
-                    ) : null}
-                  </div>
-                </td>
-                <td className="py-2 px-4 flex">
-                  <Severity risk={sortedVulns[0]?.riskAssessment ?? 0} />
-                </td>
-                <td className="py-2 px-4">
-                  <CvssCell cvss={sortedVulns[0]?.cve?.cvss} />
-                </td>
-                <td className="py-2 px-4">
-                  <div className="flex items-center gap-2">
-                    {cveHasOpenQuickfix && (
-                      <FixableBadge
-                        message={
-                          pathExplosionOrOnlySinglePath
-                            ? "A quick fix is available for this vulnerability. Open it to see the exact upgrade command."
-                            : "A quick fix is available for one of this vulnerability's dependency paths. Expand it to find the affected path and the upgrade command."
-                        }
-                      />
-                    )}
-                  </div>
-                </td>
-              </tr>
-
-              {/* Individual vulnerability paths */}
-              {/* Show only when CVE is expanded and not a path explosion */}
-              {!isPathExplosion &&
-                isCveExpanded &&
-                sortedVulns.map((vuln) => (
-                  <VulnWithCveTableRow
-                    vuln={vuln}
-                    key={vuln.id}
-                    href={pathname + "/../dependency-risks/" + vuln.id}
-                    selectable={selectable && vuln.state !== "fixed"}
-                    selected={selectedVulnIds.has(vuln.id)}
-                    onToggle={() => onToggleVuln(vuln.id)}
-                  />
-                ))}
-            </React.Fragment>
-          );
-        })}
-    </>
+      badges={
+        vulns.some(isExploited) && (
+          <WarningWithDescription
+            description={
+              <>
+                <span className="font-bold">
+                  A vulnerability in this package is actively exploited!
+                </span>
+                <br />
+                Present in official KEV catalogue. See the details page for more
+                information.
+              </>
+            }
+          />
+        )
+      }
+      cells={
+        <>
+          <SeverityCell risk={maxRisk} />
+          <CvssCell cvss={maxCvss} />
+          <td className="px-4 py-3">
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className="w-fit">
+                {vulnCount}
+              </Badge>
+              {vulns.some(hasOpenQuickfix) && (
+                <FixableBadge message="A quick fix is available for at least one vulnerability in this package. Expand it to see the affected dependency and the exact upgrade command." />
+              )}
+            </div>
+          </td>
+        </>
+      }
+    >
+      {vulnsByCve.map(([cveID, cveVulns]) => (
+        <CveGroupRows
+          key={cveID}
+          cveID={cveID}
+          vulns={cveVulns}
+          selection={selection}
+        />
+      ))}
+    </PackageRow>
   );
 };
 
