@@ -22,7 +22,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FunctionComponent } from "react";
 
-const DEFAULT_LABEL = "latest";
+const DEFAULT_LABEL = "default-branch";
 
 interface Props {
   orgSlug: string;
