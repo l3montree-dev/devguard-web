@@ -54,7 +54,7 @@ export function PasswordField({
     <div
       className={cn(
         PASSWORD_FIELD_CLASS,
-        variant === "onCard" ? "bg-background/70" : "bg-card",
+        variant === "onCard" ? "bg-background/70 dark:bg-input" : "bg-card",
         className,
       )}
     >
