@@ -344,3 +344,16 @@ export function getHumanReadableDuration(seconds: number): {
     type: "seconds",
   };
 }
+
+export const purlLabel = (purl: string): string => {
+  try {
+    const p = PackageURL.fromString(purl);
+    const name = p.namespace ? `${p.namespace}/${p.name}` : p.name;
+    return p.version ? `${name} ${p.version}` : name;
+  } catch {
+    return beautifyPurl(purl);
+  }
+};
+
+export const isPathWildcard = (element: string) =>
+  element === "*" || element === "**";

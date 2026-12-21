@@ -9,10 +9,12 @@ import { BranchTagSelector } from "@/components/BranchTagSelector";
 import CustomPagination from "@/components/common/CustomPagination";
 import EmptyParty from "@/components/common/EmptyParty";
 import Section from "@/components/common/Section";
-import SortingCaret from "@/components/common/SortingCaret";
 import FalsePositiveDialog from "@/components/FalsePositiveDialog";
 import Filter from "@/components/Filter";
+import InfoTooltip from "@/components/common/InfoTooltip";
+import PackageTable from "@/components/package-table/PackageTable";
 import Page from "@/components/Page";
+import BulkActionBar from "@/components/risk-handling/BulkActionBar";
 import RiskHandlingRow from "@/components/risk-handling/RiskHandlingRow";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -24,11 +26,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { documentationLinks } from "@/const/documentationLinks";
 import {
   useActiveAssetVersion,
@@ -53,7 +50,6 @@ import { toast } from "@/lib/toast";
 import SbomDownloadModal from "../../../../../../../../../../components/dependencies/SbomDownloadModal";
 import VexDownloadModal from "../../../../../../../../../../components/dependencies/VexDownloadModal";
 import DependencyRiskScannerDialog from "../../../../../../../../../../components/RiskScannerDialog";
-import { Skeleton } from "../../../../../../../../../../components/ui/skeleton";
 import AddVexRuleDialog from "../../../../../../../../../../components/vex-rules/AddVexRuleDialog";
 import VexRuleRecommendationsTable from "../../../../../../../../../../components/vex-rules/VexRuleRecommendationsTable";
 import { useArtifacts } from "../../../../../../../../../../context/AssetVersionContext";
@@ -79,35 +75,56 @@ const rangeFilterFields = ["CVE.cvss", "risk_assessment"];
 const columnHelper = createAppColumnHelper<VulnByPackage>();
 
 const columnsDef: TableColumnDef<VulnByPackage, any>[] = [
-  {
-    ...columnHelper.accessor("packageName", {
-      header: "Package",
-      id: "components.id",
-      enableSorting: true,
-    }),
-  },
-  {
-    ...columnHelper.accessor("maxRisk", {
-      header: "Risk",
-      enableSorting: true,
-      id: "max_risk",
-    }),
-  },
-  {
-    ...columnHelper.accessor("maxCvss", {
-      header: "CVSS",
-      enableSorting: true,
-      id: "max_cvss",
-    }),
-  },
-  {
-    ...columnHelper.accessor("vulnCount", {
-      header: "Vulnerabilities",
-      id: "dependency_vuln_count",
-      enableSorting: true,
-    }),
-  },
+  columnHelper.accessor("packageName", {
+    header: "Package",
+    id: "components.id",
+    enableSorting: true,
+  }),
+  columnHelper.accessor("maxRisk", {
+    header: () => (
+      <>
+        Risk
+        <InfoTooltip>
+          Risk Value is a context-aware score that adjusts the CVSS by factoring
+          in real-world exploitability and system relevance. It reflects the{" "}
+          <span className="font-bold">actual risk a vulnerability poses</span>,
+          not just its theoretical severity.{" "}
+          <Link href={documentationLinks.riskCalculation} target="_blank">
+            Learn more about the risk calculation
+          </Link>
+        </InfoTooltip>
+      </>
+    ),
+    enableSorting: true,
+    id: "max_risk",
+  }),
+  columnHelper.accessor("maxCvss", {
+    header: () => (
+      <>
+        CVSS
+        <InfoTooltip>
+          CVSS (Common Vulnerability Scoring System) is a standardized framework
+          that rates security vulnerabilities on a scale from 0-10. It measures
+          the theoretical severity of a vulnerability, based on factors like
+          attack complexity and impact.
+        </InfoTooltip>
+      </>
+    ),
+    enableSorting: true,
+    id: "max_cvss",
+  }),
+  columnHelper.accessor("vulnCount", {
+    header: "Vulnerabilities",
+    id: "dependency_vuln_count",
+    enableSorting: true,
+  }),
 ];
+
+const columnClassNames: Record<string, string> = {
+  max_risk: "w-[160px]",
+  max_cvss: "w-[130px]",
+  dependency_vuln_count: "w-[220px]",
+};
 
 const Index: FunctionComponent = () => {
   const [showSBOMModal, setShowSBOMModal] = useState(false);
@@ -115,8 +132,7 @@ const Index: FunctionComponent = () => {
   const [isOpen, setIsOpen] = useState(false);
   const {
     ids: selectedVulnIds,
-    toggle: handleToggleVuln,
-    toggleAll: handleToggleAll,
+    toggleAll: toggleVulns,
     deselect: deselectVulns,
     clear: clearSelectedVulns,
   } = useBulkSelection();
@@ -415,6 +431,10 @@ const Index: FunctionComponent = () => {
   // Compute selected open IDs for batch actions
   const vulnData = vulns?.data;
 
+  const vulnSelection = isClosed
+    ? undefined
+    : { ids: selectedVulnIds, toggle: toggleVulns };
+
   const selectedOpenIds = useMemo(() => {
     if (!vulnData) return [];
 
@@ -665,155 +685,37 @@ const Index: FunctionComponent = () => {
         </div>
       ) : (
         <div>
-          <div className="rounded-lg overflow-hidden border">
-            <div>
-              <table className="w-full text-left text-sm table-fixed">
-                <colgroup>
-                  <col className="w-auto" />
-                  <col className="w-[160px]" />
-                  <col className="w-[130px]" />
-                  <col className="w-[220px]" />
-                </colgroup>
-                <thead className="border-b bg-card text-foreground sticky top-0 z-10">
-                  {/* Batch action row - shown in Open tab when items are selected and user is logged in */}
-                  <AuthGuard require="member">
-                    {!isClosed && selectedVulnIds.size > 0 && (
-                      <tr className="bg-muted/50">
-                        <td colSpan={4} className="px-4 py-2">
-                          <div className="flex flex-row items-center justify-end">
-                            <div className="flex flex-row items-center gap-2">
-                              {selectedOpenIds.length > 0 && (
-                                <>
-                                  <Button
-                                    variant="secondary"
-                                    onClick={() =>
-                                      setFalsePositiveDialogOpen(true)
-                                    }
-                                  >
-                                    False Positive ({selectedOpenIds.length})
-                                  </Button>
-                                  <Button
-                                    variant="secondary"
-                                    onClick={() => setAcceptDialogOpen(true)}
-                                  >
-                                    Accept Risk ({selectedOpenIds.length})
-                                  </Button>
-                                </>
-                              )}
-                              <Button
-                                variant="ghost"
-                                onClick={clearSelectedVulns}
-                              >
-                                Clear
-                              </Button>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </AuthGuard>
-                  {table.getHeaderGroups().map((headerGroup) => (
-                    <tr key={headerGroup.id}>
-                      {headerGroup.headers.map((header) => (
-                        <th
-                          className="cursor-pointer break-normal p-4 text-left bg-card"
-                          onClick={
-                            header.column.columnDef.enableSorting
-                              ? header.column.getToggleSortingHandler()
-                              : undefined
-                          }
-                          key={header.id}
-                        >
-                          <div className="flex flex-row items-center gap-2">
-                            {header.isPlaceholder ? null : (
-                              <div>
-                                {flexRender(
-                                  header.column.columnDef.header,
-                                  header.getContext(),
-                                )}
-                              </div>
-                            )}
-                            {header.isPlaceholder ? null : header.id ===
-                              "max_risk" ? (
-                              <Tooltip>
-                                <TooltipTrigger>
-                                  <CircleHelp className="w-4 h-4 text-muted-foreground" />
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <div className="relative font-normal">
-                                    Risk Value is a context-aware score that
-                                    adjusts the CVSS by factoring in real-world
-                                    exploitability and system relevance. It
-                                    reflects the{" "}
-                                    <span className="font-bold">
-                                      actual risk a vulnerability poses
-                                    </span>
-                                    , not just its theoretical severity.{" "}
-                                    <Link
-                                      href={documentationLinks.riskCalculation}
-                                      target="_blank"
-                                    >
-                                      Learn more about the risk calculation
-                                    </Link>
-                                  </div>
-                                </TooltipContent>
-                              </Tooltip>
-                            ) : null}
-                            {header.isPlaceholder ? null : header.id ===
-                              "max_cvss" ? (
-                              <Tooltip>
-                                <TooltipTrigger>
-                                  <CircleHelp className="w-4 h-4 text-muted-foreground" />
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <div className="relative font-normal">
-                                    CVSS (Common Vulnerability Scoring System)
-                                    is a standardized framework that rates
-                                    security vulnerabilities on a scale from
-                                    0-10. It measures the theoretical severity
-                                    of a vulnerability, based on factors like
-                                    attack complexity and impact.
-                                  </div>
-                                </TooltipContent>
-                              </Tooltip>
-                            ) : null}
-                            <SortingCaret
-                              data-testid="sorting-cvss-value"
-                              sortDirection={header.column.getIsSorted()}
-                            />
-                          </div>
-                        </th>
-                      ))}
-                    </tr>
-                  ))}
-                </thead>
-                <tbody className="text-sm text-foreground">
-                  {!table.getRowModel().rows &&
-                    isLoading &&
-                    Array.from(Array(5).keys()).map((el) => (
-                      <tr key={el} className="border-b last:border-0">
-                        <td className="p-4" colSpan={4}>
-                          <Skeleton className="w-full h-[40px]" />
-                        </td>
-                      </tr>
-                    ))}
-                  {table.getRowModel().rows.map((row, i, arr) => (
-                    <RiskHandlingRow
-                      row={row}
-                      index={i}
-                      arrLength={arr.length}
-                      key={row.original.packageName}
-                      selectedVulnIds={selectedVulnIds}
-                      selectable={!isClosed}
-                      onToggleVuln={handleToggleVuln}
-                      onToggleAll={handleToggleAll}
-                      onBulkAction={handleBulkAction}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <PackageTable
+            columns={table.getFlatHeaders().map((header) => ({
+              header: flexRender(
+                header.column.columnDef.header,
+                header.getContext(),
+              ),
+              className: columnClassNames[header.id],
+              sortDirection: header.column.getIsSorted(),
+              onSort: header.column.getToggleSortingHandler(),
+            }))}
+            toolbar={
+              !isClosed &&
+              selectedVulnIds.size > 0 && (
+                <BulkActionBar
+                  openCount={selectedOpenIds.length}
+                  onFalsePositive={() => setFalsePositiveDialogOpen(true)}
+                  onAcceptRisk={() => setAcceptDialogOpen(true)}
+                  onClear={clearSelectedVulns}
+                />
+              )
+            }
+          >
+            {vulns.data.map((vulnPackage, index) => (
+              <RiskHandlingRow
+                key={vulnPackage.packageName}
+                vulnPackage={vulnPackage}
+                index={index}
+                selection={vulnSelection}
+              />
+            ))}
+          </PackageTable>
           <div className="mt-4">{vulns && <CustomPagination {...vulns} />}</div>
         </div>
       )}

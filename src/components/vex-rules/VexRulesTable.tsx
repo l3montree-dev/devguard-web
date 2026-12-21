@@ -49,7 +49,7 @@ const VexRulesTable: FunctionComponent<VexRulesTableProps> = ({
         onOpenRule={setSelectedRule}
         renderRule={(rule) => (
           <>
-            <td className="p-4">
+            <td className="px-4 py-3">
               <span className="block truncate font-medium">
                 {rule.title || rule.cveId || "Untitled rule"}
               </span>
@@ -59,19 +59,19 @@ const VexRulesTable: FunctionComponent<VexRulesTableProps> = ({
                 </span>
               )}
             </td>
-            <td className="p-4">
+            <td className="px-4 py-3">
               <VexRuleSourceBadge
                 vexSource={rule.vexSource}
                 recommended={rule.recommendedRule}
               />
             </td>
-            <td className="p-4">
+            <td className="px-4 py-3">
               <VexRuleResult
                 eventType={rule.eventType}
                 mechanicalJustification={rule.mechanicalJustification}
               />
             </td>
-            <td className="p-4" onClick={(e) => e.stopPropagation()}>
+            <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
               <VexRuleActionsCell
                 scope={scope}
                 ruleId={rule.id}

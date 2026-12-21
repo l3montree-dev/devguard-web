@@ -5,7 +5,7 @@
 
 import AuthGuard from "@/components/AuthGuard";
 import { AddTile, Tile, TileGrid } from "@/components/common/Tile";
-import { PathPattern } from "@/components/common/DependencyPath";
+import DependencyPath from "@/components/common/DependencyPath";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,6 +38,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import AddVexRuleDialog from "./AddVexRuleDialog";
+import VexConfidenceHeader from "./VexConfidenceHeader";
 import VexRuleCard from "./VexRuleCard";
 import VexRuleRecommendationCard from "./VexRuleRecommendationCard";
 import { beautifyPurl } from "@/utils/common";
@@ -468,8 +469,8 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
             (selection?.kind === "dataset" ? (
               <VexRuleRecommendationCard
                 recommendation={asRecommendation(openRule, selection.id)}
-                actionLabel="Copy to this repository"
-                footnote="Copying creates a rule of this repository, even if it handles none of its vulnerabilities yet."
+                actionLabel="Apply to this repository"
+                footnote="Applying creates a rule of this repository, even if it handles none of its vulnerabilities yet."
                 onCreateRule={async () => {
                   setCopyPrefill({
                     title: openRule.title,
@@ -516,7 +517,7 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
             columns={[
               { header: "Package" },
               { header: "Result", className: "w-56" },
-              { header: "Confidence", className: "w-32" },
+              { header: <VexConfidenceHeader />, className: "w-36" },
             ]}
             isLoading={packages.isLoading}
             ruleKey={(rule) => rule.id}
@@ -524,22 +525,22 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
             onPageChange={setPage}
             renderRule={(rule) => (
               <>
-                <td className="p-4">
+                <td className="px-4 py-3">
                   {rule.type === "pathPattern" ? (
-                    <PathPattern pattern={rule.pathPattern} />
+                    <DependencyPath path={rule.pathPattern} collapsed />
                   ) : (
                     <code className="line-clamp-2 break-all text-xs">
                       {rule.celExpression}
                     </code>
                   )}
                 </td>
-                <td className="p-4">
+                <td className="px-4 py-3">
                   <VexRuleResult
                     eventType={rule.eventType}
                     mechanicalJustification={rule.mechanicalJustification}
                   />
                 </td>
-                <td className="p-4">
+                <td className="px-4 py-3">
                   <VexConfidenceBadge confidence={rule.confidence ?? 1} />
                 </td>
               </>

@@ -24,7 +24,7 @@ const VexRuleRecommendationCells: FunctionComponent<Props> = ({
   const isStored = isStoredRecommendation(recommendation);
   return (
     <>
-      <td className="max-w-[420px] p-4">
+      <td className="max-w-[420px] px-4 py-3">
         <div className="flex items-start gap-3">
           {checkbox}
           <div className="min-w-0">
@@ -50,13 +50,13 @@ const VexRuleRecommendationCells: FunctionComponent<Props> = ({
           </div>
         </div>
       </td>
-      <td className="p-4">
+      <td className="px-4 py-3">
         <VexRuleResult
           eventType={recommendation.eventType}
           mechanicalJustification={recommendation.mechanicalJustification}
         />
       </td>
-      <td className="p-4" onClick={(e) => e.stopPropagation()}>
+      <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
         <AsyncButton
           size="sm"
           variant="secondary"

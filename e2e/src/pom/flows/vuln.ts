@@ -27,10 +27,12 @@ export class VulnFlow {
   }
 
   private async expandVexRulePackages() {
-    const packageRows = this.page.getByTestId("vex-rules-package-row");
-    await expect(packageRows.first()).toBeVisible({ timeout: 20_000 });
-    for (const packageRow of await packageRows.all()) {
-      await packageRow.click();
+    for (const testId of ["package-row", "vuln-row"]) {
+      const rows = this.page.getByTestId(testId);
+      await expect(rows.first()).toBeVisible({ timeout: 20_000 });
+      for (const row of await rows.all()) {
+        await row.click();
+      }
     }
   }
 
@@ -39,9 +41,9 @@ export class VulnFlow {
     await expect(packageRows.first()).toBeVisible({ timeout: 180_000 });
     await packageRows.first().click();
 
-    const cveRows = this.page.getByTestId("cve-row");
-    await expect(cveRows.first()).toBeVisible({ timeout: 10_000 });
-    await cveRows.first().click();
+    const vulnRows = this.page.getByTestId("vuln-row");
+    await expect(vulnRows.first()).toBeVisible({ timeout: 10_000 });
+    await vulnRows.first().click();
   }
 
   // The assessment composer submits inline: write the justification first, then
