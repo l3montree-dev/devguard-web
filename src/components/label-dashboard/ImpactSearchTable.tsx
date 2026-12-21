@@ -18,9 +18,9 @@ export interface ImpactSearchProps {
 
 interface Props<T> extends ImpactSearchProps {
   path: string;
-  columns: { field: string; label: string }[];
+  columns: { field: string; label: string; sortable?: boolean }[];
   emptyText: string;
-  renderRow: (item: T) => ReactNode;
+  renderRow: (item: T, index: number) => ReactNode;
 }
 
 const nextSort = (
@@ -82,22 +82,33 @@ const ImpactSearchTable = <T,>({
           <table className="w-full text-left text-sm">
             <thead className="border-b bg-card text-foreground">
               <tr>
-                {columns.map((column) => (
-                  <th
-                    key={column.field}
-                    className="cursor-pointer whitespace-nowrap bg-card p-4 text-left"
-                    onClick={() => handleSort(column.field)}
-                  >
-                    <div className="flex flex-row items-center gap-2">
+                {columns.map((column) =>
+                  column.sortable === false ? (
+                    <th
+                      key={column.field}
+                      className="whitespace-nowrap bg-card p-4 text-left"
+                    >
                       {column.label}
-                      <SortingCaret
-                        sortDirection={
-                          sort?.field === column.field ? sort.direction : false
-                        }
-                      />
-                    </div>
-                  </th>
-                ))}
+                    </th>
+                  ) : (
+                    <th
+                      key={column.field}
+                      className="cursor-pointer whitespace-nowrap bg-card p-4 text-left"
+                      onClick={() => handleSort(column.field)}
+                    >
+                      <div className="flex flex-row items-center gap-2">
+                        {column.label}
+                        <SortingCaret
+                          sortDirection={
+                            sort?.field === column.field
+                              ? sort.direction
+                              : false
+                          }
+                        />
+                      </div>
+                    </th>
+                  ),
+                )}
               </tr>
             </thead>
             <tbody className="text-foreground">
@@ -106,11 +117,9 @@ const ImpactSearchTable = <T,>({
           </table>
         </div>
       </div>
-      {data.total > data.pageSize && (
-        <div className="mt-4">
-          <CustomPagination {...data} onPageChange={setPage} />
-        </div>
-      )}
+      <div className="mt-4">
+        <CustomPagination {...data} onPageChange={setPage} />
+      </div>
     </div>
   );
 };

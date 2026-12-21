@@ -20,7 +20,7 @@ import OpenOverTimeChart from "./OpenOverTimeChart";
 import ScorecardScore from "./ScorecardScore";
 import { timeRangeLabel } from "./TimeRangeTabs";
 import TrendBadge from "./TrendBadge";
-import { getHumanReadableDuration } from "@/utils/common";
+import { beautifyPurl, getHumanReadableDuration } from "@/utils/common";
 import {
   artifactHref,
   deliveryIndicators,
@@ -273,7 +273,7 @@ const LabelDashboard: FunctionComponent<Props> = ({
                 <EcosystemImage size={20} packageName={vuln.componentPurl} />
               ),
               title: vuln.cveID,
-              subtitle: `${vuln.componentPurl} in ${vuln.artifactName}`,
+              subtitle: `${beautifyPurl(vuln.componentPurl)} in ${beautifyPurl(vuln.artifactName)}`,
               href: dependencyVulnHref(orgSlug, vuln),
             })}
           />
@@ -286,7 +286,7 @@ const LabelDashboard: FunctionComponent<Props> = ({
             toEntry={(pkg) => ({
               key: `${pkg.maliciousPackageID}/${pkg.component}/${pkg.projectName}/${pkg.assetName}/${pkg.assetVersionName}`,
               icon: <EcosystemImage size={20} packageName={pkg.component} />,
-              title: pkg.component,
+              title: beautifyPurl(pkg.component),
               subtitle: `${pkg.maliciousPackageID} in ${pkg.assetName} (${pkg.assetVersionName})`,
             })}
           />
@@ -302,7 +302,7 @@ const LabelDashboard: FunctionComponent<Props> = ({
                 key: href,
                 href,
                 icon: <Box size={20} />,
-                title: artifact.artifactName,
+                title: beautifyPurl(artifact.artifactName),
                 subtitle: artifact.lastSbomAt
                   ? `${artifact.assetName}, last SBOM ${new Date(artifact.lastSbomAt).toLocaleDateString()}`
                   : `${artifact.assetName}, no SBOM yet`,
@@ -343,12 +343,19 @@ const LabelDashboard: FunctionComponent<Props> = ({
         title="Breakdown"
         description="Where the selected artifacts live, independent of the time range."
       >
-        <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <StructureCard label="Groups" amount={structure?.numProjects} />
           <StructureCard label="Repositories" amount={structure?.numAssets} />
           <StructureCard label="Refs" amount={structure?.numAssetVersions} />
           <StructureCard label="Artifacts" amount={structure?.numArtifacts} />
         </div>
+      </Section>
+
+      <Section
+        forceVertical
+        title="Artifacts"
+        description="All selected artifacts and their open dependency vulnerabilities."
+      >
         <ArtifactTable {...scope} mode={mode} />
       </Section>
     </>

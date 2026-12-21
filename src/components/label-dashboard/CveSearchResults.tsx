@@ -1,7 +1,9 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import VulnState from "@/components/common/VulnState";
 import type { components } from "@/types/api/generated";
+import { classNames } from "@/utils/common";
 import { dependencyVulnHref } from "@/utils/labelStatistics";
 import Link from "next/link";
 import type { FunctionComponent } from "react";
@@ -15,6 +17,7 @@ type DependencyVulnInArtifact =
 const COLUMNS = [
   { field: "cveID", label: "Vulnerability" },
   { field: "artifactName", label: "Artifact" },
+  { field: "assetName", label: "Repository", sortable: false },
   { field: "contact", label: "Contact" },
   { field: "state", label: "State" },
 ];
@@ -25,12 +28,15 @@ const CveSearchResults: FunctionComponent<ImpactSearchProps> = (props) => (
     path="/dependency-vulns/"
     columns={COLUMNS}
     emptyText={`No artifact is affected by "${props.search}".`}
-    renderRow={(vuln) => (
+    renderRow={(vuln, index) => (
       <tr
         key={`${vuln.id}/${vuln.artifactName}`}
-        className="border-b border-border last:border-0 hover:bg-muted/50"
+        className={classNames(
+          "border-b last:border-0 hover:bg-muted/50",
+          index % 2 !== 0 && "bg-card/50",
+        )}
       >
-        <td className="p-4">
+        <td className="py-3 px-4">
           <Link
             href={dependencyVulnHref(props.orgSlug, vuln)}
             className="font-medium !text-foreground hover:underline"
@@ -43,7 +49,9 @@ const CveSearchResults: FunctionComponent<ImpactSearchProps> = (props) => (
           contact={vuln.contact}
           description={vuln.contactDescription}
         />
-        <td className="p-4">{vuln.state}</td>
+        <td className="py-3 px-4">
+          <VulnState state={vuln.state} />
+        </td>
       </tr>
     )}
   />
