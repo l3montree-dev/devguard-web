@@ -19721,8 +19721,8 @@ export interface components {
       mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
       pathPattern: string[];
       /**
-       * @description copied from a dataset rule. It cannot be deleted, the next run would copy it again, it is deleted once its
-       *     dataset no longer lists it.
+       * @description copied from a dataset rule. A deleted one is copied again while it reaches the threshold, it is deleted once
+       *     its dataset no longer lists it.
        */
       recommendedRule: boolean;
       title: string;
