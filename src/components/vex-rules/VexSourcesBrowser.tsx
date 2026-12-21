@@ -21,7 +21,10 @@ import {
   deleteExternalReference,
   syncExternalReferences,
 } from "@/services/externalReferenceService";
-import type { AssetScope } from "@/services/vexRuleService";
+import {
+  deleteUploadedVexDataset,
+  type AssetScope,
+} from "@/services/vexRuleService";
 import {
   isVexSourceType,
   type VexDataset,
@@ -40,9 +43,10 @@ import AddVexRuleDialog from "./AddVexRuleDialog";
 import VexConfidenceHeader from "./VexConfidenceHeader";
 import VexRuleCard from "./VexRuleCard";
 import VexRuleRecommendationCard from "./VexRuleRecommendationCard";
+import RemoveVexSourceButton from "./RemoveVexSourceButton";
 import { beautifyPurl } from "@/utils/common";
 import { formatDate } from "@/utils/format";
-import { FileUp, Link2, Loader2, RefreshCw, Trash2 } from "lucide-react";
+import { FileUp, Link2, Loader2, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { FunctionComponent } from "react";
 import {
@@ -115,7 +119,7 @@ const productsOf = ({ products, name }: VexDataset) => {
 
 interface Props {
   scope: AssetScope;
-  onSourcesChanged: () => void;
+  onSourcesChanged: () => void | Promise<unknown>;
   onAddSource: () => void;
   // the dataset endpoints are not available for public requests
   showDatasets: boolean;
@@ -143,7 +147,6 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [isSyncing, setIsSyncing] = useState(false);
-  const [deletingUrl, setDeletingUrl] = useState<string | null>(null);
   const [openRule, setOpenRule] = useState<BrowsedRule>();
   const [copyPrefill, setCopyPrefill] = useState<VexRulePrefill>();
 
@@ -213,20 +216,21 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
     }
   };
 
-  const handleDelete = async (url: string) => {
-    setDeletingUrl(url);
+  const handleRemove = async (
+    name: string,
+    remove: (scope: AssetScope, name: string) => Promise<unknown>,
+  ) => {
     try {
-      await deleteExternalReference(scope, url);
-      toast.success(`Removed ${url}`);
-      if (selection?.id === url) {
-        setSelection(undefined);
-      }
-      onSourcesChanged();
+      await remove(scope, name);
     } catch {
       toast.error("Failed to remove VEX source");
-    } finally {
-      setDeletingUrl(null);
+      return;
     }
+    toast.success(`Removed ${name}`);
+    if (selection?.id === name) {
+      setSelection(undefined);
+    }
+    await onSourcesChanged();
   };
 
   const selectedSource = [...urlSources, ...uploadedDocuments].find(
@@ -301,22 +305,13 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
                   selected={isSelected(next)}
                   onSelect={() => select(next)}
                   action={
-                    <AuthGuard require="member">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        data-testid="vex-source-remove-button"
-                        aria-label={`Remove ${source.name}`}
-                        disabled={deletingUrl === source.name}
-                        onClick={() => handleDelete(source.name)}
-                      >
-                        {deletingUrl === source.name ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        )}
-                      </Button>
-                    </AuthGuard>
+                    <RemoveVexSourceButton
+                      name={source.name}
+                      description="The URL is no longer synced. Rules applied from it are deleted and the vulnerabilities they handle reopen."
+                      onRemove={() =>
+                        handleRemove(source.name, deleteExternalReference)
+                      }
+                    />
                   }
                   footer={
                     <>
@@ -357,6 +352,15 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
                   }
                   selected={isSelected(next)}
                   onSelect={() => select(next)}
+                  action={
+                    <RemoveVexSourceButton
+                      name={upload.name}
+                      description="Rules applied from this document are deleted and the vulnerabilities they handle reopen. Upload it again to restore them."
+                      onRemove={() =>
+                        handleRemove(upload.name, deleteUploadedVexDataset)
+                      }
+                    />
+                  }
                   footer={
                     <div className="flex flex-row flex-wrap items-center justify-between gap-2">
                       {upload.updatedAt && (

@@ -213,11 +213,13 @@ const VexRulesPage: FunctionComponent = () => {
   const assetSourceCount =
     datasets?.filter((dataset) => dataset.kind !== "instance").length ?? 0;
 
-  const refreshSources = () => {
-    mutateDatasets();
-    mutateRuleSources();
-    mutate();
-  };
+  const refreshSources = () =>
+    Promise.all([
+      mutateDatasets(),
+      mutateRuleSources(),
+      mutate(),
+      mutateRecommendations(),
+    ]);
 
   const handleTabChange = (tab: string) => {
     const reset: Record<string, undefined> = {
