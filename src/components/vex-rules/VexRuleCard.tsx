@@ -19,14 +19,12 @@ interface VexRuleCardProps {
   vexRule: VexRule;
   // Optional link to the VEX rules page where the rule can be managed / deleted.
   vexRulesUrl?: string;
-  heading?: string;
   matchStatus?: ReactNode;
 }
 
 const VexRuleCard: FunctionComponent<VexRuleCardProps> = ({
   vexRule,
   vexRulesUrl,
-  heading = "Handled by a VEX rule",
   matchStatus,
 }) => {
   const mechanical = vexRule.mechanicalJustification;
@@ -40,7 +38,7 @@ const VexRuleCard: FunctionComponent<VexRuleCardProps> = ({
           </span>
           <div className="flex flex-col">
             <span className="text-base font-medium text-muted-foreground">
-              {heading}
+              Handled by a VEX rule
             </span>
             <span className="text-base font-semibold">
               {vexRule.title || "VEX rule"}

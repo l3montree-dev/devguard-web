@@ -31,7 +31,6 @@ import { toast } from "@/lib/toast";
 import { uploadVex } from "@/services/scanUploadService";
 import {
   useVexDatasets,
-  useVexRuleSources,
   useVexRulePackages,
   vexRulePackagesPath,
   vexRuleRecommendationPackagesPath,
@@ -124,7 +123,10 @@ const VexRulesPage: FunctionComponent = () => {
   const { handleFilter, removeFilter, clearAllFilters } = useFilter();
   const pushQuery = useRouterQuery();
 
-  const activeTab = searchParams?.get("tab") ?? "rules";
+  const isMemberRole = isMember(useCurrentUserRole());
+  const activeTab = isMemberRole
+    ? (searchParams?.get("tab") ?? "rules")
+    : "rules";
   const asset = useActiveAsset();
 
   const { organizationSlug, projectSlug, assetSlug } = useDecodedParams() as {
@@ -176,13 +178,12 @@ const VexRulesPage: FunctionComponent = () => {
     refreshSources();
   };
 
-  const canSeeRecommendations = isMember(useCurrentUserRole());
   const {
     data: recommendationsResponse,
     isLoading: isRecommendationsLoading,
     mutate: mutateRecommendations,
   } = useVexRulePackages(
-    canSeeRecommendations ? vexRuleRecommendationPackagesPath(scope) : null,
+    isMemberRole ? vexRuleRecommendationPackagesPath(scope) : null,
     recommendationsQuery,
   );
 
@@ -206,20 +207,14 @@ const VexRulesPage: FunctionComponent = () => {
   };
 
   const { data: datasets, mutate: mutateDatasets } = useVexDatasets(
-    canSeeRecommendations ? scope : null,
+    isMemberRole ? scope : null,
   );
-  const { mutate: mutateRuleSources } = useVexRuleSources(scope);
   // instance datasets are no sources of this asset
   const assetSourceCount =
     datasets?.filter((dataset) => dataset.kind !== "instance").length ?? 0;
 
   const refreshSources = () =>
-    Promise.all([
-      mutateDatasets(),
-      mutateRuleSources(),
-      mutate(),
-      mutateRecommendations(),
-    ]);
+    Promise.all([mutateDatasets(), mutate(), mutateRecommendations()]);
 
   const handleTabChange = (tab: string) => {
     const reset: Record<string, undefined> = {
@@ -307,7 +302,7 @@ const VexRulesPage: FunctionComponent = () => {
                 </Badge>
               )}
             </TabsTrigger>
-            {canSeeRecommendations && (
+            {isMemberRole && (
               <>
                 <ChevronLeftIcon className="mx-1 h-4 w-4 shrink-0 text-muted-foreground" />
                 <TabsTrigger
@@ -322,21 +317,21 @@ const VexRulesPage: FunctionComponent = () => {
                     </Badge>
                   )}
                 </TabsTrigger>
+                <ChevronLeftIcon className="mx-1 h-4 w-4 shrink-0 text-muted-foreground" />
+                <TabsTrigger
+                  data-testid="vex-rules-tab-sources"
+                  onClick={() => handleTabChange("sources")}
+                  value="sources"
+                >
+                  Sources
+                  {!!assetSourceCount && (
+                    <Badge variant="secondary" className="ml-2 font-medium">
+                      {assetSourceCount}
+                    </Badge>
+                  )}
+                </TabsTrigger>
               </>
             )}
-            <ChevronLeftIcon className="mx-1 h-4 w-4 shrink-0 text-muted-foreground" />
-            <TabsTrigger
-              data-testid="vex-rules-tab-sources"
-              onClick={() => handleTabChange("sources")}
-              value="sources"
-            >
-              Sources
-              {!!assetSourceCount && (
-                <Badge variant="secondary" className="ml-2 font-medium">
-                  {assetSourceCount}
-                </Badge>
-              )}
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="rules" className="mt-4">
@@ -376,64 +371,64 @@ const VexRulesPage: FunctionComponent = () => {
             )}
           </TabsContent>
 
-          {canSeeRecommendations && (
-            <TabsContent value="recommendations" className="mt-4">
-              <p className="mb-4 text-sm leading-6 text-muted-foreground">
-                VEX datasets and other users of DevGuard assessed
-                vulnerabilities that are found in your repository already.
-                Recommendations reaching the confidence threshold of this
-                repository are applied automatically, you can change it in the{" "}
-                <Link
-                  href={`/${organizationSlug}/projects/${projectSlug}/assets/${assetSlug}/settings/vulnerability-management`}
-                  className="text-link hover:underline"
-                >
-                  repository settings
-                </Link>
-                . All others are only applied once you accept them.
-              </p>
-              <div className="mb-4 flex flex-row gap-2">
-                <Filter
-                  options={recommendationFilterOptions}
-                  onFilter={handleFilter}
-                  onRemoveFilter={removeFilter}
-                  onClearAllFilters={clearAllFilters}
-                  search={{
-                    onChange: handleSearch,
-                    defaultValue: searchParams?.get("search") ?? "",
-                    placeholder:
-                      "Search recommendations by title, justification, or CVE ID...",
-                  }}
+          {isMemberRole && (
+            <>
+              <TabsContent value="recommendations" className="mt-4">
+                <p className="mb-4 text-sm leading-6 text-muted-foreground">
+                  VEX datasets and other users of DevGuard assessed
+                  vulnerabilities that are found in your repository already.
+                  Recommendations reaching the confidence threshold of this
+                  repository are applied automatically, you can change it in the{" "}
+                  <Link
+                    href={`/${organizationSlug}/projects/${projectSlug}/assets/${assetSlug}/settings/vulnerability-management`}
+                    className="text-link hover:underline"
+                  >
+                    repository settings
+                  </Link>
+                  . All others are only applied once you accept them.
+                </p>
+                <div className="mb-4 flex flex-row gap-2">
+                  <Filter
+                    options={recommendationFilterOptions}
+                    onFilter={handleFilter}
+                    onRemoveFilter={removeFilter}
+                    onClearAllFilters={clearAllFilters}
+                    search={{
+                      onChange: handleSearch,
+                      defaultValue: searchParams?.get("search") ?? "",
+                      placeholder:
+                        "Search recommendations by title, justification, or CVE ID...",
+                    }}
+                  />
+                </div>
+                {recommendationsResponse?.data.length === 0 &&
+                !isRecommendationsLoading ? (
+                  <EmptyParty
+                    title="No recommendations yet."
+                    description="Recommendations appear once other DevGuard users or VEX datasets have assessed vulnerabilities that also show up in this repository."
+                  />
+                ) : (
+                  <VexRuleRecommendationsByPackageTable
+                    packages={recommendationsResponse}
+                    path={vexRuleRecommendationPackagesPath(scope)}
+                    query={recommendationsQuery}
+                    isLoading={isRecommendationsLoading}
+                    onCreateRule={createRuleFromRecommendation}
+                    onAcceptRecommendations={(body) =>
+                      acceptRecommendations(body, recommendationsQuery)
+                    }
+                  />
+                )}
+              </TabsContent>
+              <TabsContent value="sources" className="mt-4">
+                <VexSourcesBrowser
+                  scope={scope}
+                  onSourcesChanged={refreshSources}
+                  onAddSource={() => setUploadDialogOpen(true)}
                 />
-              </div>
-              {recommendationsResponse?.data.length === 0 &&
-              !isRecommendationsLoading ? (
-                <EmptyParty
-                  title="No recommendations yet."
-                  description="Recommendations appear once other DevGuard users or VEX datasets have assessed vulnerabilities that also show up in this repository."
-                />
-              ) : (
-                <VexRuleRecommendationsByPackageTable
-                  packages={recommendationsResponse}
-                  path={vexRuleRecommendationPackagesPath(scope)}
-                  query={recommendationsQuery}
-                  isLoading={isRecommendationsLoading}
-                  onCreateRule={createRuleFromRecommendation}
-                  onAcceptRecommendations={(body) =>
-                    acceptRecommendations(body, recommendationsQuery)
-                  }
-                />
-              )}
-            </TabsContent>
+              </TabsContent>
+            </>
           )}
-
-          <TabsContent value="sources" className="mt-4">
-            <VexSourcesBrowser
-              scope={scope}
-              onSourcesChanged={refreshSources}
-              onAddSource={() => setUploadDialogOpen(true)}
-              showDatasets={canSeeRecommendations}
-            />
-          </TabsContent>
         </Tabs>
       </Section>
 
