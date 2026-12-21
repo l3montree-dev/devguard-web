@@ -22,7 +22,10 @@ import {
   deleteExternalReference,
   syncExternalReferences,
 } from "@/services/externalReferenceService";
-import type { AssetScope } from "@/services/vexRuleService";
+import {
+  deleteUploadedVexDataset,
+  type AssetScope,
+} from "@/services/vexRuleService";
 import {
   isVexSourceType,
   type VexDataset,
@@ -213,10 +216,14 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
     }
   };
 
-  const handleDelete = async (url: string) => {
+  const handleDelete = async (url: string, isUpload = false) => {
     setDeletingUrl(url);
     try {
-      await deleteExternalReference(scope, url);
+      if (isUpload) {
+        await deleteUploadedVexDataset(scope, url);
+      } else {
+        await deleteExternalReference(scope, url);
+      }
       toast.success(`Removed ${url}`);
       if (selection?.id === url) {
         setSelection(undefined);
@@ -357,6 +364,24 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
                   }
                   selected={isSelected(next)}
                   onSelect={() => select(next)}
+                  action={
+                    <AuthGuard require="member">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        data-testid="vex-source-remove-button"
+                        aria-label={`Remove ${upload.name}`}
+                        disabled={deletingUrl === upload.name}
+                        onClick={() => handleDelete(upload.name, true)}
+                      >
+                        {deletingUrl === upload.name ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        )}
+                      </Button>
+                    </AuthGuard>
+                  }
                   footer={
                     <div className="flex flex-row flex-wrap items-center justify-between gap-2">
                       {upload.updatedAt && (
