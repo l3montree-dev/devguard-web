@@ -8,7 +8,7 @@ import GroupRows, {
 import PackageTable, {
   type PackageTableColumn,
 } from "@/components/package-table/PackageTable";
-import type { Group } from "@/types/view/group";
+import type { Group, GroupWithItems } from "@/types/view/group";
 import type { Paged } from "@/types/view/pagination";
 import type { ReactNode } from "react";
 
@@ -21,6 +21,10 @@ interface Props<T> {
   ruleKey: (rule: T) => string;
   renderRule: (rule: T, packageName: string) => ReactNode;
   renderPackageAction?: (packageName: string) => ReactNode;
+  renderVulnAction?: (
+    vuln: GroupWithItems<T>,
+    packageName: string,
+  ) => ReactNode;
   onOpenRule: (rule: T) => void;
   onPageChange?: (page: number) => void;
 }
@@ -34,6 +38,7 @@ const VexRulesByPackageTable = <T,>({
   ruleKey,
   renderRule,
   renderPackageAction,
+  renderVulnAction,
   onOpenRule,
   onPageChange,
 }: Props<T>) => (
@@ -53,6 +58,9 @@ const VexRulesByPackageTable = <T,>({
         subgroup={{
           countLabel: ["rule", "rules"],
           emptyName: "Any vulnerability",
+          render: (vuln, packageName) => ({
+            checkbox: renderVulnAction?.(vuln, packageName),
+          }),
         }}
         renderItem={renderRule}
         itemKey={ruleKey}

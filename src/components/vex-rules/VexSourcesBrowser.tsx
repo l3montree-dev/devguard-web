@@ -5,7 +5,6 @@
 
 import AuthGuard from "@/components/AuthGuard";
 import { AddTile, Tile, TileGrid } from "@/components/common/Tile";
-import DependencyPath from "@/components/common/DependencyPath";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,6 +50,7 @@ import {
   VexDatasetLegal,
   datasetLook,
 } from "./VexDatasetBadge";
+import VexRuleMatcher from "./VexRuleMatcher";
 import VexRuleResult from "./VexRuleResult";
 import VexRulesByPackageTable from "./VexRulesByPackageTable";
 
@@ -526,13 +526,7 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
             renderRule={(rule) => (
               <>
                 <td className="px-4 py-3">
-                  {rule.type === "pathPattern" ? (
-                    <DependencyPath path={rule.pathPattern} collapsed />
-                  ) : (
-                    <code className="line-clamp-2 break-all text-xs">
-                      {rule.celExpression}
-                    </code>
-                  )}
+                  <VexRuleMatcher celExpression={rule.celExpression} />
                 </td>
                 <td className="px-4 py-3">
                   <VexRuleResult

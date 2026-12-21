@@ -157,7 +157,7 @@ export class VulnFlow {
     await this.expandVexRulePackages();
     const reopenRuleRow = this.page
       .getByTestId("vex-rules-rule-row")
-      .filter({ hasText: ruleTitle });
+      .filter({ hasText: celExpression });
     await expect(reopenRuleRow).toBeVisible({ timeout: 20_000 });
     await reopenRuleRow.click();
 

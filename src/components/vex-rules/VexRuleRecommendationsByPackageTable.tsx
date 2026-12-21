@@ -14,8 +14,9 @@ import {
   type VexRuleRecommendation,
 } from "@/types/view/vexRules";
 import { useState, type FunctionComponent } from "react";
-import VexRuleRecommendationCells from "./VexRuleRecommendationCells";
+import VexConfidenceHeader from "./VexConfidenceHeader";
 import VexRuleRecommendationDialog from "./VexRuleRecommendationDialog";
+import VexRuleRecommendationPathCells from "./VexRuleRecommendationPathCells";
 import VexRulesByPackageTable from "./VexRulesByPackageTable";
 
 interface Props {
@@ -84,7 +85,9 @@ const VexRuleRecommendationsByPackageTable: FunctionComponent<Props> = ({
         query={query}
         columns={[
           { header: "Package" },
+          { header: "Source", className: "w-56" },
           { header: "Result", className: "w-56" },
+          { header: <VexConfidenceHeader />, className: "w-36" },
           { header: "", className: "w-32" },
         ]}
         isLoading={isLoading}
@@ -109,13 +112,35 @@ const VexRuleRecommendationsByPackageTable: FunctionComponent<Props> = ({
             />
           </span>
         )}
+        renderVulnAction={(vuln, packageName) => {
+          const ids = vuln.items
+            .filter(isStoredRecommendation)
+            .map((r) => r.id);
+          const selectedCount = ids.filter((id) =>
+            selection.isSelected(id, packageName),
+          ).length;
+          return (
+            ids.length > 0 && (
+              <span className="flex" onClick={(e) => e.stopPropagation()}>
+                <Checkbox
+                  checked={
+                    selectedCount === ids.length ||
+                    (selectedCount > 0 && "indeterminate")
+                  }
+                  onCheckedChange={() => selection.toggleMany(ids, packageName)}
+                  aria-label={`Select all recommendations of ${vuln.key || "this vulnerability"}`}
+                />
+              </span>
+            )
+          );
+        }}
         renderRule={(recommendation, packageName) => (
-          <VexRuleRecommendationCells
+          <VexRuleRecommendationPathCells
             recommendation={recommendation}
             checkbox={
               isStoredRecommendation(recommendation) && (
                 <span
-                  className="flex pt-0.5"
+                  className="ml-6 flex"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <Checkbox

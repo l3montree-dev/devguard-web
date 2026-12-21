@@ -54,8 +54,9 @@ const VexRuleActionsCell: FunctionComponent<VexRuleActionsCellProps> = ({
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="sm"
+          size="xs"
           disabled={isBusy}
+          aria-label="Rule actions"
           data-testid="vex-rule-actions-button"
         >
           {isBusy ? (
