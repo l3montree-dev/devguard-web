@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
 import DependencyPath from "@/components/common/DependencyPath";
+import LeafRow from "@/components/package-table/LeafRow";
 import type { VulnWithCVE } from "@/types/view/vuln";
 import { stateLabels } from "@/utils/common";
 import Link from "next/link";
@@ -24,13 +25,12 @@ const VulnPathRow = ({ vuln, href, selection }: Props) => {
   const path = vuln.vulnerabilityPath;
 
   return (
-    <tr
-      className="cursor-pointer border-b border-border last:border-0 hover:bg-muted/50"
+    <LeafRow
       onClick={(e) => {
         if (!isInteractiveTarget(e)) router.push(href);
       }}
     >
-      <td className="py-3 pl-[72px] pr-4">
+      <td className="px-4 py-3">
         <div className="flex items-center gap-3">
           {selection && (
             <SelectionCheckbox
@@ -61,7 +61,7 @@ const VulnPathRow = ({ vuln, href, selection }: Props) => {
           <FixableBadge message="A quick fix is available: this vulnerability can be resolved by a direct dependency update. Consider prioritizing it as it can be resolved faster. Open the vulnerability to see the exact upgrade command." />
         )}
       </td>
-    </tr>
+    </LeafRow>
   );
 };
 

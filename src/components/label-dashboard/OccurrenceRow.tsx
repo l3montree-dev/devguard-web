@@ -1,6 +1,7 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import LeafRow from "@/components/package-table/LeafRow";
 import type { components } from "@/types/api/generated";
 import type { FunctionComponent } from "react";
 import ArtifactCell from "./ArtifactCell";
@@ -15,14 +16,13 @@ interface Props {
 }
 
 const OccurrenceRow: FunctionComponent<Props> = ({ occurrence, orgSlug }) => (
-  <tr className="border-b border-border bg-muted/30 last:border-0 hover:bg-muted/50">
-    <td />
+  <LeafRow>
     <ArtifactCell {...occurrence} orgSlug={orgSlug} />
     <ContactCell
       contact={occurrence.contact}
       description={occurrence.contactDescription}
     />
-  </tr>
+  </LeafRow>
 );
 
 export default OccurrenceRow;

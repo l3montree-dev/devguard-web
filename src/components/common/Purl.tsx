@@ -38,9 +38,7 @@ const Purl: FunctionComponent<PurlProps> = ({
         <span className="flex h-4 w-4 shrink-0 items-center justify-center">
           <EcosystemImage packageName={purl} size={16} />
         </span>
-        <span className="shrink-0 truncate font-medium">
-          {beautifyPurl(purl)}
-        </span>
+        <span className="truncate font-medium">{beautifyPurl(purl)}</span>
         {extractVersion(purl) && (
           <span
             className={`min-w-0 flex-1 truncate whitespace-nowrap ${secondaryClassName}`}

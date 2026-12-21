@@ -44,7 +44,7 @@ const VulnRow = ({
         }}
       >
         <td className="py-3 pl-10 pr-4" colSpan={colSpan}>
-          <div className="flex min-h-6 flex-row items-center gap-3">
+          <div className="flex flex-row items-center gap-3">
             {isExpandable ? (
               <button
                 className="rounded p-0.5 hover:bg-muted"

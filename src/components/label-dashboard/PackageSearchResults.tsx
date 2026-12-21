@@ -9,14 +9,18 @@ import OccurrenceRow, { type ComponentOccurrence } from "./OccurrenceRow";
 
 const COLUMNS = [
   { field: "dependencyPurl", label: "Package" },
-  { field: "artifactName", label: "Artifact", className: "w-1/4" },
   {
     field: "assetName",
     label: "Repository",
-    className: "w-1/6",
+    className: "w-1/5",
     sortable: false,
   },
-  { field: "contact", label: "Contact", className: "w-1/6" },
+  {
+    field: "contact",
+    label: "Contact",
+    className: "w-1/5",
+    sortable: false,
+  },
 ];
 
 const PackageSearchResults: FunctionComponent<ImpactSearchProps> = (props) => (

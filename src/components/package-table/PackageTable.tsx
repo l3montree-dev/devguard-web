@@ -52,7 +52,7 @@ const PackageTable = ({ columns, isLoading, toolbar, children }: Props) => (
           ))}
         </tr>
       </thead>
-      <tbody className="text-foreground [&>tr>td>*]:align-top [&>tr>td]:h-12">
+      <tbody className="text-foreground [&>tr>td>*]:align-top [&>tr>td]:h-[49px]">
         {isLoading
           ? Array.from({ length: 5 }).map((_, i) => (
               <tr key={i} className="border-b last:border-0">

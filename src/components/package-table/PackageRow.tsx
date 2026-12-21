@@ -39,7 +39,7 @@ const PackageRow = ({
         onClick={() => setIsOpen((prev) => !prev)}
       >
         <td className="px-4 py-3" colSpan={colSpan}>
-          <div className="flex min-h-6 min-w-0 items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <Chevron className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
             {checkbox}
             {packageName ? (
