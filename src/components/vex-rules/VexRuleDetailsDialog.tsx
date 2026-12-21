@@ -3,7 +3,6 @@
 
 "use client";
 
-import Alert from "@/components/common/Alert";
 import { checkCelSyntax } from "@/components/common/celLinter";
 import { AsyncButton, Button } from "@/components/ui/button";
 import {
@@ -25,6 +24,8 @@ import type {
 } from "@/types/view/vexRules";
 import { CircleAlert } from "lucide-react";
 import { useState, type FunctionComponent } from "react";
+import DeleteVexRuleAlert from "./DeleteVexRuleAlert";
+import VexRuleCard from "./VexRuleCard";
 import VexRuleForm from "./VexRuleForm";
 import VexRuleResult from "./VexRuleResult";
 import VexRuleSourceBadge from "./VexRuleSourceBadge";
@@ -90,7 +91,6 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
   ].filter((field): field is string => typeof field === "string");
 
   const canUpdate =
-    !vexRule.recommendedRule &&
     isDirty &&
     missingFields.length === 0 &&
     draft.celExpression.trim() !== "" &&
@@ -155,15 +155,48 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
     return true;
   };
 
+  const deleteButton = (
+    <DeleteVexRuleAlert
+      recommended={vexRule.recommendedRule}
+      onConfirm={handleDelete}
+    >
+      <Button variant="destructive" disabled={isDeleting}>
+        Delete rule
+      </Button>
+    </DeleteVexRuleAlert>
+  );
+
+  if (vexRule.recommendedRule) {
+    return (
+      <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>VEX rule</DialogTitle>
+            <DialogDescription>
+              This rule is copied from a dataset and cannot be changed.
+            </DialogDescription>
+          </DialogHeader>
+          <VexRuleCard vexRule={vexRule} />
+          <DialogFooter className="mt-2">
+            <Button variant="secondary" onClick={() => handleOpenChange(false)}>
+              Close
+            </Button>
+            {deleteButton}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>VEX rule</DialogTitle>
           <DialogDescription>
-            {vexRule.recommendedRule
-              ? "This rule is copied from a dataset. It cannot be changed or deleted, it is removed once its dataset no longer lists it."
-              : "Change the expression, title or justification and update the rule. Rules are identified by their expression, so updating recreates it — the current rule is deleted and a new one is created."}
+            Change the expression, title or justification and update the rule.
+            Rules are identified by their expression, so updating recreates it —
+            the current rule is deleted and a new one is created.
           </DialogDescription>
         </DialogHeader>
 
@@ -172,10 +205,7 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
             eventType={vexRule.eventType}
             mechanicalJustification={vexRule.mechanicalJustification}
           />
-          <VexRuleSourceBadge
-            vexSource={vexRule.vexSource}
-            recommended={vexRule.recommendedRule}
-          />
+          <VexRuleSourceBadge vexSource={vexRule.vexSource} />
         </div>
 
         <form
@@ -208,24 +238,10 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
             <Button variant="secondary" onClick={() => handleOpenChange(false)}>
               Cancel
             </Button>
-            {/* A dataset rule is deleted once its dataset no longer lists it,
-                the next sync would copy a deleted one again. */}
-            {!vexRule.recommendedRule && (
-              <Alert
-                onConfirm={handleDelete}
-                title="Delete VEX rule"
-                description="Vulnerabilities this rule handles will reopen. This cannot be undone."
-              >
-                <Button variant="destructive" disabled={isDeleting}>
-                  Delete rule
-                </Button>
-              </Alert>
-            )}
-            {!vexRule.recommendedRule && (
-              <AsyncButton onClick={handleUpdate} disabled={!canUpdate}>
-                Update VEX rule (recreate)
-              </AsyncButton>
-            )}
+            {deleteButton}
+            <AsyncButton onClick={handleUpdate} disabled={!canUpdate}>
+              Update VEX rule (recreate)
+            </AsyncButton>
           </DialogFooter>
         </form>
       </DialogContent>

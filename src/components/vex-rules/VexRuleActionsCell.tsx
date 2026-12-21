@@ -5,8 +5,7 @@
 
 import { useState } from "react";
 import type { FunctionComponent } from "react";
-import { Loader2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
-import Alert from "@/components/common/Alert";
+import { Eye, Loader2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -17,6 +16,7 @@ import {
 import { toast } from "@/lib/toast";
 import { deleteVexRule } from "@/services/vexRuleService";
 import type { AssetScope } from "@/services/vexRuleService";
+import DeleteVexRuleAlert from "./DeleteVexRuleAlert";
 
 interface VexRuleActionsCellProps {
   scope: AssetScope;
@@ -67,29 +67,25 @@ const VexRuleActionsCell: FunctionComponent<VexRuleActionsCellProps> = ({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={onEdit}>
-          <Pencil className="h-4 w-4 mr-2" />
-          Edit
+          {recommended ? (
+            <Eye className="h-4 w-4 mr-2" />
+          ) : (
+            <Pencil className="h-4 w-4 mr-2" />
+          )}
+          {recommended ? "View" : "Edit"}
         </DropdownMenuItem>
-        {/* A dataset rule is deleted once its dataset no longer lists it,
-            the next sync would copy a deleted one again. */}
-        {!recommended && (
-          <Alert
-            onConfirm={handleDelete}
-            title="Delete VEX rule"
-            description="Vulnerabilities this rule handles will reopen. This cannot be undone."
+        <DeleteVexRuleAlert recommended={recommended} onConfirm={handleDelete}>
+          {/* Keeping the menu open on select lets the confirmation take over —
+              a closing menu would unmount its own trigger. */}
+          <DropdownMenuItem
+            onSelect={(e) => e.preventDefault()}
+            disabled={isBusy}
+            className="text-destructive"
           >
-            {/* Keeping the menu open on select lets the confirmation take over —
-                a closing menu would unmount its own trigger. */}
-            <DropdownMenuItem
-              onSelect={(e) => e.preventDefault()}
-              disabled={isBusy}
-              className="text-destructive"
-            >
-              <Trash2 className="h-4 w-4 mr-2" />
-              Delete
-            </DropdownMenuItem>
-          </Alert>
-        )}
+            <Trash2 className="h-4 w-4 mr-2" />
+            Delete
+          </DropdownMenuItem>
+        </DeleteVexRuleAlert>
       </DropdownMenuContent>
     </DropdownMenu>
   );
