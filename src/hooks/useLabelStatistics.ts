@@ -64,9 +64,10 @@ interface ListParams {
   page: number;
   pageSize: number;
   sort?: SearchSort | null;
+  query?: Record<string, string>;
 }
 
-const listUrl = (
+export const labelListUrl = (
   path: string,
   {
     organization,
@@ -76,9 +77,11 @@ const listUrl = (
     page,
     pageSize,
     sort,
+    query: extraQuery,
   }: ListParams,
 ) => {
   const query = new URLSearchParams({
+    ...extraQuery,
     page: String(page),
     pageSize: String(pageSize),
   });
@@ -96,7 +99,7 @@ const listUrl = (
 };
 
 export const useLabelList = <T>(path: string | null, params: ListParams) =>
-  useSWR<Paged<T>>(path && listUrl(path, params), fetcher, {
+  useSWR<Paged<T>>(path && labelListUrl(path, params), fetcher, {
     keepPreviousData: true,
     revalidateOnFocus: false,
   });

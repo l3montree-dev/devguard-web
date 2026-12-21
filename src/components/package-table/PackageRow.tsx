@@ -8,6 +8,8 @@ import { useState, type ReactNode } from "react";
 
 interface Props {
   packageName: string;
+  // replaces the purl, for groups which are no packages
+  name?: ReactNode;
   index: number;
   colSpan?: number;
   checkbox?: ReactNode;
@@ -18,6 +20,7 @@ interface Props {
 
 const PackageRow = ({
   packageName,
+  name,
   index,
   colSpan,
   checkbox,
@@ -42,11 +45,12 @@ const PackageRow = ({
           <div className="flex min-w-0 items-center gap-2">
             <Chevron className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
             {checkbox}
-            {packageName ? (
-              <Purl purl={packageName} />
-            ) : (
-              <span className="font-medium">Any package</span>
-            )}
+            {name ??
+              (packageName ? (
+                <Purl purl={packageName} />
+              ) : (
+                <span className="font-medium">Any package</span>
+              ))}
             {badges}
           </div>
         </td>

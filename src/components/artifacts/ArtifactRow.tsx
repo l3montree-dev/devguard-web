@@ -1,6 +1,7 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
+import Purl from "@/components/common/Purl";
 import type { InformationSource } from "@/services/artifactService";
 import type { ArtifactDTO } from "@/types/dto";
 import {
@@ -123,7 +124,7 @@ const ArtifactRow: FunctionComponent<Props> = ({
                 />
               </div>
             )}
-            <span className="font-medium">{artifact.artifactName}</span>
+            <Purl purl={artifact.artifactName} />
             <Link
               className="-translate-y-px rounded p-1 -m-1 hover:bg-muted"
               href={href}

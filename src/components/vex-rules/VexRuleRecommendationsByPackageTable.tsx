@@ -8,10 +8,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import useBulkSelection from "@/hooks/useBulkSelection";
 import type { AcceptVexRuleRecommendationsRequest } from "@/services/vexRuleService";
 import type { Paged } from "@/types/view/pagination";
+import type { Group } from "@/types/view/group";
 import {
   isStoredRecommendation,
   type VexRuleRecommendation,
-  type VexRulePackage,
 } from "@/types/view/vexRules";
 import { useState, type FunctionComponent } from "react";
 import VexRuleRecommendationCells from "./VexRuleRecommendationCells";
@@ -19,7 +19,7 @@ import VexRuleRecommendationDialog from "./VexRuleRecommendationDialog";
 import VexRulesByPackageTable from "./VexRulesByPackageTable";
 
 interface Props {
-  packages?: Paged<VexRulePackage>;
+  packages?: Paged<Group>;
   path: string;
   query: URLSearchParams;
   isLoading?: boolean;

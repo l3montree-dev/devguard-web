@@ -41,13 +41,6 @@ export type VexSourceType = "cyclonedx" | "csaf" | "openvex";
 export const isVexSourceType = (type: string): type is VexSourceType =>
   type === "cyclonedx" || type === "csaf" || type === "openvex";
 
-export type VexRulePackage = S["dtos.VEXRulePackage"];
-
-export interface VexRulesByVulnerability<T> {
-  vulnerability: string;
-  rules: T[];
-}
-
 export interface VexRuleMatchCount {
   // Syntax error of the current expression, or null when it parses.
   syntaxError?: ReturnType<typeof checkCelSyntax>;

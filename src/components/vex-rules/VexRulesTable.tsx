@@ -5,7 +5,8 @@
 
 import type { AssetScope } from "@/services/vexRuleService";
 import type { Paged } from "@/types/view/pagination";
-import type { VexRule, VexRulePackage } from "@/types/view/vexRules";
+import type { Group } from "@/types/view/group";
+import type { VexRule } from "@/types/view/vexRules";
 import { useState, type FunctionComponent } from "react";
 import VexRuleActionsCell from "./VexRuleActionsCell";
 import VexRuleDetailsDialog from "./VexRuleDetailsDialog";
@@ -14,7 +15,7 @@ import VexRulesByPackageTable from "./VexRulesByPackageTable";
 import VexRuleSourceBadge from "./VexRuleSourceBadge";
 
 interface VexRulesTableProps {
-  packages?: Paged<VexRulePackage>;
+  packages?: Paged<Group>;
   path: string;
   query: URLSearchParams;
   scope: AssetScope;

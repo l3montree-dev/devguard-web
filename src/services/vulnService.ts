@@ -147,14 +147,17 @@ export type BatchDependencyVulnStatus =
 export type BatchFirstPartyVulnStatus =
   components["schemas"]["dtos.BatchFirstPartyVulnStatusRequest"];
 
+// The packages resolve to their vulns matching the filters and the search of the query.
 export const batchUpdateDependencyVulns = async (
   scope: AssetVersionScope,
   body: BatchDependencyVulnStatus,
+  query: URLSearchParams,
 ) =>
   unwrap(
     await browserClient.POST(`${DEPENDENCY_VULNS}/batch`, {
       params: { path: scope },
       body,
+      querySerializer: () => query.toString(),
     }),
   );
 

@@ -1,14 +1,19 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import PackageRow from "@/components/package-table/PackageRow";
-import { groupBy } from "lodash";
+import GroupRows from "@/components/package-table/GroupRows";
+import { labelListUrl } from "@/hooks/useLabelStatistics";
+import type { components } from "@/types/api/generated";
+import type { Group } from "@/types/view/group";
 import type { FunctionComponent } from "react";
+import ArtifactCell from "./ArtifactCell";
+import ContactCell from "./ContactCell";
 import ImpactSearchTable, { type ImpactSearchProps } from "./ImpactSearchTable";
-import OccurrenceRow, { type ComponentOccurrence } from "./OccurrenceRow";
+
+type ComponentOccurrence = components["schemas"]["dtos.ComponentOccurrence"];
 
 const COLUMNS = [
-  { field: "dependencyPurl", label: "Package" },
+  { field: "key", label: "Package" },
   {
     field: "assetName",
     label: "Repository",
@@ -24,31 +29,42 @@ const COLUMNS = [
 ];
 
 const PackageSearchResults: FunctionComponent<ImpactSearchProps> = (props) => (
-  <ImpactSearchTable<ComponentOccurrence>
+  <ImpactSearchTable<Group>
     {...props}
-    path="/components"
+    path="/components/packages/"
     columns={COLUMNS}
     emptyText={`No artifact contains a package matching "${props.search}".`}
-    renderRows={(occurrences) =>
-      Object.entries(groupBy(occurrences, "dependencyPurl")).map(
-        ([purl, packageOccurrences], index) => (
-          <PackageRow
-            key={purl}
-            packageName={purl}
-            index={index}
-            colSpan={COLUMNS.length}
-          >
-            {packageOccurrences.map((occurrence) => (
-              <OccurrenceRow
-                key={`${occurrence.assetId}/${occurrence.assetVersionName}/${occurrence.artifactName}`}
-                occurrence={occurrence}
-                orgSlug={props.orgSlug}
-              />
-            ))}
-          </PackageRow>
-        ),
-      )
-    }
+    renderRows={(packages) => (
+      <GroupRows<ComponentOccurrence>
+        key={props.search}
+        groups={packages}
+        columnCount={COLUMNS.length}
+        childrenUrl={(purl, page) =>
+          labelListUrl("/components/", {
+            organization: props.orgSlug,
+            projectSlug: props.projectSlug,
+            labels: props.labels,
+            search: props.search,
+            page,
+            pageSize: 10,
+            query: { package: purl },
+          })
+        }
+        countLabel={["occurrence", "occurrences"]}
+        renderItem={(occurrence) => (
+          <>
+            <ArtifactCell {...occurrence} orgSlug={props.orgSlug} />
+            <ContactCell
+              contact={occurrence.contact}
+              description={occurrence.contactDescription}
+            />
+          </>
+        )}
+        itemKey={(occurrence) =>
+          `${occurrence.assetId}/${occurrence.assetVersionName}/${occurrence.artifactName}`
+        }
+      />
+    )}
   />
 );
 

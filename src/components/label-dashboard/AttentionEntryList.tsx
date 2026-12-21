@@ -7,7 +7,8 @@ import type { FunctionComponent, ReactNode } from "react";
 export interface AttentionEntry {
   key: string;
   icon: ReactNode;
-  title: string;
+  title: ReactNode;
+  badge?: ReactNode;
   subtitle: string;
   href?: string;
 }

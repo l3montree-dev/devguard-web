@@ -4,29 +4,28 @@
 import { Button } from "../ui/button";
 
 interface Props {
-  openCount: number;
+  selectionLabel: string;
   onFalsePositive: () => void;
   onAcceptRisk: () => void;
   onClear: () => void;
 }
 
 const BulkActionBar = ({
-  openCount,
+  selectionLabel,
   onFalsePositive,
   onAcceptRisk,
   onClear,
 }: Props) => (
   <div className="flex flex-row items-center justify-end gap-2">
-    {openCount > 0 && (
-      <>
-        <Button variant="secondary" onClick={onFalsePositive}>
-          False Positive ({openCount})
-        </Button>
-        <Button variant="secondary" onClick={onAcceptRisk}>
-          Accept Risk ({openCount})
-        </Button>
-      </>
-    )}
+    <span className="mr-auto text-sm text-muted-foreground">
+      {selectionLabel} selected
+    </span>
+    <Button variant="secondary" onClick={onFalsePositive}>
+      False Positive
+    </Button>
+    <Button variant="secondary" onClick={onAcceptRisk}>
+      Accept Risk
+    </Button>
     <Button variant="ghost" onClick={onClear}>
       Clear
     </Button>

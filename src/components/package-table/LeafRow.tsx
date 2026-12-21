@@ -6,16 +6,19 @@ import type { MouseEventHandler, ReactNode } from "react";
 
 interface Props {
   testId?: string;
+  // directly below a group instead of below a subgroup
+  shallow?: boolean;
   onClick?: MouseEventHandler;
   children: ReactNode;
 }
 
-const LeafRow = ({ testId, onClick, children }: Props) => (
+const LeafRow = ({ testId, shallow, onClick, children }: Props) => (
   <tr
     data-testid={testId}
     onClick={onClick}
     className={classNames(
-      "border-b border-border last:border-0 hover:bg-muted/50 [&>td:first-child]:pl-[72px]",
+      "border-b border-border last:border-0 hover:bg-muted/50",
+      shallow ? "[&>td:first-child]:pl-10" : "[&>td:first-child]:pl-[72px]",
       onClick && "cursor-pointer",
     )}
   >

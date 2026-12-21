@@ -15,7 +15,7 @@ import InfoTooltip from "@/components/common/InfoTooltip";
 import PackageTable from "@/components/package-table/PackageTable";
 import Page from "@/components/Page";
 import BulkActionBar from "@/components/risk-handling/BulkActionBar";
-import RiskHandlingRow from "@/components/risk-handling/RiskHandlingRow";
+import DependencyRiskRows from "@/components/risk-handling/DependencyRiskRows";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,8 +36,8 @@ import useTable from "@/hooks/useTable";
 import { createAppColumnHelper } from "@/hooks/useTable";
 import type { TableColumnDef } from "@/hooks/useTable";
 import { batchUpdateDependencyVulns } from "@/services/vulnService";
-import { useDependencyVulnList } from "@/hooks/useVulnList";
-import type { VulnByPackage, VulnWithCVE } from "@/types/view/vuln";
+import { useDependencyVulnPackages } from "@/hooks/useVulnList";
+import type { Group } from "@/types/view/group";
 import { buildFilterSearchParams } from "@/utils/url";
 import { flexRender } from "@tanstack/react-table";
 import { CircleFadingArrowUp, CircleHelp, Info, Loader2 } from "lucide-react";
@@ -72,12 +72,13 @@ const severityRanges: Record<string, [number | null, number | null]> = {
 
 const rangeFilterFields = ["CVE.cvss", "risk_assessment"];
 
-const columnHelper = createAppColumnHelper<VulnByPackage>();
+const columnHelper = createAppColumnHelper<Group>();
 
-const columnsDef: TableColumnDef<VulnByPackage, any>[] = [
-  columnHelper.accessor("packageName", {
+// the ids are the sort keys of the packages endpoint
+const columnsDef: TableColumnDef<Group, any>[] = [
+  columnHelper.accessor("key", {
     header: "Package",
-    id: "components.id",
+    id: "key",
     enableSorting: true,
   }),
   columnHelper.accessor("maxRisk", {
@@ -96,7 +97,7 @@ const columnsDef: TableColumnDef<VulnByPackage, any>[] = [
       </>
     ),
     enableSorting: true,
-    id: "max_risk",
+    id: "maxRisk",
   }),
   columnHelper.accessor("maxCvss", {
     header: () => (
@@ -111,31 +112,29 @@ const columnsDef: TableColumnDef<VulnByPackage, any>[] = [
       </>
     ),
     enableSorting: true,
-    id: "max_cvss",
+    id: "maxCvss",
   }),
-  columnHelper.accessor("vulnCount", {
+  columnHelper.accessor("total", {
     header: "Vulnerabilities",
-    id: "dependency_vuln_count",
+    id: "total",
     enableSorting: true,
   }),
 ];
 
 const columnClassNames: Record<string, string> = {
-  max_risk: "w-[160px]",
-  max_cvss: "w-[130px]",
-  dependency_vuln_count: "w-[220px]",
+  maxRisk: "w-[160px]",
+  maxCvss: "w-[130px]",
+  total: "w-[220px]",
 };
+
+const plural = (count: number, word: string) =>
+  `${count} ${word}${count === 1 ? "" : "s"}`;
 
 const Index: FunctionComponent = () => {
   const [showSBOMModal, setShowSBOMModal] = useState(false);
   const [showVexModal, setShowVexModal] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const {
-    ids: selectedVulnIds,
-    toggleAll: toggleVulns,
-    deselect: deselectVulns,
-    clear: clearSelectedVulns,
-  } = useBulkSelection();
+  const bulkSelection = useBulkSelection();
 
   // Batch action dialog state
   const [acceptDialogOpen, setAcceptDialogOpen] = useState(false);
@@ -197,8 +196,9 @@ const Index: FunctionComponent = () => {
   const {
     data: vulns,
     isLoading,
+    path: packagesPath,
     mutate: mutateVulns,
-  } = useDependencyVulnList<VulnByPackage>(vulnScope, queryWithState);
+  } = useDependencyVulnPackages(vulnScope, queryWithState);
 
   const fixableFilterParams = useMemo(() => {
     const p = new URLSearchParams(queryWithState);
@@ -227,55 +227,26 @@ const Index: FunctionComponent = () => {
 
   const handleBulkAction = useCallback(
     async (params: {
-      vulnIds: string[];
       status: string;
       justification: string;
       mechanicalJustification?: string;
     }) => {
-      const optimisticState =
-        params.status === "falsePositive"
-          ? "falsePositive"
-          : params.status === "accepted"
-            ? "accepted"
-            : undefined;
-
-      const optimisticData =
-        optimisticState && vulns
-          ? {
-              ...vulns,
-              data: vulns.data.map((pkg) => ({
-                ...pkg,
-                vulns: pkg.vulns.map((v) =>
-                  params.vulnIds.includes(v.id)
-                    ? { ...v, state: optimisticState as VulnWithCVE["state"] }
-                    : v,
-                ),
-              })),
-            }
-          : undefined;
-
-      await mutateVulns(
-        async () => {
-          await batchUpdateDependencyVulns(vulnScope, {
-            vulnIds: params.vulnIds,
-            status: params.status,
-            justification: params.justification,
-            mechanicalJustification: params.mechanicalJustification ?? "",
-          } as never);
-
-          deselectVulns(params.vulnIds);
-
-          // SWR will revalidate (revalidate: true), so returning undefined is fine
-          return undefined;
-        },
+      await batchUpdateDependencyVulns(
+        vulnScope,
         {
-          optimisticData,
-          rollbackOnError: true,
-          revalidate: true,
-        },
+          vulnIds: [...bulkSelection.ids],
+          packages: [...bulkSelection.groups.keys()],
+          excludedVulnIds: bulkSelection.excludedIds,
+          status: params.status,
+          justification: params.justification,
+          mechanicalJustification: params.mechanicalJustification ?? "",
+        } as never,
+        queryWithState,
       );
+      bulkSelection.clear();
+      await mutateVulns();
     },
-    [vulnScope, mutateVulns, vulns, deselectVulns],
+    [vulnScope, bulkSelection, queryWithState, mutateVulns],
   );
 
   const handleSearch = useDebouncedQuerySearch();
@@ -428,34 +399,34 @@ const Index: FunctionComponent = () => {
 
   const hasRecommendations = (recommendationsResponse?.data.length ?? 0) > 0;
 
-  // Compute selected open IDs for batch actions
-  const vulnData = vulns?.data;
-
+  // only open vulns are listed while selecting, closed ones cannot be selected
   const vulnSelection = isClosed
     ? undefined
-    : { ids: selectedVulnIds, toggle: toggleVulns };
+    : {
+        isSelected: bulkSelection.isSelected,
+        toggle: bulkSelection.toggleMany,
+        packageState: (packageName: string) =>
+          bulkSelection.groups.has(packageName)
+            ? bulkSelection.groups.get(packageName)?.size
+              ? ("indeterminate" as const)
+              : true
+            : false,
+        togglePackage: bulkSelection.toggleGroup,
+      };
 
-  const selectedOpenIds = useMemo(() => {
-    if (!vulnData) return [];
-
-    const vulnById = new Map<string, { state: string }>();
-    vulnData.forEach((pkg) => {
-      pkg.vulns.forEach((v) => {
-        vulnById.set(v.id, { state: v.state });
-      });
-    });
-
-    const openIds: string[] = [];
-
-    selectedVulnIds.forEach((id) => {
-      const vuln = vulnById.get(id);
-      if (vuln?.state === "open") {
-        openIds.push(id);
-      }
-    });
-
-    return openIds;
-  }, [vulnData, selectedVulnIds]);
+  const selectionLabel = [
+    bulkSelection.groups.size > 0 &&
+      `All vulnerabilities of ${plural(bulkSelection.groups.size, "package")}`,
+    bulkSelection.ids.size > 0 &&
+      plural(bulkSelection.ids.size, "vulnerability path"),
+  ]
+    .filter(Boolean)
+    .join(" and ")
+    .concat(
+      bulkSelection.excludedIds.length > 0
+        ? `, except ${plural(bulkSelection.excludedIds.length, "vulnerability path")}`
+        : "",
+    );
 
   return (
     <Page title={"Dependency Risks (" + asset.name + ")"}>
@@ -697,24 +668,24 @@ const Index: FunctionComponent = () => {
             }))}
             toolbar={
               !isClosed &&
-              selectedVulnIds.size > 0 && (
+              !bulkSelection.isEmpty && (
                 <BulkActionBar
-                  openCount={selectedOpenIds.length}
+                  selectionLabel={selectionLabel}
                   onFalsePositive={() => setFalsePositiveDialogOpen(true)}
                   onAcceptRisk={() => setAcceptDialogOpen(true)}
-                  onClear={clearSelectedVulns}
+                  onClear={bulkSelection.clear}
                 />
               )
             }
           >
-            {vulns.data.map((vulnPackage, index) => (
-              <RiskHandlingRow
-                key={vulnPackage.packageName}
-                vulnPackage={vulnPackage}
-                index={index}
-                selection={vulnSelection}
-              />
-            ))}
+            <DependencyRiskRows
+              key={queryWithState.toString()}
+              packages={vulns.data}
+              path={packagesPath}
+              query={queryWithState}
+              columnCount={columnsDef.length}
+              selection={vulnSelection}
+            />
           </PackageTable>
           <div className="mt-4">{vulns && <CustomPagination {...vulns} />}</div>
         </div>
@@ -742,24 +713,22 @@ const Index: FunctionComponent = () => {
         open={acceptDialogOpen}
         onOpenChange={setAcceptDialogOpen}
         onSubmit={async (justification) => {
-          if (selectedOpenIds.length === 0) return false;
-          const count = selectedOpenIds.length;
+          if (bulkSelection.isEmpty) return false;
+          const label = selectionLabel;
           await handleBulkAction({
-            vulnIds: selectedOpenIds,
             status: "accepted",
             justification,
           });
           toast("Risk Accepted", {
-            description: `${count} vulnerability path${count !== 1 ? "s" : ""} accepted.`,
+            description: `${label} accepted.`,
           });
           return true;
         }}
         description={
           <>
-            You are about to accept the risk for {selectedOpenIds.length}{" "}
-            selected vulnerability path
-            {selectedOpenIds.length !== 1 ? "s" : ""}. This acknowledges you are
-            aware of the vulnerability and its potential impact.
+            You are about to accept the risk for: {selectionLabel}. This
+            acknowledges you are aware of the vulnerability and its potential
+            impact.
           </>
         }
       />
@@ -768,25 +737,20 @@ const Index: FunctionComponent = () => {
         open={falsePositiveDialogOpen}
         onOpenChange={setFalsePositiveDialogOpen}
         onSubmit={async (data) => {
-          if (selectedOpenIds.length === 0) return false;
-          const count = selectedOpenIds.length;
+          if (bulkSelection.isEmpty) return false;
+          const label = selectionLabel;
           await handleBulkAction({
-            vulnIds: selectedOpenIds,
             status: "falsePositive",
             justification: data.justification,
             mechanicalJustification: data.mechanicalJustification,
           });
           toast("Marked as False Positive", {
-            description: `${count} vulnerability path${count !== 1 ? "s" : ""} marked as false positive.`,
+            description: `${label} marked as false positive.`,
           });
           return true;
         }}
         description={
-          <>
-            You are about to mark {selectedOpenIds.length} selected
-            vulnerability path{selectedOpenIds.length !== 1 ? "s" : ""} as false
-            positive.
-          </>
+          <>You are about to mark as false positive: {selectionLabel}.</>
         }
       />
     </Page>

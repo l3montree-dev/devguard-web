@@ -2,16 +2,18 @@
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
 import CustomPagination from "@/components/common/CustomPagination";
+import GroupRows, {
+  groupChildrenUrl,
+} from "@/components/package-table/GroupRows";
 import PackageTable, {
   type PackageTableColumn,
 } from "@/components/package-table/PackageTable";
+import type { Group } from "@/types/view/group";
 import type { Paged } from "@/types/view/pagination";
-import type { VexRulePackage } from "@/types/view/vexRules";
 import type { ReactNode } from "react";
-import VexRulesPackageRow from "./VexRulesPackageRow";
 
 interface Props<T> {
-  packages?: Paged<VexRulePackage>;
+  packages?: Paged<Group>;
   path: string;
   query: URLSearchParams;
   columns: PackageTableColumn[];
@@ -37,20 +39,26 @@ const VexRulesByPackageTable = <T,>({
 }: Props<T>) => (
   <div>
     <PackageTable columns={columns} isLoading={isLoading}>
-      {packages?.data.map((group, index) => (
-        <VexRulesPackageRow
-          key={group.packageName}
-          group={group}
-          path={path}
-          query={query}
-          index={index}
-          columnCount={columns.length}
-          ruleKey={ruleKey}
-          renderRule={renderRule}
-          renderPackageAction={renderPackageAction}
-          onOpenRule={onOpenRule}
-        />
-      ))}
+      <GroupRows<T>
+        groups={packages?.data ?? []}
+        columnCount={columns.length}
+        // below the packages path, so mutating the packages revalidates the open ones
+        childrenUrl={(packageName, page) =>
+          groupChildrenUrl(`${path}vulns/`, query, "package", packageName, page)
+        }
+        countLabel={["vulnerability", "vulnerabilities"]}
+        renderGroup={(group) => ({
+          checkbox: renderPackageAction?.(group.key),
+        })}
+        subgroup={{
+          countLabel: ["rule", "rules"],
+          emptyName: "Any vulnerability",
+        }}
+        renderItem={renderRule}
+        itemKey={ruleKey}
+        onItemClick={onOpenRule}
+        itemTestId="vex-rules-rule-row"
+      />
     </PackageTable>
     {packages && (
       <div className="mt-4">

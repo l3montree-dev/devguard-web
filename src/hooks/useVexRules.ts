@@ -5,13 +5,9 @@ import useSWR, { useSWRConfig } from "swr";
 
 import { fetcher } from "@/data-fetcher/fetcher";
 import type { AssetScope } from "@/services/vexRuleService";
+import type { Group } from "@/types/view/group";
 import type { Paged } from "@/types/view/pagination";
-import type {
-  VexDataset,
-  VexRulePackage,
-  VexRulesByVulnerability,
-  VexRuleSource,
-} from "@/types/view/vexRules";
+import type { VexDataset, VexRuleSource } from "@/types/view/vexRules";
 
 const vexRulesPath = (scope: AssetScope) =>
   `/organizations/${scope.organization}/projects/${scope.projectSlug}/assets/${scope.assetSlug}/vex-rules`;
@@ -32,7 +28,7 @@ export const useVexRulePackages = (
   query: URLSearchParams,
 ) => {
   const { mutate } = useSWRConfig();
-  const { data, error, isLoading } = useSWR<Paged<VexRulePackage>>(
+  const { data, error, isLoading } = useSWR<Paged<Group>>(
     path && `${path}?${query.toString()}`,
     fetcher,
   );
@@ -45,22 +41,6 @@ export const useVexRulePackages = (
         (key) => typeof key === "string" && !!path && key.startsWith(path),
       ),
   };
-};
-
-export const useVexRulePackageVulns = <T>(
-  path: string,
-  query: URLSearchParams,
-  packageName: string,
-  page: number,
-) => {
-  const vulnsQuery = new URLSearchParams(query);
-  vulnsQuery.set("package", packageName);
-  vulnsQuery.set("page", String(page));
-  vulnsQuery.set("pageSize", "10");
-  return useSWR<Paged<VexRulesByVulnerability<T>>>(
-    `${path}vulns/?${vulnsQuery.toString()}`,
-    fetcher,
-  );
 };
 
 export const useVexDatasets = (scope: AssetScope | null) =>

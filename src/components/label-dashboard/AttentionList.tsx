@@ -37,7 +37,8 @@ const AttentionList = <T,>({
       description={description}
       action={
         data &&
-        data.total > PREVIEW_SIZE && (
+        (data.total > PREVIEW_SIZE ||
+          (source.renderItems && data.total > 0)) && (
           <AttentionDialog
             title={title}
             description={description}

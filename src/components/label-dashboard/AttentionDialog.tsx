@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLabelList } from "@/hooks/useLabelStatistics";
 import { debounce } from "lodash";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import AttentionEntryList, { type AttentionEntry } from "./AttentionEntryList";
 
 const PAGE_SIZE = 10;
@@ -25,6 +25,8 @@ export interface AttentionSource<T> {
   labels: string[];
   path: string;
   toEntry: (item: T) => AttentionEntry;
+  // replaces the entry list in the dialog, e.g. by a table with more detail
+  renderItems?: (items: T[], search: string) => ReactNode;
 }
 
 interface Props<T> extends AttentionSource<T> {
@@ -40,6 +42,7 @@ const AttentionDialog = <T,>({
   labels,
   path,
   toEntry,
+  renderItems,
 }: Props<T>) => {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(1);
@@ -71,7 +74,10 @@ const AttentionDialog = <T,>({
           See all
         </button>
       </DialogTrigger>
-      <DialogContent setOpen={setOpen} className="max-w-2xl">
+      <DialogContent
+        setOpen={setOpen}
+        className={renderItems ? "max-w-5xl" : "max-w-2xl"}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -89,6 +95,8 @@ const AttentionDialog = <T,>({
           <Skeleton className="h-32 w-full" />
         ) : data.data.length === 0 ? (
           <p className="text-sm text-muted-foreground">No matches.</p>
+        ) : renderItems ? (
+          renderItems(data.data, search)
         ) : (
           <AttentionEntryList entries={data.data.map(toEntry)} />
         )}

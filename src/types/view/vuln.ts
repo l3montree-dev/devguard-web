@@ -5,16 +5,6 @@ import type { Modify } from "@/types/common";
 import type { DependencyVuln, Exploit, Relationship } from "@/types/dto";
 import type { CVE, CWE } from "@/types/view/cvss";
 
-export interface VulnByPackage {
-  packageName: string;
-  maxRisk: number;
-  maxCvss: number;
-  totalRisk: number;
-  vulnCount: number;
-  avgRisk: number;
-  vulns: Array<VulnWithCVE>;
-}
-
 // the DTO types cve as always present; the list endpoint omits it for vulns
 // whose CVE was not resolved, and the frontend needs the richer nested shape
 export type VulnWithCVE = Omit<DependencyVuln, "cve"> & {

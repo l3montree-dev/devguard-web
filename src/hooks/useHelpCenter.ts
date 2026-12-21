@@ -5,7 +5,7 @@
 
 import { fetcher } from "@/data-fetcher/fetcher";
 import { useActiveOrg } from "@/hooks/useActiveOrg";
-import type { VulnByPackage } from "@/types/view/vuln";
+import type { VulnWithCVE } from "@/types/view/vuln";
 import type { AssetDTO, ProjectDTO } from "@/types/dto";
 
 import type { Paged } from "@/types/view/pagination";
@@ -48,12 +48,12 @@ const useTourTargets = (
           publish();
         }
 
-        const vulns = await fetcher<Paged<VulnByPackage>>(
+        const vulns = await fetcher<Paged<VulnWithCVE>>(
           `/organizations/${orgSlug}/projects/${projectSlug}/assets/${stub.slug}/refs/${ref.slug}/dependency-vulns/?pageSize=1`,
         ).catch(() => null);
         if (cancelled) return;
 
-        const vulnId = vulns?.data?.[0]?.vulns?.[0]?.id;
+        const vulnId = vulns?.data?.[0]?.id;
         if (!vulnId) continue;
 
         targets.depRisk = {

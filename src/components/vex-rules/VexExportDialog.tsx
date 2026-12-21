@@ -3,6 +3,7 @@
 
 "use client";
 
+import Purl from "@/components/common/Purl";
 import { useArtifacts } from "@/hooks/useArtifacts";
 import AuthGuard from "@/components/AuthGuard";
 import Callout from "@/components/common/Callout";
@@ -146,7 +147,7 @@ const VexExportDialog: FunctionComponent<VexExportDialogProps> = ({
               <SelectContent>
                 {artifactNames.map((name) => (
                   <SelectItem key={name} value={name}>
-                    {name}
+                    <Purl purl={name} tooltip={false} />
                   </SelectItem>
                 ))}
               </SelectContent>

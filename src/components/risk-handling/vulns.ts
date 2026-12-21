@@ -4,16 +4,16 @@
 import type { VulnWithCVE } from "@/types/view/vuln";
 import { isDirectDependencyUpdateAvailable } from "../Quickfix";
 
+// A package is selected as a whole, its vulns are not loaded until it is expanded.
 export interface VulnSelection {
-  ids: Set<string>;
-  toggle: (ids: string[]) => void;
+  isSelected: (id: string, packageName: string) => boolean;
+  toggle: (ids: string[], packageName: string) => void;
+  packageState: (packageName: string) => boolean | "indeterminate";
+  togglePackage: (packageName: string) => void;
 }
 
 export const hasOpenQuickfix = (vuln: VulnWithCVE) =>
   vuln.state !== "fixed" && isDirectDependencyUpdateAvailable(vuln);
-
-export const isExploited = (vuln: VulnWithCVE) =>
-  Boolean(vuln.cve?.cisaExploitAdd || vuln.cve?.euvdExploitAdd);
 
 export const selectableIds = (vulns: VulnWithCVE[]) =>
   vulns.flatMap((vuln) => (vuln.state === "fixed" ? [] : [vuln.id]));

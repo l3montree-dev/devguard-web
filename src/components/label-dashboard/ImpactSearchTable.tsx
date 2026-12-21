@@ -18,6 +18,7 @@ export interface ImpactSearchProps {
 
 interface Props<T> extends ImpactSearchProps {
   path: string;
+  query?: Record<string, string>;
   columns: {
     field: string;
     label: string;
@@ -44,13 +45,14 @@ const ImpactSearchTable = <T,>({
   labels,
   search,
   path,
+  query,
   columns,
   emptyText,
   renderRows,
 }: Props<T>) => {
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<SearchSort | null>(null);
-  const { data, error } = useLabelList<T>(search ? path : null, {
+  const { data, error } = useLabelList<T>(search || query ? path : null, {
     organization: orgSlug,
     projectSlug,
     search,
@@ -58,6 +60,7 @@ const ImpactSearchTable = <T,>({
     page,
     pageSize: PAGE_SIZE,
     sort,
+    query,
   });
 
   const handleSort = (field: string) => {

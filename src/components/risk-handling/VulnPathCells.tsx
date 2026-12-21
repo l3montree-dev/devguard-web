@@ -2,44 +2,29 @@
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
 import DependencyPath from "@/components/common/DependencyPath";
-import LeafRow from "@/components/package-table/LeafRow";
 import type { VulnWithCVE } from "@/types/view/vuln";
 import { stateLabels } from "@/utils/common";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 import CvssCell from "./CvssCell";
 import FixableBadge from "./FixableBadge";
-import { isInteractiveTarget } from "@/utils/mouseEvents";
-import SelectionCheckbox from "./SelectionCheckbox";
 import SeverityCell from "./SeverityCell";
-import { hasOpenQuickfix, type VulnSelection } from "./vulns";
+import { hasOpenQuickfix } from "./vulns";
 
 interface Props {
   vuln: VulnWithCVE;
   href: string;
-  selection?: VulnSelection;
+  checkbox?: ReactNode;
 }
 
-const VulnPathRow = ({ vuln, href, selection }: Props) => {
-  const router = useRouter();
+const VulnPathCells = ({ vuln, href, checkbox }: Props) => {
   const path = vuln.vulnerabilityPath;
 
   return (
-    <LeafRow
-      onClick={(e) => {
-        if (!isInteractiveTarget(e)) router.push(href);
-      }}
-    >
+    <>
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
-          {selection && (
-            <SelectionCheckbox
-              className="ml-6"
-              ids={[vuln.id]}
-              selection={selection}
-              ariaLabel="Select vulnerability path"
-            />
-          )}
+          {checkbox}
           <Link
             href={href}
             className="flex min-w-0 flex-1 items-center gap-2 !text-foreground"
@@ -61,8 +46,8 @@ const VulnPathRow = ({ vuln, href, selection }: Props) => {
           <FixableBadge message="A quick fix is available: this vulnerability can be resolved by a direct dependency update. Consider prioritizing it as it can be resolved faster. Open the vulnerability to see the exact upgrade command." />
         )}
       </td>
-    </LeafRow>
+    </>
   );
 };
 
-export default VulnPathRow;
+export default VulnPathCells;

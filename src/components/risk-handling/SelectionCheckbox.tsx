@@ -4,24 +4,21 @@
 import { isMember, useCurrentUserRole } from "@/hooks/useUserRole";
 import { classNames } from "@/utils/common";
 import { Checkbox } from "../ui/checkbox";
-import type { VulnSelection } from "./vulns";
 
 interface Props {
-  ids: string[];
-  selection: VulnSelection;
+  checked: boolean | "indeterminate";
+  onToggle: () => void;
   ariaLabel: string;
   className?: string;
 }
 
-const SelectionCheckbox = ({ ids, selection, ariaLabel, className }: Props) => {
+const SelectionCheckbox = ({
+  checked,
+  onToggle,
+  ariaLabel,
+  className,
+}: Props) => {
   const disabled = !isMember(useCurrentUserRole());
-  const selectedCount = ids.filter((id) => selection.ids.has(id)).length;
-  const checked =
-    selectedCount === 0
-      ? false
-      : selectedCount === ids.length
-        ? true
-        : "indeterminate";
 
   return (
     <div
@@ -32,7 +29,7 @@ const SelectionCheckbox = ({ ids, selection, ariaLabel, className }: Props) => {
     >
       <Checkbox
         checked={checked}
-        onCheckedChange={() => selection.toggle(ids)}
+        onCheckedChange={onToggle}
         disabled={disabled}
         aria-label={ariaLabel}
       />
@@ -44,7 +41,7 @@ const SelectionCheckbox = ({ ids, selection, ariaLabel, className }: Props) => {
         )}
         onClick={(e) => {
           e.stopPropagation();
-          if (!disabled) selection.toggle(ids);
+          if (!disabled) onToggle();
         }}
       />
     </div>

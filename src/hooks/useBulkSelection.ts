@@ -33,6 +33,20 @@ export default function useBulkSelection() {
             groups: new Map(groups).set(group, toggled(excluded, [id])),
           };
         }),
+      // inside a selected group the keys are toggled through its exclusions
+      toggleMany: (keys: string[], group?: string) =>
+        setSelection(({ ids, groups }) => {
+          const excluded = group === undefined ? undefined : groups.get(group);
+          if (group === undefined || !excluded) {
+            return { ids: toggled(ids, keys), groups };
+          }
+          const allSelected = keys.every((key) => !excluded.has(key));
+          const next = new Set(excluded);
+          keys.forEach((key) =>
+            allSelected ? next.add(key) : next.delete(key),
+          );
+          return { ids, groups: new Map(groups).set(group, next) };
+        }),
       toggleAll: (keys: string[]) =>
         setSelection(({ ids, groups }) => ({
           ids: toggled(ids, keys),
