@@ -4174,7 +4174,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["dtos.InvitationResponse"];
+            "application/json": components["schemas"]["dtos.InvitedUser"];
           };
         };
       };
@@ -19156,19 +19156,13 @@ export interface components {
       singleOrganizationMode: boolean;
     };
     "dtos.InstanceUsageStatistics": Record<string, never>;
-    "dtos.InvitationResponse": {
-      code: string;
-      email: string;
-      expiryDate: string;
-      id: string;
-      invitationStatus: components["schemas"]["dtos.InvitationStatus"];
-    };
     /** @enum {string} */
     "dtos.InvitationStatus": "pending" | "expired";
     "dtos.InviteRequest": {
       email: string;
     };
     "dtos.InvitedUser": {
+      code: string;
       email: string;
       expiryDate: string;
       id: string;
