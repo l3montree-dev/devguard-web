@@ -27,7 +27,10 @@ import { useState, type FunctionComponent } from "react";
 import DeleteVexRuleAlert from "./DeleteVexRuleAlert";
 import MechanicalJustificationBadge from "./MechanicalJustificationBadge";
 import VexRuleCard from "./VexRuleCard";
-import { recommendedByDataset } from "./VexDatasetBadge";
+import {
+  RecommendedByDialogTitle,
+  recommendedByDataset,
+} from "./VexDatasetBadge";
 import VexRuleForm from "./VexRuleForm";
 import VexRuleResult from "./VexRuleResult";
 import VexRuleSourceBadge from "./VexRuleSourceBadge";
@@ -174,7 +177,10 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
       <Dialog open={isOpen} onOpenChange={handleOpenChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{recommendedByDataset(vexRule.vexSource)}</DialogTitle>
+            <RecommendedByDialogTitle
+              title={recommendedByDataset(vexRule.vexSource)}
+              source={vexRule.vexSource}
+            />
             <DialogDescription>
               This rule is copied from a dataset and cannot be changed.
             </DialogDescription>

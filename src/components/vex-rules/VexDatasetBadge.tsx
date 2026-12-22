@@ -3,6 +3,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import type { BadgeProps } from "@/components/ui/badge";
+import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
   Tooltip,
   TooltipContent,
@@ -128,10 +129,34 @@ const reachabilityLook = (ecosystem?: string): DatasetLook => ({
 
 // The crowdsourced labels name the method, not who recommends, so
 // "Recommended by Crowdsourced" would not read.
-export const recommendedByDataset = (dataset: string): string =>
-  dataset.endsWith("crowdsourced-vexing")
-    ? "Recommended by other DevGuard users"
-    : `Recommended by ${datasetLook(dataset).label}`;
+export const recommendedByDataset = (dataset: string): string => {
+  if (dataset.endsWith("crowdsourced-vexing")) {
+    return "Recommended by other DevGuard users";
+  }
+  return isNamedDataset(dataset)
+    ? `Recommended by ${datasetLook(dataset).label}`
+    : "Recommended by a VEX dataset";
+};
+
+// Other sources are uploaded files or upstream URLs, too long for a title.
+const isNamedDataset = (dataset: string): boolean =>
+  dataset in DATASETS ||
+  dataset.endsWith("crowdsourced-vexing") ||
+  dataset === REACHABILITY_DATASET ||
+  dataset.startsWith(`${REACHABILITY_DATASET}-`);
+
+// A dialog title naming the recommender, with an unnamed source below it.
+export const RecommendedByDialogTitle: FunctionComponent<{
+  title: string;
+  source?: string;
+}> = ({ title, source }) => (
+  <>
+    <DialogTitle>{title}</DialogTitle>
+    {source && !isNamedDataset(source) && (
+      <DialogDescription className="break-all">{source}</DialogDescription>
+    )}
+  </>
+);
 
 export const datasetLook = (dataset: string): DatasetLook => {
   if (dataset === REACHABILITY_DATASET) {
