@@ -165,13 +165,7 @@ const Index: FunctionComponent = () => {
       return;
     }
 
-    // redirect to the default ref
-    let redirectTo = asset.refs.find((r) => r.defaultBranch);
-    // if there is no default ref, redirect to the first one
-    if (!redirectTo) {
-      redirectTo = asset.refs[0];
-    }
-    let destination = `/${params.organizationSlug}/projects/${params.projectSlug}/assets/${params.assetSlug}/refs/${redirectTo.slug}`;
+    let destination = `/${params.organizationSlug}/projects/${params.projectSlug}/assets/${params.assetSlug}/overview`;
     const startTour = searchParams?.get("startTour");
     if (startTour) {
       destination += `?startTour=${startTour}`;

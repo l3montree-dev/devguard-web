@@ -101,12 +101,11 @@ export const useAssetMenu = () => {
         projectSlug +
         "/assets/" +
         assetSlug +
-        "/refs/" +
-        assetVersionSlug,
+        "/overview",
       Icon: ChartBarSquareIcon,
       isActive:
         pathname ===
-          `/${orgSlug}/projects/${projectSlug}/assets/${assetSlug}/refs/${assetVersionSlug}` ||
+          `/${orgSlug}/projects/${projectSlug}/assets/${assetSlug}/overview` ||
         pathname.startsWith(
           `/${orgSlug}/projects/${projectSlug}/assets/${assetSlug}/refs/${assetVersionSlug}/controls/`,
         ) ||

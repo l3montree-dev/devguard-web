@@ -17,28 +17,6 @@ export interface AssetVersionScope {
   assetVersionSlug: string;
 }
 
-// The generated event type is flat; the frontend models events as a
-// discriminated union on `type`.
-export const useAssetVersionEvents = (
-  scope: AssetVersionScope,
-  pageSize: number,
-) => {
-  const { data, isLoading } = useApiQuery(
-    "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/events",
-    { params: { path: scope, query: { pageSize } } },
-  );
-  return { data: data as unknown as Paged<VulnEventDTO>, isLoading };
-};
-
-export const useComponentRisk = (
-  scope: AssetVersionScope,
-  artifactName?: string,
-) =>
-  useApiQuery(
-    "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/stats/component-risk/",
-    { params: { path: scope, query: { artifactName } } },
-  );
-
 export const useRiskHistory = (
   scope: AssetVersionScope,
   start: string,
@@ -51,15 +29,6 @@ export const useRiskHistory = (
   );
   return { data: data as unknown as RiskHistory[], isLoading };
 };
-
-export const useAverageFixingTime = (
-  scope: AssetVersionScope,
-  artifactName?: string,
-) =>
-  useApiQuery(
-    "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/{assetVersionSlug}/stats/average-fixing-time/",
-    { params: { path: scope, query: { artifactName } } },
-  );
 
 // the handler reads the artifact from `artifact`, not `artifactName`
 export const useComponentLicenses = (

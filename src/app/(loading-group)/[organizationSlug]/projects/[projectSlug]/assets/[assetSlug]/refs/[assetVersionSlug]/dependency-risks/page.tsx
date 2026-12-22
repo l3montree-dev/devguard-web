@@ -49,6 +49,7 @@ import useBulkSelection from "@/hooks/useBulkSelection";
 import { toast } from "@/lib/toast";
 import SbomDownloadModal from "../../../../../../../../../../components/dependencies/SbomDownloadModal";
 import VexDownloadModal from "../../../../../../../../../../components/dependencies/VexDownloadModal";
+import VulnerabilityReportButton from "@/components/dependencies/VulnerabilityReportButton";
 import DependencyRiskScannerDialog from "../../../../../../../../../../components/RiskScannerDialog";
 import AddVexRuleDialog from "../../../../../../../../../../components/vex-rules/AddVexRuleDialog";
 import VexRuleRecommendationsTable from "../../../../../../../../../../components/vex-rules/VexRuleRecommendationsTable";
@@ -447,6 +448,10 @@ const Index: FunctionComponent = () => {
           >
             Share your VEX
           </Button>
+          <VulnerabilityReportButton
+            pathname={pathname}
+            artifacts={artifacts}
+          />
           <AuthGuard require="member">
             <Button onClick={() => setIsOpen(true)} variant="default">
               Identify Risks
