@@ -34,7 +34,12 @@ const AttentionTable = <T,>({
   renderRows,
 }: Props<T>) => {
   const [page, setPage] = useState(1);
-  const [sort, setSort] = useState<SearchSort | null>(null);
+  const [selectedSort, setSort] = useState<SearchSort | null>(null);
+  const sort = columns.some(
+    (column) => column.sortField === selectedSort?.field,
+  )
+    ? selectedSort
+    : null;
   const { data, error } = useAttentionList<T>(scope, path, page, sort);
 
   const sortableColumns = columns.map(({ sortField, ...column }) =>

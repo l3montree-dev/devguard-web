@@ -4,50 +4,37 @@
 import Section from "@/components/common/Section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { ViewMode } from "@/types/view/navigation";
 import { MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useState, type FormEvent, type FunctionComponent } from "react";
-import CveSearchResults from "./CveSearchResults";
-import PackageSearchResults from "./PackageSearchResults";
-
-type ImpactSearchType = "cve" | "package";
-
-const placeholders: Record<ImpactSearchType, string> = {
-  cve: "e.g. CVE-2021-44228 or GHSA-jfh8-c2jp-5v3q",
-  package: "e.g. pkg:npm/lodash or lodash",
-};
+import ImpactSearchResults from "./ImpactSearchResults";
 
 interface Props {
   orgSlug: string;
   projectSlug?: string;
   assetSlug?: string;
   labels: string[];
+  mode: ViewMode;
 }
 
 const ImpactSearch: FunctionComponent<Props> = (props) => {
-  const [type, setType] = useState<ImpactSearchType>("cve");
   const [query, setQuery] = useState("");
-  const [submitted, setSubmitted] = useState<{
-    type: ImpactSearchType;
-    search: string;
-  } | null>(null);
+  const [search, setSearch] = useState<string | null>(null);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (query.trim() === "") {
       return;
     }
-    setSubmitted({ type, search: query.trim() });
+    setSearch(query.trim());
   };
 
   const handleQueryChange = (value: string) => {
     setQuery(value);
     if (value.trim() === "") {
-      setSubmitted(null);
+      setSearch(null);
     }
   };
-
-  const resultsKey = [submitted?.search, ...props.labels].join("\n");
 
   return (
     <div className="mb-10">
@@ -61,21 +48,12 @@ const ImpactSearch: FunctionComponent<Props> = (props) => {
           onSubmit={handleSubmit}
           className="flex flex-col gap-2 sm:flex-row sm:items-center"
         >
-          <Tabs
-            value={type}
-            onValueChange={(value) => setType(value as ImpactSearchType)}
-          >
-            <TabsList>
-              <TabsTrigger value="cve">CVE</TabsTrigger>
-              <TabsTrigger value="package">Package</TabsTrigger>
-            </TabsList>
-          </Tabs>
           <div className="relative flex-1">
             <Input
               value={query}
               onChange={(e) => handleQueryChange(e.target.value)}
-              placeholder={placeholders[type]}
-              aria-label={type === "cve" ? "CVE" : "Package"}
+              placeholder="e.g. CVE-2021-44228, GHSA-jfh8-c2jp-5v3q or lodash"
+              aria-label="CVE or package"
               className="pr-8"
             />
             {query !== "" && (
@@ -95,18 +73,11 @@ const ImpactSearch: FunctionComponent<Props> = (props) => {
           </Button>
         </form>
       </Section>
-      {submitted?.type === "package" && (
-        <PackageSearchResults
-          key={resultsKey}
+      {search && (
+        <ImpactSearchResults
+          key={[search, ...props.labels].join("\n")}
           {...props}
-          search={submitted.search}
-        />
-      )}
-      {submitted?.type === "cve" && (
-        <CveSearchResults
-          key={resultsKey}
-          {...props}
-          search={submitted.search}
+          search={search}
         />
       )}
     </div>

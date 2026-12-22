@@ -151,8 +151,8 @@ export const labelListUrl = (
   return `${scope}${path}?${query.toString()}`;
 };
 
-export const useLabelList = <T>(path: string | null, params: ListParams) =>
-  useSWR<Paged<T>>(path && labelListUrl(path, params), fetcher, {
+export const useLabelList = <T>(path: string, params: ListParams) =>
+  useSWR<Paged<T>>(labelListUrl(path, params), fetcher, {
     keepPreviousData: true,
     revalidateOnFocus: false,
   });

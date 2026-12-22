@@ -14,7 +14,7 @@ interface Props {
   assetVersionSlug: string;
   assetName: string;
   assetVersionName: string;
-  artifactName?: string | null;
+  artifactName: string;
 }
 
 const ArtifactCell: FunctionComponent<Props> = ({ orgSlug, ...artifact }) => (
@@ -26,7 +26,7 @@ const ArtifactCell: FunctionComponent<Props> = ({ orgSlug, ...artifact }) => (
       >
         <Purl
           purl={purlWithVersion(
-            artifact.artifactName ?? "",
+            artifact.artifactName,
             artifact.assetVersionName,
           )}
         />
