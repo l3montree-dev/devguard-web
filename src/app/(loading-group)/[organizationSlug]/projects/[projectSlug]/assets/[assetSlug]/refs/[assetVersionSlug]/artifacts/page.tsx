@@ -24,6 +24,7 @@ import {
   isContactLabel,
 } from "@/services/labelService";
 import type { Label } from "@/services/labelService";
+import { useArtifacts } from "@/hooks/useArtifacts";
 import { useLabels } from "@/hooks/useLabels";
 import type { ArtifactFormValues } from "@/components/common/ArtifactForm";
 import type { ArtifactDTO } from "@/types/dto";
@@ -48,7 +49,7 @@ import {
   AlertDialogTitle,
 } from "../../../../../../../../../../components/ui/alert-dialog";
 import {
-  useArtifacts,
+  useArtifacts as useInitialArtifacts,
   useRootNodes,
   useUpdateAssetVersionState,
 } from "../../../../../../../../../../context/AssetVersionContext";
@@ -57,7 +58,7 @@ import useDecodedParams from "../../../../../../../../../../hooks/useDecodedPara
 import { useActiveAsset } from "@/hooks/useActiveAsset";
 
 const Artifacts = () => {
-  const artifacts = useArtifacts();
+  const initialArtifacts = useInitialArtifacts();
 
   const updateAssetVersionState = useUpdateAssetVersionState();
 
@@ -106,6 +107,18 @@ const Artifacts = () => {
     projectSlug,
     assetSlug,
     assetVersionSlug,
+  };
+
+  // labels are attached by a background job, so the artifacts fetched by the layout might still miss them
+  const { data: artifacts = initialArtifacts, mutate: mutateArtifacts } =
+    useArtifacts(versionScope);
+
+  const updateArtifacts = (update: (prev: ArtifactDTO[]) => ArtifactDTO[]) => {
+    updateAssetVersionState((prev) => ({
+      ...prev!,
+      artifacts: update(prev!.artifacts),
+    }));
+    mutateArtifacts((prev) => update(prev ?? initialArtifacts));
   };
 
   const { data: allAssetLabels = [] } = useLabels({
@@ -205,12 +218,9 @@ const Artifacts = () => {
     }
 
     const labels = dialogLabels.filter((label) => labelIDs.includes(label.id));
-    updateAssetVersionState((prev) => ({
-      ...prev!,
-      artifacts: prev!.artifacts.map((a) =>
-        a.artifactName === artifactName ? { ...a, labels } : a,
-      ),
-    }));
+    updateArtifacts((prev) =>
+      prev.map((a) => (a.artifactName === artifactName ? { ...a, labels } : a)),
+    );
   };
 
   const handleDelete = async () => {
@@ -224,12 +234,9 @@ const Artifacts = () => {
         toast.error("Failed to delete artifact: " + String(error));
         return;
       }
-      updateAssetVersionState((prev) => ({
-        ...prev!,
-        artifacts: prev!.artifacts.filter(
-          (a) => a.artifactName != deleteDialogOpen.artifactName,
-        ),
-      }));
+      updateArtifacts((prev) =>
+        prev.filter((a) => a.artifactName != deleteDialogOpen.artifactName),
+      );
 
       toast.success("Artifact deleted");
       setDeleteDialogOpen(null);
@@ -263,10 +270,7 @@ const Artifacts = () => {
       return false;
     }
 
-    updateAssetVersionState((prev) => ({
-      ...prev!,
-      artifacts: [...prev!.artifacts, newArtifact],
-    }));
+    updateArtifacts((prev) => [...prev, newArtifact]);
     mutate();
     toast.success("Artifact created successfully");
     return true;
@@ -294,14 +298,13 @@ const Artifacts = () => {
       return false;
     }
 
-    updateAssetVersionState((prev) => ({
-      ...prev!,
-      artifacts: prev!.artifacts.map((a) =>
+    updateArtifacts((prev) =>
+      prev.map((a) =>
         a.artifactName === artifact.artifactName
           ? { ...updatedArtifact, labels: a.labels }
           : a,
       ),
-    }));
+    );
     mutate();
     toast.success("Artifact updated");
     return true;
@@ -399,12 +402,9 @@ const Artifacts = () => {
       .map((r) => r.artifactName);
 
     if (deletedArtifactNames.length > 0) {
-      updateAssetVersionState((prev) => ({
-        ...prev!,
-        artifacts: prev!.artifacts.filter(
-          (a) => !deletedArtifactNames.includes(a.artifactName),
-        ),
-      }));
+      updateArtifacts((prev) =>
+        prev.filter((a) => !deletedArtifactNames.includes(a.artifactName)),
+      );
     }
 
     if (successCount > 0) {
