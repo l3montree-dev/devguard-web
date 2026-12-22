@@ -22,7 +22,7 @@ import { Form, FormItem, FormLabel } from "./ui/form";
 import { Input } from "./ui/input";
 import { usePatchOrgContext } from "@/hooks/usePatchOrgContext";
 import InlineCopy from "./common/InlineCopy";
-import { truncateMiddle } from "@/utils/common";
+import { invitationLink, truncateMiddle } from "@/utils/common";
 
 interface Props {
   isOpen: boolean;
@@ -49,12 +49,10 @@ const MemberDialog: FunctionComponent<Props> = ({ isOpen, onOpenChange }) => {
       return;
     }
 
-    const { code, ...invitedMember } = invitation;
     patchOrg({
-      invitedMembers: [...(activeOrg.invitedMembers ?? []), invitedMember],
+      invitedMembers: [...(activeOrg.invitedMembers ?? []), invitation],
     });
-    const url = new URL(window.location.href);
-    setInvitationCode(url.origin + "/accept-invitation?code=" + code);
+    setInvitationCode(invitationLink(invitation.code));
     form.reset();
   };
 
