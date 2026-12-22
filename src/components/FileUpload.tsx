@@ -38,7 +38,7 @@ export default function FileUpload({ dropzone, files, id, variant }: Props) {
             ))}
           </div>
         ) : (
-          <p className="text-muted-foreground transition-all group-hover:text-primary">
+          <p className="text-muted-foreground transition-all group-hover:text-link">
             Drag and drop some file here, or click to select
           </p>
         )}

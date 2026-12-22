@@ -2489,7 +2489,10 @@ export interface paths {
     /** Get OSCAL system security plan */
     get: {
       parameters: {
-        query?: never;
+        query: {
+          /** @description Framework to export */
+          framework: string;
+        };
         header?: never;
         path: {
           /** @description Organization slug */
@@ -6960,6 +6963,49 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/pipeline/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get the background job status of an asset */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.AssetPipelineDTO"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/refs/": {
     parameters: {
       query?: never;
@@ -8341,7 +8387,10 @@ export interface paths {
     /** Get OSCAL system security plan */
     get: {
       parameters: {
-        query?: never;
+        query: {
+          /** @description Framework to export */
+          framework: string;
+        };
         header?: never;
         path: {
           /** @description Organization slug */
@@ -12355,7 +12404,10 @@ export interface paths {
     /** Get OSCAL system security plan */
     get: {
       parameters: {
-        query?: never;
+        query: {
+          /** @description Framework to export */
+          framework: string;
+        };
         header?: never;
         path: {
           /** @description Organization slug */
@@ -18626,6 +18678,19 @@ export interface components {
       ticketRangeCelExpression: string;
       webhookSecret: string;
     };
+    "dtos.AssetPipelineDTO": {
+      /** @description LastFinishedJobID changes whenever a job finished - clients which poll detect runs they missed in between */
+      lastFinishedJobId: number;
+      /** @description Running is also true for jobs of the asset which are not a pipeline step, e.g. notifying the integrations */
+      running: boolean;
+      steps: components["schemas"]["dtos.AssetPipelineStepDTO"][];
+    };
+    "dtos.AssetPipelineStepDTO": {
+      finishedAt: string;
+      name: string;
+      startedAt: string;
+      state: components["schemas"]["dtos.PipelineStepState"];
+    };
     "dtos.AssetVersion": {
       assetId: string;
       createdAt: string;
@@ -19596,6 +19661,15 @@ export interface components {
       organizationSlug: string;
       projectSlug: string;
     };
+    /** @enum {string} */
+    "dtos.PipelineStepState":
+      | "notRun"
+      | "waiting"
+      | "queued"
+      | "running"
+      | "retrying"
+      | "completed"
+      | "failed";
     "dtos.PoolInfo": {
       acquiredConns: number;
       connMaxIdleTime: string;
@@ -20891,6 +20965,22 @@ export interface components {
     };
     /** @enum {integer} */
     "time.Duration":
+      | -9223372036854776000
+      | 9223372036854776000
+      | 1
+      | 1000
+      | 1000000
+      | 1000000000
+      | 60000000000
+      | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
+      | 1
+      | 1000
+      | 1000000
+      | 1000000000
+      | 60000000000
+      | 3600000000000
       | -9223372036854776000
       | 9223372036854776000
       | 1
