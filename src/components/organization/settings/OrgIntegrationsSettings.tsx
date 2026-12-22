@@ -3,6 +3,7 @@
 
 "use client";
 
+import Alert from "@/components/common/Alert";
 import GithubAppInstallationAlert from "@/components/common/GithubAppInstallationAlert";
 import GitLabIntegrationForm from "@/components/common/GitLabIntegrationForm";
 import JiraIntegrationForm from "@/components/common/JiraIntegrationForm";
@@ -11,7 +12,7 @@ import RedmineIntegrationForm from "@/components/common/RedmineIntegrationForm";
 import { RedmineIntegrationSettingsDialog } from "@/components/common/RedmineIntegrationSettingsDialog";
 import { IntegrationDialog } from "@/components/integration/IntegrationDialog";
 import { Badge } from "@/components/ui/badge";
-import { AsyncButton, Button, buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useConfig } from "@/context/ConfigContext";
 import { usePatchOrgContext } from "@/hooks/usePatchOrgContext";
 import { cn } from "@/lib/utils";
@@ -143,12 +144,14 @@ const OrgIntegrationsSettings = () => {
           }
           Description="DevGuard uses an Access-Token to access your repositories and interact with your code."
           Button={
-            <AsyncButton
-              variant="destructiveOutline"
-              onClick={() => handleDeleteGitLab(integration.id)}
+            <Alert
+              title="Delete integration"
+              description="Are you sure you want to delete this integration? This cannot be undone."
+              confirmLabel="Delete"
+              onConfirm={() => handleDeleteGitLab(integration.id)}
             >
-              Delete
-            </AsyncButton>
+              <Button variant="destructiveOutline">Delete</Button>
+            </Alert>
           }
         />
       ))}
@@ -162,12 +165,14 @@ const OrgIntegrationsSettings = () => {
           }
           Description="DevGuard uses an Access-Token to access your repositories and create issues."
           Button={
-            <AsyncButton
-              variant="destructiveOutline"
-              onClick={() => handleDeleteJira(integration.id)}
+            <Alert
+              title="Delete integration"
+              description="Are you sure you want to delete this integration? This cannot be undone."
+              confirmLabel="Delete"
+              onConfirm={() => handleDeleteJira(integration.id)}
             >
-              Delete
-            </AsyncButton>
+              <Button variant="destructiveOutline">Delete</Button>
+            </Alert>
           }
         />
       ))}
@@ -189,12 +194,14 @@ const OrgIntegrationsSettings = () => {
                 onSave={handleRedmineSettingsSaved}
                 Button={<Button variant={"secondary"}>Settings</Button>}
               ></RedmineIntegrationSettingsDialog>
-              <AsyncButton
-                variant={"destructiveOutline"}
-                onClick={() => handleDeleteRedmineIntegration(integration.id)}
+              <Alert
+                title="Delete integration"
+                description="Are you sure you want to delete this integration? This cannot be undone."
+                confirmLabel="Delete"
+                onConfirm={() => handleDeleteRedmineIntegration(integration.id)}
               >
-                Delete
-              </AsyncButton>
+                <Button variant="destructiveOutline">Delete</Button>
+              </Alert>
             </>
           }
         />
