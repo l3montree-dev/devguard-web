@@ -4,6 +4,65 @@ All notable frontend changes to DevGuard Web are documented here.
 
 For API and backend changes see the [DevGuard CHANGELOG](https://github.com/l3montree-dev/devguard/blob/main/CHANGELOG.md).
 
+## [unreleased]
+
+### Added
+
+- **Teams** — organization settings have a new Teams page to create teams with a name and description and to manage their members. In the members settings of a group or repository, "Add Team" gives all members of a team access at once. The team appears in the members list, where you can change its role, and organization admins can jump to "Manage team" from there. Deleting a team removes the access its members had through it
+- **Add pending invitations to groups and repositories** — people who were invited to the organization but have not accepted yet can already be added to groups and repositories. They are listed as "(pending)", and you can change their role or remove them like any other member
+- **Label overview for organizations and groups** — the organization overview is now a dashboard built on labels, and groups have a new Overview page (both visible to admins). Filter by labels and a contact, pick a time range (7, 14, 30, 90 or 365 days) and switch between risk and CVSS. The dashboard answers "Are we set up to react?" (scan up-to-dateness, contact assigned, fixable backlog) and "Did we deliver?" (open over time, opened vs. closed and mean time to remediate). It also has "Needs attention" tabs for known exploited vulnerabilities (CISA KEV or EUVD), malicious packages and artifacts without a recent SBOM, plus dependency insights, a breakdown by group, repository, branch and artifact, and an artifact table. The `default-branch` label is preselected if it exists. Without labels, the page explains how to set them up
+- **Impact search** — the organization and group overviews have an "Are we affected, and who do we want to contact?" search. Enter a CVE or a package to search all artifacts, or only the filtered ones. Results are grouped by artifact and show who to contact for each one
+- **Labels on artifacts and automatic label rules** — labels, introduced as a preview in v1.20.1, are now fully available. Attach labels to artifacts in the artifact dialog and see them in the artifacts table. A label can have an optional CEL "Automatic rule" that attaches it to every matching artifact. The editor has one-click examples (latest tag, default branch, container images, amd64 artifacts), suggestions for `artifact.` and `ref.`, and linting. Labels with a rule cannot be attached or detached by hand, and the labels table shows each label's rule. Removing a rule detaches the label from every artifact, and the dialog warns you before you do
+- **Contact** — organizations, groups and repositories have a new Contact settings page for the person or team to contact and how to reach them. Groups and repositories inherit the contact, and the most specific one wins. The overview counts repositories with a contact under "Contact assigned", and the impact search shows the contact next to every affected repository
+- **Compliance frameworks and components** — the compliance menu of organizations, groups and repositories is split into Postures, Frameworks and Components. Under Frameworks, activate the BSI catalogs Grundschutz++, BSI-Anforderungen-zum-Risikomanagement and Lieferkettensicherheit, or upload your own OSCAL catalog. Every control of an activated framework is tracked as a compliance posture. Under Components, activate the default components (openCode, DevGuard, container.gov.de, Badge-Programm) or upload OSCAL component definitions (JSON). Each component has a detail page that lists the controls it implements. Frameworks and components apply to the level where they were activated and every level below it, and can only be removed on that level
+- **VEX datasets and sources browser** — the Sources tab of the VEX rules page shows upstream URLs, uploaded VEX documents and the VEX datasets of the instance as tiles. Datasets include Rancher, Node.js, Aqua Security (Trivy), OpenSSF Security Insights, the DevGuard community and DevGuard's reachability analysis per ecosystem. Each tile shows how many rules the source has, how many are applied to the repository, when it was last updated, and its attribution and license. Select a source to browse and search its rules, and add a single rule with "Apply to this repository"
+- **Accept several VEX rule recommendations at once** — select recommendations one by one or per package and turn them into VEX rules with "Accept selected"
+- **Delete uploaded VEX documents** — uploaded VEX documents can be removed from the Sources tab. The rules applied from the document are deleted and the vulnerabilities they handled reopen. The tile shows the products a document covers
+- **"Comment" result for VEX rules** — VEX statements with the status "affected" from synced sources are shown as "Comment" and leave the state of the vulnerability as it is. The VEX rule filters have a matching "Comment" option
+- **Outgoing webhooks for repositories** — the webhook settings of a repository can configure outgoing webhooks, like organizations and groups already could. The incoming webhook details are shown below them
+- **Whole-repository VEX URL** — with public access enabled, the vulnerability management settings show one VEX (CSAF) URL that covers every branch, tag and artifact of the repository. Add it once as a VEX source in a repository that uses this one, instead of adding one URL per release
+- **Branch and tag retention** — the retention policy, introduced as a preview in v1.19.1, now has its own "Branch and tag retention" page in the repository settings. A CEL policy decides which branches and tags DevGuard keeps, and a preview shows what is kept and what is deleted. The background pipeline deletes the rest. New presets such as "Latest tag of each major version" use the new `ref.isLatestBySemverStable`, `ref.isLatestBySemverInMajor` and `ref.isLatestBySemverInMinor` fields
+- **Email verification status** — set `EMAIL_VERIFICATION_ENABLED=true` to show a banner with a "Verify now" link to users whose email address is not verified. The account settings then also show the verification status of each address, and the verification page confirms when a new code has been sent. In the Helm chart, this is set by `kratos.verificationAfterSignUp.required`
+- **Proof-of-work challenge on login (ALTCHA)** — set `ALTCHA_HMAC_SECRET` to require an [ALTCHA](https://altcha.org) proof-of-work challenge on login, registration, account recovery and verification. This slows down automated sign-ups and brute-force attempts. In the Helm chart, enable it with `web.altcha.enabled`
+- **Theme hooks on the login page** — the login page has `theme-id` attributes on its main elements, so custom themes (`THEME_CSS_URL`) can target them
+- **Repository ID** — the general repository settings show the repository ID with a copy button
+
+### Changed
+
+- **Breaking: GitHub App installation uses OAuth** — after you install the GitHub App, DevGuard checks the installation with the OAuth code from GitHub instead of trusting the installation ID. Self-hosted GitHub Apps need `Request user authorization (OAuth) during installation` enabled, and the API needs `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. Without these, connecting a GitHub App installation fails. See the [DevGuard CHANGELOG](https://github.com/l3montree-dev/devguard/blob/main/CHANGELOG.md) for details
+- **Reporting range is a CEL rule** — the CVSS and risk sliders for automatic ticket creation are replaced by a CEL rule. "Show example rules" offers examples such as CVSS, CWE, EPSS, known exploits, or the default and release branches. The backend converts existing thresholds into an equivalent rule for the default branch. The setting can only be turned on once an issue tracker is connected, and the "Connect issue tracker" button leads there
+- **One package table everywhere** — dependency risks, VEX rules, VEX rule recommendations and the overview tables share one table grouped by package. Expand a package to load its vulnerabilities page by page. On the dependency risks page, selecting a package selects all of its vulnerabilities for "False Positive" or "Accept Risk", including the ones not loaded yet
+- **VEX rules from datasets** — rules copied from a dataset open read-only and can now be deleted. VEX rule cards and recommendations show a badge for the dataset and an icon badge for the justification, with an explanation on hover. Accepting a recommendation on the vulnerability page creates the VEX rule right away
+- **Automatic VEX rule recommendations cover all sources** — "Apply VEX rule recommendations automatically" also applies statements from uploaded VEX documents and upstream VEX URLs. It replaces paranoid mode: turn the setting off if you want to accept every statement by hand
+- **Compliance postures per control** — a posture is now one control, and the list shows every framework that contains it. Without an activated framework, the page explains how to activate one
+- **Repository setup** — the create repository dialog no longer asks for the repository provider. Instead, you pick it in the onboarding, where "Other" (previously "None") leads to a setup with the DevGuard CLI. Auto Setup in the onboarding needs a GitLab integration. Without one, a teaser explains what Auto Setup does and links admins to the integration settings. With one, you can select the GitLab repository directly
+- **SSO buttons** — SSO buttons show the provider label configured in Ory Kratos and no longer have built-in icons for GitHub, GitLab and openCode. To show icons, add them to the provider label as markdown images, e.g. `![](https://example.com/light.svg) ![](https://example.com/dark.svg) GitLab`. The second image is used in dark mode
+- **New login animation** — the login, registration, recovery, verification and invitation pages show a new animated shipyard scene instead of the 3D container yard
+- **Risk history chart** — the risk distribution is drawn as a stacked area chart with a sorted legend that is readable in light and dark mode
+- **Faster dashboards** — the cards of the overview and the instance admin dashboard load independently, and long lists such as malicious packages are paged
+- **Dependency proxy defaults** — when a scope has no dependency proxy configuration yet, it starts with an empty configuration (`rules: []`, `registries: {}`) instead of a commented placeholder. The examples now include a Debian registry with a signing keyring
+- **Create ticket** — "Create ticket" on a dependency risk creates the ticket right away without a dialog. The button disappears immediately, so a second click cannot open a duplicate ticket
+
+### Removed
+
+- **Breaking: Package Search** — the organization and group "Package Search" pages (`/dependency-search`) were removed. Use the impact search on the organization or group overview instead
+- **Breaking: Paranoid mode** — the paranoid mode setting was removed. For repositories that had it enabled, automatic application of VEX rule recommendations is turned off, so statements from VEX documents appear as recommendations to accept by hand. Previously paused rules are deleted
+- **Mapped controls** — the compliance posture detail page no longer shows mapped controls of other frameworks with relationship icons. A posture lists all frameworks that contain the control instead
+- **External SBOM URL in the GitLab setup** — the GitLab setup no longer offers an external SBOM URL as an information source. SBOM URLs can still be set in the artifact dialog under "SBOM Sources/ Origins"
+
+### Fixed
+
+- **Affected branches** — the affected branches and tags of a vulnerability no longer break when a branch or tag no longer exists
+- **VEX uploads overwriting each other** — uploaded VEX documents use the file name as their origin, so a new upload no longer replaces an earlier one
+- **GitHub Actions pipeline snippet** — the generated workflow grants the `id-token: write` permission (thanks @itrich)
+- **Organization icons** — the organization dropdown shows a building icon for regular organizations, and organizations synced from a GitLab-based provider show the GitLab logo
+- **Member invitations** — the invite buttons stay disabled until an email address or member is selected, and the invited members table updates right after an invitation is sent. Members and teams with an inherited role are read-only and no longer offer role actions
+- **Registration checkboxes** — validation messages of checkboxes in the login and registration forms are shown
+- **Password fields in dark mode** — password fields on cards use the correct background in dark mode
+- **Label badges** — label badges no longer wrap
+
+---
+
 ## [v1.20.3] — 2026-12-04
 
 ### Added
