@@ -54,17 +54,3 @@ export type ComponentPaged = Omit<
   component: Component;
   dependency: Component;
 };
-
-export interface ComponentRisk {
-  [component: string]: {
-    low: number;
-    medium: number;
-    high: number;
-    critical: number;
-
-    lowCvss: number;
-    mediumCvss: number;
-    highCvss: number;
-    criticalCvss: number;
-  };
-}

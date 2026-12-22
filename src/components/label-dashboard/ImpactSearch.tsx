@@ -20,6 +20,7 @@ const placeholders: Record<ImpactSearchType, string> = {
 interface Props {
   orgSlug: string;
   projectSlug?: string;
+  assetSlug?: string;
   labels: string[];
 }
 

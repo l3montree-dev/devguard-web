@@ -32,6 +32,7 @@ const DEFAULT_LABEL = "default-branch";
 interface Props {
   orgSlug: string;
   projectSlug?: string;
+  assetSlug?: string;
   pageTitle: string;
   title: string;
 }
@@ -39,6 +40,7 @@ interface Props {
 const LabelOverview: FunctionComponent<Props> = ({
   orgSlug,
   projectSlug,
+  assetSlug,
   pageTitle,
   title,
 }) => {
@@ -57,6 +59,7 @@ const LabelOverview: FunctionComponent<Props> = ({
   const { data: usedLabels, isLoading: isLabelsLoading } = useUsedLabels(
     orgSlug,
     projectSlug,
+    assetSlug,
   );
 
   const allLabels = usedLabels ?? [];
@@ -75,9 +78,12 @@ const LabelOverview: FunctionComponent<Props> = ({
     if (!isLabelsLoading) applyDefaultLabel();
   }, [isLabelsLoading]);
 
-  const labelSettingsHref = projectSlug
-    ? `/${orgSlug}/projects/${projectSlug}/settings/labels`
-    : `/${orgSlug}/settings/labels`;
+  let labelSettingsHref = `/${orgSlug}/settings/labels`;
+  if (projectSlug) {
+    labelSettingsHref = assetSlug
+      ? `/${orgSlug}/projects/${projectSlug}/assets/${assetSlug}/settings/labels`
+      : `/${orgSlug}/projects/${projectSlug}/settings/labels`;
+  }
 
   return (
     <Page title={pageTitle}>
@@ -104,6 +110,7 @@ const LabelOverview: FunctionComponent<Props> = ({
                 onChange={(range) => pushQuery({ range })}
               />
               <Tabs
+                data-tour="risk-cvss-values"
                 value={mode}
                 onValueChange={(value) => setMode(value as "risk" | "cvss")}
               >
@@ -119,6 +126,7 @@ const LabelOverview: FunctionComponent<Props> = ({
       <ImpactSearch
         orgSlug={orgSlug}
         projectSlug={projectSlug}
+        assetSlug={assetSlug}
         labels={filterLabels}
       />
       {hasNoLabels ? (
@@ -147,6 +155,7 @@ const LabelOverview: FunctionComponent<Props> = ({
         <LabelStatisticsSection
           orgSlug={orgSlug}
           projectSlug={projectSlug}
+          assetSlug={assetSlug}
           labels={filterLabels}
           mode={mode}
           now={now}

@@ -16,6 +16,7 @@ const PAGE_SIZE = 20;
 export interface ImpactSearchProps {
   orgSlug: string;
   projectSlug?: string;
+  assetSlug?: string;
   labels: string[];
   search: string;
 }
@@ -36,6 +37,7 @@ interface Props<T> extends ImpactSearchProps {
 const ImpactSearchTable = <T,>({
   orgSlug,
   projectSlug,
+  assetSlug,
   labels,
   search,
   path,
@@ -49,6 +51,7 @@ const ImpactSearchTable = <T,>({
   const { data, error } = useLabelList<T>(search || query ? path : null, {
     organization: orgSlug,
     projectSlug,
+    assetSlug,
     search,
     labels,
     page,

@@ -32,32 +32,6 @@ export const repoHomeTourSteps: ConditionalStep[] = [
     ),
   },
   {
-    selector: '[data-tour="branch-switcher"]',
-    content: (
-      <>
-        You can switch between your{" "}
-        <TourLink
-          href={`${DOCS}/explanations/core-concepts/repository-versions`}
-        >
-          branches
-        </TourLink>{" "}
-        like you do in Git.
-      </>
-    ),
-  },
-  {
-    selector: '[data-tour="artifact-switcher"]',
-    content: (
-      <>
-        You can switch between your{" "}
-        <TourLink href={`${DOCS}/explanations/core-concepts/artifacts`}>
-          artifacts
-        </TourLink>{" "}
-        to analyze different architectures or versions.
-      </>
-    ),
-  },
-  {
     selector: '[data-tour="risk-cvss-values"]',
     content: (
       <>

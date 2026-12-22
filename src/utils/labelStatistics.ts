@@ -15,7 +15,6 @@ type VulnSeverityDistribution =
   components["schemas"]["dtos.VulnSeverityDistribution"];
 type RemediationTimeAverages =
   components["schemas"]["dtos.RemediationTimeAverages"];
-type RiskHistory = components["schemas"]["dtos.OrgRiskHistory"];
 type Mode = "risk" | "cvss";
 
 const DAY_MS = 864e5;
@@ -56,9 +55,12 @@ export const severityCounts = (distribution: SeverityCounts, mode: Mode) =>
         critical: distribution.criticalCvss,
       };
 
-const highAndCritical = (distribution: SeverityCounts, mode: Mode) => {
-  const { high, critical } = severityCounts(distribution, mode);
-  return high + critical;
+const severities = ["critical", "high", "medium", "low"] as const;
+type Severity = (typeof severities)[number];
+
+const totalCount = (distribution: SeverityCounts, mode: Mode) => {
+  const { low, medium, high, critical } = severityCounts(distribution, mode);
+  return low + medium + high + critical;
 };
 
 export const signedCount = (count: number) =>
@@ -67,67 +69,43 @@ export const signedCount = (count: number) =>
 export const percentChange = (current: number, previous: number) =>
   previous === 0 ? null : ((current - previous) / previous) * 100;
 
-const highAndCriticalRemediationSeconds = (
+const remediationSeconds = (
   averages: RemediationTimeAverages,
-  closed: VulnSeverityDistribution,
   mode: Mode,
-) => {
-  const { high, critical } = severityCounts(closed, mode);
-  const [highSeconds, criticalSeconds] =
-    mode === "risk"
-      ? [averages.riskAvgHigh, averages.riskAvgCritical]
-      : [averages.cvssAvgHigh, averages.cvssAvgCritical];
-  return high + critical === 0
-    ? 0
-    : (high * highSeconds + critical * criticalSeconds) / (high + critical);
-};
+): Record<Severity, number> =>
+  mode === "risk"
+    ? {
+        low: averages.riskAvgLow,
+        medium: averages.riskAvgMedium,
+        high: averages.riskAvgHigh,
+        critical: averages.riskAvgCritical,
+      }
+    : {
+        low: averages.cvssAvgLow,
+        medium: averages.cvssAvgMedium,
+        high: averages.cvssAvgHigh,
+        critical: averages.cvssAvgCritical,
+      };
 
-const openHighAndCriticalOverTime = (
-  history: RiskHistory[],
-  days: number,
-  mode: Mode,
-) => {
-  const buckets = days <= 30 ? days : days <= 90 ? 13 : 12;
-  const size = Math.max(1, Math.ceil(history.length / buckets));
-  const points: { day: string; open: number }[] = [];
-  for (let i = size - 1; i < history.length + size - 1; i += size) {
-    const day = history[Math.min(i, history.length - 1)];
-    points.push({ day: day.day, open: highAndCritical(day, mode) });
-  }
-  return points;
-};
-
-export const deliveryIndicators = (
-  statistics: LabelStatistics,
-  mode: Mode,
-  range: number,
-) => {
-  const openPoints = openHighAndCriticalOverTime(
-    statistics.riskHistory,
-    range,
+export const deliveryIndicators = (statistics: LabelStatistics, mode: Mode) => {
+  const closedBySeverity = severityCounts(statistics.closedVulns, mode);
+  const seconds = remediationSeconds(statistics.averageRemediationTimes, mode);
+  const previousSeconds = remediationSeconds(
+    statistics.previousAverageRemediationTimes,
     mode,
   );
-  const firstDay = statistics.riskHistory[0];
   return {
-    opened: highAndCritical(statistics.openedVulns, mode),
-    closed: highAndCritical(statistics.closedVulns, mode),
+    opened: totalCount(statistics.openedVulns, mode),
+    closed: totalCount(statistics.closedVulns, mode),
     previousNet:
-      highAndCritical(statistics.previousOpenedVulns, mode) -
-      highAndCritical(statistics.previousClosedVulns, mode),
-    openPoints,
-    hasOpen: openPoints.some((point) => point.open > 0),
-    openAtEnd: openPoints.at(-1)?.open ?? 0,
-    openAtStart: firstDay ? highAndCritical(firstDay, mode) : 0,
-    remediationSeconds: highAndCriticalRemediationSeconds(
-      statistics.averageRemediationTimes,
-      statistics.closedVulns,
-      mode,
-    ),
-    previousRemediationSeconds: highAndCriticalRemediationSeconds(
-      statistics.previousAverageRemediationTimes,
-      statistics.previousClosedVulns,
-      mode,
-    ),
+      totalCount(statistics.previousOpenedVulns, mode) -
+      totalCount(statistics.previousClosedVulns, mode),
+    remediation: severities.map((severity) => ({
+      severity,
+      closed: closedBySeverity[severity],
+      seconds: seconds[severity],
+      previousSeconds: previousSeconds[severity],
+    })),
   };
 };
 

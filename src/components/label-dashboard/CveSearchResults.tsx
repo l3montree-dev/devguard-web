@@ -50,6 +50,7 @@ const CveSearchResults: FunctionComponent<ImpactSearchProps> = (props) => (
           labelListUrl("/dependency-vulns/", {
             organization: props.orgSlug,
             projectSlug: props.projectSlug,
+            assetSlug: props.assetSlug,
             labels: props.labels,
             search: props.search,
             page,

@@ -43,6 +43,7 @@ const PackageSearchResults: FunctionComponent<ImpactSearchProps> = (props) => (
           labelListUrl("/components/", {
             organization: props.orgSlug,
             projectSlug: props.projectSlug,
+            assetSlug: props.assetSlug,
             labels: props.labels,
             search: props.search,
             page,

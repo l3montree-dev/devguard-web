@@ -2,14 +2,6 @@
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   ChartContainer,
   ChartLegend,
   ChartLegendContent,
@@ -167,27 +159,5 @@ export function RiskHistoryDistributionChart({
         </ChartContainer>
       )}
     </>
-  );
-}
-
-export function RiskHistoryDistributionDiagram(props: Props) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">
-          {riskHistoryTitle(props.mode)}
-        </CardTitle>
-        <CardDescription>
-          {riskHistoryDescription(props.mode, props.countBy)}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <RiskHistoryDistributionChart {...props} />
-      </CardContent>
-      <CardFooter className="flex-col items-start gap-2 text-sm">
-        <div className="flex gap-2 font-medium leading-none"></div>
-        <div className="leading-none text-muted-foreground"></div>
-      </CardFooter>
-    </Card>
   );
 }
