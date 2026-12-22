@@ -10,7 +10,6 @@ import Err from "@/components/common/Err";
 import Section from "@/components/common/Section";
 import Filter from "@/components/Filter";
 import Page from "@/components/Page";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -37,7 +36,7 @@ import {
 import { toast } from "@/lib/toast";
 import { uploadVex } from "@/services/scanUploadService";
 import { buildFilterSearchParams } from "@/utils/url";
-import { ChevronLeftIcon } from "lucide-react";
+import { ChevronLeftIcon, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState, type FunctionComponent } from "react";
@@ -65,7 +64,7 @@ const recommendationFilterOptions = [
       { value: "accepted", label: "Accepted" },
       { value: "falsePositive", label: "False Positive" },
       { value: "reopened", label: "Reopened" },
-      { value: "comment", label: "Comment" },
+      { value: "comment", label: "Enrichment" },
     ],
   },
 ];
@@ -109,7 +108,7 @@ const filterOptions = [
       { value: "accepted", label: "Accepted" },
       { value: "falsePositive", label: "False Positive" },
       { value: "reopened", label: "Reopened" },
-      { value: "comment", label: "Comment" },
+      { value: "comment", label: "Enrichment" },
     ],
   },
 ];
@@ -204,13 +203,9 @@ const VexRulesPage: FunctionComponent = () => {
     setAddRuleDialogOpen(true);
   };
 
-  const { data: datasets, mutate: mutateDatasets } = useVexDatasets(
+  const { mutate: mutateDatasets } = useVexDatasets(
     canSeeRecommendations ? scope : null,
   );
-
-  // instance datasets are no sources of this asset
-  const assetSourceCount =
-    datasets?.filter((dataset) => dataset.kind !== "instance").length ?? 0;
 
   const refreshSources = () =>
     Promise.all([mutateDatasets(), mutate(), mutateRecommendations()]);
@@ -286,10 +281,6 @@ const VexRulesPage: FunctionComponent = () => {
         </div>
       </Section>
 
-      <AuthGuard require="member">
-        <CelPlayground scope={scope} onCreateRule={openCreateDialog} />
-      </AuthGuard>
-
       <Section forceVertical className="mb-6">
         <Tabs value={activeTab}>
           <TabsList>
@@ -299,11 +290,6 @@ const VexRulesPage: FunctionComponent = () => {
               value="rules"
             >
               Your VEX rules
-              {!!vexRulesResponse?.total && (
-                <Badge variant="secondary" className="ml-2 font-medium">
-                  {vexRulesResponse.total}
-                </Badge>
-              )}
             </TabsTrigger>
             {canSeeRecommendations && (
               <>
@@ -314,11 +300,6 @@ const VexRulesPage: FunctionComponent = () => {
                   value="recommendations"
                 >
                   Recommendations
-                  {!!recommendationsResponse?.total && (
-                    <Badge variant="secondary" className="ml-2 font-medium">
-                      {recommendationsResponse.total}
-                    </Badge>
-                  )}
                 </TabsTrigger>
               </>
             )}
@@ -329,15 +310,23 @@ const VexRulesPage: FunctionComponent = () => {
               value="sources"
             >
               Sources
-              {!!assetSourceCount && (
-                <Badge variant="secondary" className="ml-2 font-medium">
-                  {assetSourceCount}
-                </Badge>
-              )}
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="rules" className="mt-4">
+            <AuthGuard require="member">
+              <CelPlayground scope={scope} onCreateRule={openCreateDialog} />
+            </AuthGuard>
+            <div className="mb-4">
+              <h2 className="flex flex-row items-center gap-2 text-base font-semibold leading-7 text-foreground">
+                <ShieldCheck className="h-4 w-4 text-muted-foreground" />
+                Your active rules
+              </h2>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                Rules written here or synced from your sources. They apply to
+                every matching vulnerability of this repository.
+              </p>
+            </div>
             <div className="mb-4 flex flex-row items-start gap-2">
               <Filter
                 options={filterOptions}

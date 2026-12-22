@@ -6,23 +6,43 @@ import { useApiQuery } from "@/hooks/useApiQuery";
 import type { Paged } from "@/types/view/pagination";
 import useSWR from "swr";
 
-export const useUsedLabels = (organization: string, projectSlug?: string) => {
+export const useUsedLabels = (
+  organization: string,
+  projectSlug?: string,
+  assetSlug?: string,
+) => {
   const orgLabels = useApiQuery(
     projectSlug ? null : "/organizations/{organization}/stats/labels/",
     { params: { path: { organization } } },
   );
   const projectLabels = useApiQuery(
-    projectSlug
+    projectSlug && !assetSlug
       ? "/organizations/{organization}/projects/{projectSlug}/stats/labels/"
       : null,
     { params: { path: { organization, projectSlug: projectSlug ?? "" } } },
   );
+  const assetLabels = useApiQuery(
+    projectSlug && assetSlug
+      ? "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/stats/labels/"
+      : null,
+    {
+      params: {
+        path: {
+          organization,
+          projectSlug: projectSlug ?? "",
+          assetSlug: assetSlug ?? "",
+        },
+      },
+    },
+  );
+  if (assetSlug) return assetLabels;
   return projectSlug ? projectLabels : orgLabels;
 };
 
 export const useLabelStatistics = (
   organization: string,
   projectSlug: string | undefined,
+  assetSlug: string | undefined,
   labels: string[],
   start: string,
   end: string,
@@ -37,7 +57,7 @@ export const useLabelStatistics = (
     config,
   );
   const projectStatistics = useApiQuery(
-    labels.length > 0 && projectSlug
+    labels.length > 0 && projectSlug && !assetSlug
       ? "/organizations/{organization}/projects/{projectSlug}/stats/label-statistics/"
       : null,
     {
@@ -48,6 +68,23 @@ export const useLabelStatistics = (
     },
     config,
   );
+  const assetStatistics = useApiQuery(
+    labels.length > 0 && projectSlug && assetSlug
+      ? "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/stats/label-statistics/"
+      : null,
+    {
+      params: {
+        path: {
+          organization,
+          projectSlug: projectSlug ?? "",
+          assetSlug: assetSlug ?? "",
+        },
+        query,
+      },
+    },
+    config,
+  );
+  if (assetSlug) return assetStatistics;
   return projectSlug ? projectStatistics : orgStatistics;
 };
 
@@ -69,6 +106,7 @@ export const nextSort = (
 interface ListParams {
   organization: string;
   projectSlug?: string;
+  assetSlug?: string;
   search?: string;
   labels: string[];
   page: number;
@@ -82,6 +120,7 @@ export const labelListUrl = (
   {
     organization,
     projectSlug,
+    assetSlug,
     search,
     labels,
     page,
@@ -102,14 +141,18 @@ export const labelListUrl = (
   if (sort) {
     query.set(`sort[${sort.field}]`, sort.direction);
   }
-  const scope = projectSlug
-    ? `/organizations/${organization}/projects/${projectSlug}`
-    : `/organizations/${organization}`;
+  let scope = `/organizations/${organization}`;
+  if (projectSlug) {
+    scope += `/projects/${projectSlug}`;
+    if (assetSlug) {
+      scope += `/assets/${assetSlug}`;
+    }
+  }
   return `${scope}${path}?${query.toString()}`;
 };
 
-export const useLabelList = <T>(path: string | null, params: ListParams) =>
-  useSWR<Paged<T>>(path && labelListUrl(path, params), fetcher, {
+export const useLabelList = <T>(path: string, params: ListParams) =>
+  useSWR<Paged<T>>(labelListUrl(path, params), fetcher, {
     keepPreviousData: true,
     revalidateOnFocus: false,
   });

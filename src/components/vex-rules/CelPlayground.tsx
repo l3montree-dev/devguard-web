@@ -103,17 +103,17 @@ const CelPlayground: FunctionComponent<CelPlaygroundProps> = ({
           height={80}
           placeholder={`// pick an example above, or write your own\n// vuln.cveId == "CVE-2021-1234"`}
         />
-        <VexRuleMatchStatus scope="open" status={status} />
-      </div>
-
-      <div className="flex flex-row justify-end">
-        <Button
-          variant="default"
-          disabled={!canCreate}
-          onClick={() => onCreateRule(celExpression)}
-        >
-          Create rule from this expression
-        </Button>
+        <div className="flex flex-row items-center justify-between gap-4">
+          <VexRuleMatchStatus scope="open" status={status} />
+          <Button
+            size="sm"
+            className="ml-auto"
+            disabled={!canCreate}
+            onClick={() => onCreateRule(celExpression)}
+          >
+            Create a VEX rule
+          </Button>
+        </div>
       </div>
     </Section>
   );

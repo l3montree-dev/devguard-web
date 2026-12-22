@@ -21,10 +21,10 @@ const Slider = React.forwardRef<
     )}
     {...props}
   >
-    <SliderPrimitive.Track className="h-2 w-full grow overflow-hidden rounded-full bg-gradient-to-r from-primary to-orange-800 direction-reverse">
-      <SliderPrimitive.Range className="absolute h-full bg-secondary" />
+    <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-muted">
+      <SliderPrimitive.Range className="absolute h-full rounded-full bg-primary" />
     </SliderPrimitive.Track>
-    <SliderPrimitive.Thumb className="block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50">
+    <SliderPrimitive.Thumb className="block h-4 w-4 cursor-grab rounded-full border border-primary/50 bg-background shadow-sm transition-[transform,box-shadow] hover:scale-110 hover:ring-4 hover:ring-primary/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 active:cursor-grabbing disabled:pointer-events-none disabled:opacity-50">
       {showBadge && (
         <Badge
           className="absolute -top-4 left-1/2 -translate-x-1/2  -translate-y-1/2 whitespace-nowrap text-left"

@@ -230,9 +230,9 @@ const DetailedRiskAssessment: FunctionComponent<
   return (
     <div className="p-5">
       <Collapsible>
-        <CollapsibleTrigger className="p-2 group flex w-full cursor-pointer bg-card border rounded-lg flex-row items-center justify-between text-xs text-primary font-semibold">
+        <CollapsibleTrigger className="p-2 group flex w-full cursor-pointer bg-card border rounded-lg flex-row items-center justify-between text-xs text-link font-semibold">
           Show detailed risk assessment
-          <ChevronDown className="mr-1 h-4 w-4 shrink-0 text-muted-foreground text-primary transition-transform duration-200 group-data-[state=open]:rotate-180" />
+          <ChevronDown className="mr-1 h-4 w-4 shrink-0 text-muted-foreground text-link transition-transform duration-200 group-data-[state=open]:rotate-180" />
         </CollapsibleTrigger>
         <small className="pl-1 text-muted-foreground">
           Last calculated: <FormatDate dateString={vuln.riskRecalculatedAt} />

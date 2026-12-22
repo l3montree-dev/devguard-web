@@ -31,6 +31,7 @@ const COLUMNS = [
 interface Props {
   orgSlug: string;
   projectSlug?: string;
+  assetSlug?: string;
   labels: string[];
   mode: "risk" | "cvss";
 }
@@ -38,6 +39,7 @@ interface Props {
 const ArtifactTable: FunctionComponent<Props> = ({
   orgSlug,
   projectSlug,
+  assetSlug,
   labels,
   mode,
 }) => {
@@ -48,6 +50,7 @@ const ArtifactTable: FunctionComponent<Props> = ({
     {
       organization: orgSlug,
       projectSlug,
+      assetSlug,
       labels,
       page,
       pageSize: PAGE_SIZE,

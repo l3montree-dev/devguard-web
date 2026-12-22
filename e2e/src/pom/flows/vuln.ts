@@ -18,9 +18,11 @@ export class VulnFlow {
 
   // The assessment justification and the VEX rule justification both use the
   // markdown editor, so scope it when a dialog adds a second one to the page.
+  // The textarea is named by its placeholder, which differs between the
+  // assessment composer and the VEX rule form.
   private async fillJustification(text: string, scope?: Locator) {
     const editor = (scope ?? this.page).getByRole("textbox", {
-      name: /^Add (?:a |your )comment/,
+      name: /^(?:Add (?:a |your )comment|e\.g\. The vulnerable function)/,
     });
     await editor.click();
     await editor.fill(text);
@@ -133,7 +135,7 @@ export class VulnFlow {
     await playgroundEditor.pressSequentially(celExpression);
 
     await this.page
-      .getByRole("button", { name: "Create rule from this expression" })
+      .getByRole("button", { name: "Create a VEX rule" })
       .click({ timeout: 20_000 });
 
     const dialog = this.page.getByRole("dialog");
@@ -184,8 +186,10 @@ export class VulnFlow {
     await firstRuleRow.click();
 
     const dialog = this.page.getByRole("dialog");
+    // Rules from an uploaded VEX document come from a dataset and open the
+    // read-only "Recommended by …" dialog instead of the editable one.
     await expect(
-      dialog.getByRole("heading", { name: "VEX rule", exact: true }),
+      dialog.getByRole("heading", { name: /^(?:VEX rule|Recommended by .+)$/ }),
     ).toBeVisible({ timeout: 20_000 });
     // The rule is only meaningful if it actually resolves against findings.
     await expect(
