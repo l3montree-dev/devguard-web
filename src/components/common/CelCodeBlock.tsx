@@ -79,7 +79,7 @@ const CelCodeBlock: FunctionComponent<CelCodeBlockProps> = ({
       </div>
       <div
         style={height ? { height } : undefined}
-        className={cn("!bg-card", readOnly && "pointer-events-none opacity-70")}
+        className={cn("!bg-card", readOnly && "opacity-70")}
       >
         <CodeEditor
           value={value}
