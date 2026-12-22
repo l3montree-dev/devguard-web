@@ -16,32 +16,31 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AddVexRuleDialog from "@/components/vex-rules/AddVexRuleDialog";
 import CelPlayground from "@/components/vex-rules/CelPlayground";
-import Link from "next/link";
-import { ChevronLeftIcon } from "lucide-react";
 import VexExportDialog from "@/components/vex-rules/VexExportDialog";
 import VexRuleRecommendationsByPackageTable from "@/components/vex-rules/VexRuleRecommendationsByPackageTable";
 import VexRulesTable from "@/components/vex-rules/VexRulesTable";
 import VexSourcesBrowser from "@/components/vex-rules/VexSourcesBrowser";
 import VexUploadModal from "@/components/vex-rules/VexUploadModal";
+import { useActiveAsset } from "@/hooks/useActiveAsset";
+import useCreateRuleFromRecommendation from "@/hooks/useCreateRuleFromRecommendation";
 import useDebouncedQuerySearch from "@/hooks/useDebouncedQuerySearch";
 import useDecodedParams from "@/hooks/useDecodedParams";
 import useFilter from "@/hooks/useFilter";
 import useRouterQuery from "@/hooks/useRouterQuery";
-import { toast } from "@/lib/toast";
-import { uploadVex } from "@/services/scanUploadService";
+import { isMember, useCurrentUserRole } from "@/hooks/useUserRole";
 import {
   useVexDatasets,
-  useVexRuleSources,
   useVexRulePackages,
   vexRulePackagesPath,
   vexRuleRecommendationPackagesPath,
 } from "@/hooks/useVexRules";
+import { toast } from "@/lib/toast";
+import { uploadVex } from "@/services/scanUploadService";
 import { buildFilterSearchParams } from "@/utils/url";
+import { ChevronLeftIcon } from "lucide-react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState, type FunctionComponent } from "react";
-import useCreateRuleFromRecommendation from "@/hooks/useCreateRuleFromRecommendation";
-import { useActiveAsset } from "@/hooks/useActiveAsset";
-import { isMember, useCurrentUserRole } from "@/hooks/useUserRole";
 
 const recommendationFilterOptions = [
   {
@@ -208,18 +207,13 @@ const VexRulesPage: FunctionComponent = () => {
   const { data: datasets, mutate: mutateDatasets } = useVexDatasets(
     canSeeRecommendations ? scope : null,
   );
-  const { mutate: mutateRuleSources } = useVexRuleSources(scope);
+
   // instance datasets are no sources of this asset
   const assetSourceCount =
     datasets?.filter((dataset) => dataset.kind !== "instance").length ?? 0;
 
   const refreshSources = () =>
-    Promise.all([
-      mutateDatasets(),
-      mutateRuleSources(),
-      mutate(),
-      mutateRecommendations(),
-    ]);
+    Promise.all([mutateDatasets(), mutate(), mutateRecommendations()]);
 
   const handleTabChange = (tab: string) => {
     const reset: Record<string, undefined> = {

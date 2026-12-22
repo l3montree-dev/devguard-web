@@ -11389,52 +11389,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/sources": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List the sources of the VEX rules of an asset
-     * @description Groups the rules of the asset by their source, an uploaded VEX document, an upstream URL or, for recommended rules, a dataset. Manual rules are left out.
-     */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dtos.VEXRuleSource"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/test": {
     parameters: {
       query?: never;
@@ -19678,6 +19632,7 @@ export interface components {
       role: string;
     };
     "dtos.VEXDataset": {
+      appliedRuleCount: number;
       error: string;
       kind: components["schemas"]["dtos.VEXDatasetKind"];
       name: string;
@@ -19713,12 +19668,6 @@ export interface components {
        *     more than a single vulnerability
        */
       type: string;
-      vexSource: string;
-    };
-    "dtos.VEXRuleSource": {
-      recommended: boolean;
-      ruleCount: number;
-      updatedAt: string;
       vexSource: string;
     };
     "dtos.VexRuleRecommendation": {

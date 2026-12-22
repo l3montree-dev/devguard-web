@@ -110,5 +110,3 @@ export const isStoredRecommendation = (
   Boolean(recommendation.id);
 
 export type VexDataset = S["dtos.VEXDataset"];
-
-export type VexRuleSource = S["dtos.VEXRuleSource"];

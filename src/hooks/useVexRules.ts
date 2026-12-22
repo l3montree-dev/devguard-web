@@ -7,7 +7,7 @@ import { fetcher } from "@/data-fetcher/fetcher";
 import type { AssetScope } from "@/services/vexRuleService";
 import type { Group } from "@/types/view/group";
 import type { Paged } from "@/types/view/pagination";
-import type { VexDataset, VexRuleSource } from "@/types/view/vexRules";
+import type { VexDataset } from "@/types/view/vexRules";
 
 const vexRulesPath = (scope: AssetScope) =>
   `/organizations/${scope.organization}/projects/${scope.projectSlug}/assets/${scope.assetSlug}/vex-rules`;
@@ -48,11 +48,5 @@ export const useVexDatasets = (scope: AssetScope | null) =>
     scope
       ? `/organizations/${scope.organization}/projects/${scope.projectSlug}/assets/${scope.assetSlug}/vex-rules/datasets/`
       : null,
-    fetcher,
-  );
-
-export const useVexRuleSources = (scope: AssetScope) =>
-  useSWR<VexRuleSource[]>(
-    `/organizations/${scope.organization}/projects/${scope.projectSlug}/assets/${scope.assetSlug}/vex-rules/sources/`,
     fetcher,
   );
