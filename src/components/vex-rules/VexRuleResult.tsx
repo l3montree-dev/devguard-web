@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/tooltip";
 import {
   ArrowPathIcon,
-  ChatBubbleLeftIcon,
+  InformationCircleIcon,
   SpeakerXMarkIcon,
   StopIcon,
 } from "@heroicons/react/24/outline";
@@ -52,9 +52,9 @@ const VexRuleResult: FunctionComponent<VexRuleResultProps> = ({
 
   if (eventType === "comment") {
     return (
-      <Badge variant="outline" className="w-fit whitespace-nowrap gap-1 py-1">
-        <ChatBubbleLeftIcon className="h-4 w-4" />
-        Comment
+      <Badge variant="blue" className="w-fit whitespace-nowrap gap-1 py-1">
+        <InformationCircleIcon className="h-4 w-4" />
+        Enrichment
       </Badge>
     );
   }
