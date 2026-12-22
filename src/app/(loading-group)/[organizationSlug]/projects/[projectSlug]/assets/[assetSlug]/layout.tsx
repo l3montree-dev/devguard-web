@@ -6,6 +6,7 @@ import React, { Suspense } from "react";
 import { AssetContext } from "../../../../../../../context/AssetContext";
 import { ClientContextWrapper } from "../../../../../../../context/ClientContextWrapper";
 import { fetchAsset } from "../../../../../../../data-fetcher/fetchAsset";
+import { fetchAssetPipeline } from "../../../../../../../data-fetcher/fetchAssetPipeline";
 import { handleHttpError } from "../../../../../../../data-fetcher/handleHttpError";
 
 export default function AssetLayout({
@@ -42,19 +43,23 @@ async function AssetShell({
   const { organizationSlug, projectSlug, assetSlug } = await params;
 
   let asset;
+  let pipeline;
   try {
-    asset = await fetchAsset(
-      decodeURIComponent(organizationSlug),
-      projectSlug,
-      assetSlug,
-    );
+    [asset, pipeline] = await Promise.all([
+      fetchAsset(decodeURIComponent(organizationSlug), projectSlug, assetSlug),
+      fetchAssetPipeline(
+        decodeURIComponent(organizationSlug),
+        projectSlug,
+        assetSlug,
+      ),
+    ]);
   } catch (error) {
     handleHttpError(error, organizationSlug);
   }
 
   return (
     <ClientContextWrapper Context={AssetContext} value={asset}>
-      <AssetHeader />
+      <AssetHeader pipeline={pipeline} />
       {children}
     </ClientContextWrapper>
   );
