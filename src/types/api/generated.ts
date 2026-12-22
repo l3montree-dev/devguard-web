@@ -5087,62 +5087,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/components": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Search component occurrences within an asset */
-    get: {
-      parameters: {
-        query?: {
-          /** @description Only the occurrences of this purl */
-          package?: string;
-          /** @description Page number */
-          page?: number;
-          /** @description Page size */
-          pageSize?: number;
-          /** @description Search term */
-          search?: string;
-          /** @description Label texts, only artifacts which have all of them are searched, without labels all artifacts */
-          labels?: string[];
-          /** @description Sort query, e.g. sort[contact]=asc, sortable: dependencyPurl, artifactName, contact */
-          sort?: string;
-        };
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_ComponentOccurrence"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/components/licenses": {
     parameters: {
       query?: never;
@@ -5177,60 +5121,6 @@ export interface paths {
           };
           content: {
             "application/json": components["schemas"]["controllers.licenseResponse"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/components/packages": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Search the packages of the labeled artifacts in an asset */
-    get: {
-      parameters: {
-        query?: {
-          /** @description Page number */
-          page?: number;
-          /** @description Page size */
-          pageSize?: number;
-          /** @description Search term */
-          search?: string;
-          /** @description Label texts, only artifacts which have all of them are searched, without labels all artifacts */
-          labels?: string[];
-          /** @description Sort query, e.g. sort[total]=desc, sortable: key, total */
-          sort?: string;
-        };
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_Group"];
           };
         };
       };
@@ -5704,116 +5594,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/dependency-vulns/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Search the dependency vulnerabilities of the labeled artifacts in an asset */
-    get: {
-      parameters: {
-        query?: {
-          /** @description Only the occurrences of this CVE */
-          cve?: string;
-          /** @description Page number */
-          page?: number;
-          /** @description Page size */
-          pageSize?: number;
-          /** @description CVE id or an alias of it */
-          search?: string;
-          /** @description Label texts, only artifacts which have all of them are searched, without labels all artifacts */
-          labels?: string[];
-          /** @description Sort query, e.g. sort[state]=asc, sortable: cveID, artifactName, contact, state */
-          sort?: string;
-        };
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_DependencyVulnInArtifact"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/dependency-vulns/cves/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Search the CVEs of the labeled artifacts in an asset */
-    get: {
-      parameters: {
-        query?: {
-          /** @description Page number */
-          page?: number;
-          /** @description Page size */
-          pageSize?: number;
-          /** @description CVE id or an alias of it */
-          search?: string;
-          /** @description Label texts, only artifacts which have all of them are searched, without labels all artifacts */
-          labels?: string[];
-          /** @description Sort query, e.g. sort[maxRisk]=desc, sortable: key, total, maxRisk, maxCvss */
-          sort?: string;
-        };
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_Group"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/devguard-secrets": {
     parameters: {
       query?: never;
@@ -6132,6 +5912,112 @@ export interface paths {
         };
       };
     };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/impact/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Search CVEs and packages in the labeled artifacts of an asset */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Page number */
+          page?: number;
+          /** @description Page size */
+          pageSize?: number;
+          /** @description CVE id, an alias of it or a package purl */
+          search?: string;
+          /** @description Label texts, only artifacts which have all of them are searched, without labels all artifacts */
+          labels?: string[];
+          /** @description Sort query, e.g. sort[maxRisk]=desc, sortable: key, maxRisk, maxCvss */
+          sort?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_Group"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/impact/occurrences/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the labeled artifacts of an asset in which a CVE or package occurs, grouped by artifact */
+    get: {
+      parameters: {
+        query: {
+          /** @description CVE id or package purl */
+          key: string;
+          /** @description Page number of the artifacts */
+          page?: number;
+          /** @description Artifacts per page */
+          pageSize?: number;
+          /** @description Label texts, only artifacts which have all of them are searched, without labels all artifacts */
+          labels?: string[];
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-github_com_l3montree-dev_devguard_dtos_GroupWithItems-dtos_ImpactOccurrence"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -20840,38 +20726,6 @@ export interface components {
     };
     /** @enum {integer} */
     "time.Duration":
-      | -9223372036854776000
-      | 9223372036854776000
-      | 1
-      | 1000
-      | 1000000
-      | 1000000000
-      | 60000000000
-      | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
-      | 1
-      | 1000
-      | 1000000
-      | 1000000000
-      | 60000000000
-      | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
-      | 1
-      | 1000
-      | 1000000
-      | 1000000000
-      | 60000000000
-      | 3600000000000
-      | -9223372036854776000
-      | 9223372036854776000
-      | 1
-      | 1000
-      | 1000000
-      | 1000000000
-      | 60000000000
-      | 3600000000000
       | -9223372036854776000
       | 9223372036854776000
       | 1
