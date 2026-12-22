@@ -55,6 +55,7 @@ const ImpactSearchResults: FunctionComponent<Props> = ({ mode, ...scope }) => {
             labelListUrl("/impact/occurrences/", {
               organization: scope.orgSlug,
               projectSlug: scope.projectSlug,
+              assetSlug: scope.assetSlug,
               labels: scope.labels,
               page,
               pageSize: 10,
