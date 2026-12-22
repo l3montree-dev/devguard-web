@@ -2489,7 +2489,10 @@ export interface paths {
     /** Get OSCAL system security plan */
     get: {
       parameters: {
-        query?: never;
+        query: {
+          /** @description Framework to export */
+          framework: string;
+        };
         header?: never;
         path: {
           /** @description Organization slug */
@@ -8341,7 +8344,10 @@ export interface paths {
     /** Get OSCAL system security plan */
     get: {
       parameters: {
-        query?: never;
+        query: {
+          /** @description Framework to export */
+          framework: string;
+        };
         header?: never;
         path: {
           /** @description Organization slug */
@@ -10394,7 +10400,13 @@ export interface paths {
       /** @description SBOM file */
       requestBody: {
         content: {
-          "application/x-www-form-urlencoded": Record<string, never>;
+          "multipart/form-data": {
+            /**
+             * Format: binary
+             * @description SBOM file
+             */
+            file: string;
+          };
         };
       };
       responses: {
@@ -10802,59 +10814,6 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/datasets/{dataset}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /**
-     * Delete an uploaded VEX document
-     * @description Deletes the rules of a VEX document uploaded to the asset. A document of an upstream URL is deleted with its external reference.
-     */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-          /** @description Asset slug */
-          assetSlug: string;
-          /** @description Dataset name */
-          dataset: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Uploaded VEX document not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
     options?: never;
     head?: never;
     patch?: never;
@@ -11389,6 +11348,52 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/sources": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the sources of the VEX rules of an asset
+     * @description Groups the rules of the asset by their source, an uploaded VEX document, an upstream URL or, for recommended rules, a dataset. Manual rules are left out.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.VEXRuleSource"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/test": {
     parameters: {
       query?: never;
@@ -11884,7 +11889,10 @@ export interface paths {
     /** Get OSCAL system security plan */
     get: {
       parameters: {
-        query?: never;
+        query: {
+          /** @description Framework to export */
+          framework: string;
+        };
         header?: never;
         path: {
           /** @description Organization slug */
@@ -13525,14 +13533,14 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/stats/label-statistics/known-exploited-vulns/cves/": {
+  "/organizations/{organization}/projects/{projectSlug}/stats/label-statistics/known-exploited-vulns/packages/": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** List the CVEs which are known to be exploited and open in the artifacts with the given labels in a project */
+    /** List the packages with open known exploited vulnerabilities in the artifacts with the given labels in a project */
     get: {
       parameters: {
         query: {
@@ -13544,8 +13552,6 @@ export interface paths {
           pageSize?: number;
           /** @description CVE id, package or artifact name */
           search?: string;
-          /** @description Sort query, e.g. sort[maxRisk]=desc, sortable: maxRisk, maxCvss */
-          sort?: string;
         };
         header?: never;
         path: {
@@ -13577,24 +13583,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/stats/label-statistics/known-exploited-vulns/cves/artifacts/": {
+  "/organizations/{organization}/projects/{projectSlug}/stats/label-statistics/known-exploited-vulns/packages/vulns/": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** List the open vulnerabilities of a known exploited CVE in the artifacts with the given labels in a project, grouped by artifact */
+    /** List the open known exploited vulnerabilities of a package in the artifacts with the given labels in a project, grouped by CVE */
     get: {
       parameters: {
         query: {
           /** @description Label texts, an artifact has to have all of them */
           labels: string[];
-          /** @description CVE id */
-          cve: string;
-          /** @description Page number of the artifacts */
+          /** @description Package purl without version */
+          package: string;
+          /** @description Page number of the CVEs */
           page?: number;
-          /** @description Artifacts per page */
+          /** @description CVEs per page */
           pageSize?: number;
           /** @description CVE id, package or artifact name */
           search?: string;
@@ -13646,7 +13652,7 @@ export interface paths {
           page?: number;
           /** @description Page size */
           pageSize?: number;
-          /** @description Package, malicious package id, artifact or repository name */
+          /** @description Package, malicious package id or repository name */
           search?: string;
         };
         header?: never;
@@ -13666,59 +13672,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_Group"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/projects/{projectSlug}/stats/label-statistics/malicious-packages/artifacts/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the components matching a malicious package in the artifacts with the given labels in a project, grouped by artifact */
-    get: {
-      parameters: {
-        query: {
-          /** @description Label texts, an artifact has to have all of them */
-          labels: string[];
-          /** @description Malicious package id */
-          maliciousPackage: string;
-          /** @description Page number of the artifacts */
-          page?: number;
-          /** @description Artifacts per page */
-          pageSize?: number;
-          /** @description Package, malicious package id, artifact or repository name */
-          search?: string;
-        };
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-          /** @description Project slug */
-          projectSlug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-github_com_l3montree-dev_devguard_dtos_GroupWithItems-dtos_MaliciousComponent"];
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_MaliciousPackageInOrg"];
           };
         };
       };
@@ -14067,14 +14021,14 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/stats/label-statistics/known-exploited-vulns/cves/": {
+  "/organizations/{organization}/stats/label-statistics/known-exploited-vulns/packages/": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** List the CVEs which are known to be exploited and open in the artifacts with the given labels in an organization */
+    /** List the packages with open known exploited vulnerabilities in the artifacts with the given labels in an organization */
     get: {
       parameters: {
         query: {
@@ -14086,8 +14040,6 @@ export interface paths {
           pageSize?: number;
           /** @description CVE id, package or artifact name */
           search?: string;
-          /** @description Sort query, e.g. sort[maxRisk]=desc, sortable: maxRisk, maxCvss */
-          sort?: string;
         };
         header?: never;
         path: {
@@ -14117,24 +14069,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/stats/label-statistics/known-exploited-vulns/cves/artifacts/": {
+  "/organizations/{organization}/stats/label-statistics/known-exploited-vulns/packages/vulns/": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** List the open vulnerabilities of a known exploited CVE in the artifacts with the given labels in an organization, grouped by artifact */
+    /** List the open known exploited vulnerabilities of a package in the artifacts with the given labels in an organization, grouped by CVE */
     get: {
       parameters: {
         query: {
           /** @description Label texts, an artifact has to have all of them */
           labels: string[];
-          /** @description CVE id */
-          cve: string;
-          /** @description Page number of the artifacts */
+          /** @description Package purl without version */
+          package: string;
+          /** @description Page number of the CVEs */
           page?: number;
-          /** @description Artifacts per page */
+          /** @description CVEs per page */
           pageSize?: number;
           /** @description CVE id, package or artifact name */
           search?: string;
@@ -14184,7 +14136,7 @@ export interface paths {
           page?: number;
           /** @description Page size */
           pageSize?: number;
-          /** @description Package, malicious package id, artifact or repository name */
+          /** @description Package, malicious package id or repository name */
           search?: string;
         };
         header?: never;
@@ -14202,57 +14154,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_Group"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/organizations/{organization}/stats/label-statistics/malicious-packages/artifacts/": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the components matching a malicious package in the artifacts with the given labels in an organization, grouped by artifact */
-    get: {
-      parameters: {
-        query: {
-          /** @description Label texts, an artifact has to have all of them */
-          labels: string[];
-          /** @description Malicious package id */
-          maliciousPackage: string;
-          /** @description Page number of the artifacts */
-          page?: number;
-          /** @description Artifacts per page */
-          pageSize?: number;
-          /** @description Package, malicious package id, artifact or repository name */
-          search?: string;
-        };
-        header?: never;
-        path: {
-          /** @description Organization slug */
-          organization: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-github_com_l3montree-dev_devguard_dtos_GroupWithItems-dtos_MaliciousComponent"];
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_MaliciousPackageInOrg"];
           };
         };
       };
@@ -16703,6 +16605,7 @@ export interface components {
       deactivationDate: string;
       /** @description New in 1.7 */
       destructionDate: string;
+      /** @description New in 1.7 */
       fingerprint: components["schemas"]["cyclonedx.Hash"];
       issuerName: string;
       notValidAfter: string;
@@ -17164,7 +17067,6 @@ export interface components {
       services: components["schemas"]["cyclonedx.Service"][];
       workflows: components["schemas"]["cyclonedx.Workflow"][];
     };
-    /** @description New in 1.7 */
     "cyclonedx.Hash": {
       alg: components["schemas"]["cyclonedx.HashAlgorithm"];
       content: string;
@@ -17484,6 +17386,7 @@ export interface components {
       distributionConstraints: components["schemas"]["cyclonedx.DistributionConstraints"];
       licenses: components["schemas"]["cyclonedx.LicenseChoice"][];
       lifecycles: components["schemas"]["cyclonedx.Lifecycle"][];
+      /** @description Deprecated: Use Component Manufacturer instead. */
       manufacture: components["schemas"]["cyclonedx.OrganizationalEntity"];
       manufacturer: components["schemas"]["cyclonedx.OrganizationalEntity"];
       properties: components["schemas"]["cyclonedx.Property"][];
@@ -17501,7 +17404,6 @@ export interface components {
       name: string;
       phone: string;
     };
-    /** @description Deprecated: Use Component Manufacturer instead. */
     "cyclonedx.OrganizationalEntity": {
       address: components["schemas"]["cyclonedx.PostalAddress"];
       "bom-ref": string;
@@ -17575,6 +17477,7 @@ export interface components {
       algorithmRef: string;
       creationDate: string;
       expirationDate: string;
+      /** @description New in 1.7 */
       fingerprint: components["schemas"]["cyclonedx.Hash"];
       format: string;
       id: string;
@@ -18410,6 +18313,7 @@ export interface components {
     };
     "dtos.CreateVEXRuleRequest": {
       celExpression: string;
+      /** @enum {unknown} */
       eventType: components["schemas"]["dtos.VulnEventType"];
       justification: string;
       mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
@@ -18433,7 +18337,6 @@ export interface components {
       waitCount: number;
       waitDuration: components["schemas"]["time.Duration"];
     };
-    /** @description specific additional information, not standardized */
     "dtos.DatabaseSpecifics": {
       /** @description array of cwe ids associated with this vulnerability */
       cwe_ids: string[];
@@ -18641,10 +18544,7 @@ export interface components {
       reason: string;
       url: string;
     };
-    /**
-     * @description only set for kind url
-     * @enum {string}
-     */
+    /** @enum {string} */
     "dtos.ExternalReferenceType": "cyclonedx" | "csaf" | "openvex" | "unknown";
     "dtos.ExternalSubprojectRequest": {
       artifact: string;
@@ -18791,7 +18691,6 @@ export interface components {
       userEmail: string;
     };
     "dtos.KnownExploitedVuln": {
-      artifactId: string;
       artifactName: string;
       assetName: string;
       assetSlug: string;
@@ -18869,17 +18768,6 @@ export interface components {
       justification: string;
       license: string;
     };
-    "dtos.MaliciousComponent": {
-      artifactId: string;
-      artifactName: string;
-      assetName: string;
-      assetSlug: string;
-      assetVersionName: string;
-      assetVersionSlug: string;
-      component: string;
-      maliciousPackageID: string;
-      projectSlug: string;
-    };
     "dtos.MaliciousPackage": {
       assetName: string;
       assetSlug: string;
@@ -18888,6 +18776,13 @@ export interface components {
       maliciousPackageID: string;
       orgSlug: string;
       projectSlug: string;
+    };
+    "dtos.MaliciousPackageInOrg": {
+      assetName: string;
+      assetVersionName: string;
+      component: string;
+      maliciousPackageID: string;
+      projectName: string;
     };
     /** @enum {string} */
     "dtos.MechanicalJustificationType":
@@ -18907,96 +18802,24 @@ export interface components {
       type: components["schemas"]["dtos.MemberType"];
     };
     /** @enum {string} */
-    "dtos.MemberType": "user" | "invitation" | "user" | "invitation";
+    "dtos.MemberType": "user" | "invitation";
     /** @enum {string} */
-    "dtos.ModifiedAttackComplexity":
-      "low" | "high" | "X" | "X" | "low" | "high" | "X" | "low" | "high";
+    "dtos.ModifiedAttackComplexity": "low" | "high" | "X";
     /** @enum {string} */
     "dtos.ModifiedAttackVector":
-      | "network"
-      | "adjacent"
-      | "local"
-      | "physical"
-      | "X"
-      | "X"
-      | "network"
-      | "adjacent"
-      | "local"
-      | "physical"
-      | "X"
-      | "network"
-      | "adjacent"
-      | "local"
-      | "physical";
+      "network" | "adjacent" | "local" | "physical" | "X";
     /** @enum {string} */
-    "dtos.ModifiedPrivilegesRequired":
-      | "none"
-      | "low"
-      | "high"
-      | "X"
-      | "X"
-      | "none"
-      | "low"
-      | "high"
-      | "X"
-      | "none"
-      | "low"
-      | "high";
+    "dtos.ModifiedPrivilegesRequired": "none" | "low" | "high" | "X";
     /** @enum {string} */
-    "dtos.ModifiedRequirementLevel":
-      | "X"
-      | "none"
-      | "low"
-      | "high"
-      | "X"
-      | "none"
-      | "low"
-      | "high"
-      | "X"
-      | "none"
-      | "low"
-      | "high"
-      | "X"
-      | "none"
-      | "low"
-      | "high"
-      | "X"
-      | "none"
-      | "low"
-      | "high"
-      | "X"
-      | "none"
-      | "low"
-      | "high"
-      | "X"
-      | "none"
-      | "low"
-      | "high";
+    "dtos.ModifiedRequirementLevel": "X" | "none" | "low" | "high";
     /** @enum {string} */
-    "dtos.ModifiedScope":
-      | "unchanged"
-      | "changed"
-      | "X"
-      | "X"
-      | "unchanged"
-      | "changed"
-      | "X"
-      | "unchanged"
-      | "changed";
+    "dtos.ModifiedScope": "unchanged" | "changed" | "X";
     /** @enum {string} */
-    "dtos.ModifiedUserInteraction":
-      | "X"
-      | "none"
-      | "required"
-      | "X"
-      | "none"
-      | "required"
-      | "X"
-      | "none"
-      | "required";
+    "dtos.ModifiedUserInteraction": "X" | "none" | "required";
     "dtos.OSV": {
       affected: components["schemas"]["dtos.Affected"][];
       aliases: string[];
+      /** @description specific additional information, not standardized */
       database_specific: components["schemas"]["dtos.DatabaseSpecifics"];
       details: string;
       id: string;
@@ -19187,7 +19010,6 @@ export interface components {
       artifactName: string;
       assetName: string;
       assetSlug: string;
-      assetVersionName: string;
       assetVersionSlug: string;
       lastSbomAt: string;
       projectSlug: string;
@@ -19258,6 +19080,7 @@ export interface components {
       id: string;
       isPublic: boolean;
       name: string;
+      /** @description recursive structure */
       parent: components["schemas"]["dtos.Project"];
       parentId: string;
       repositoryId: string;
@@ -19310,6 +19133,7 @@ export interface components {
       isPublic: boolean;
       members: components["schemas"]["dtos.User"][];
       name: string;
+      /** @description recursive structure */
       parent: components["schemas"]["dtos.Project"];
       parentId: string;
       repositoryId: string;
@@ -19415,28 +19239,7 @@ export interface components {
       riskAvgMedium: number;
     };
     /** @enum {string} */
-    "dtos.RequirementLevel":
-      | "low"
-      | "medium"
-      | "high"
-      | "low"
-      | "medium"
-      | "high"
-      | "low"
-      | "medium"
-      | "high"
-      | "low"
-      | "medium"
-      | "high"
-      | "low"
-      | "medium"
-      | "high"
-      | "low"
-      | "medium"
-      | "high"
-      | "low"
-      | "medium"
-      | "high";
+    "dtos.RequirementLevel": "low" | "medium" | "high";
     "dtos.RevokeByPrivateKeyRequest": {
       privkey: string;
     };
@@ -19614,6 +19417,7 @@ export interface components {
     };
     "dtos.TestVEXRulesRequest": {
       celExpression: string[];
+      /** @enum {unknown} */
       eventType: components["schemas"]["dtos.VulnEventType"];
     };
     "dtos.UpdateAssetRequest": {
@@ -19632,19 +19436,18 @@ export interface components {
       role: string;
     };
     "dtos.VEXDataset": {
-      appliedRuleCount: number;
       error: string;
       kind: components["schemas"]["dtos.VEXDatasetKind"];
       name: string;
       products: string[];
       ruleCount: number;
+      /** @description only set for kind url */
       type: components["schemas"]["dtos.ExternalReferenceType"];
       /** @description nil for an upstream URL that never yielded a rule */
       updatedAt: string;
     };
     /** @enum {string} */
-    "dtos.VEXDatasetKind":
-      "url" | "upload" | "instance" | "url" | "upload" | "instance";
+    "dtos.VEXDatasetKind": "url" | "upload" | "instance";
     "dtos.VEXRule": {
       /** @description Metrics */
       appliesToAmountOfDependencyVulns: number;
@@ -19668,6 +19471,12 @@ export interface components {
        *     more than a single vulnerability
        */
       type: string;
+      vexSource: string;
+    };
+    "dtos.VEXRuleSource": {
+      recommended: boolean;
+      ruleCount: number;
+      updatedAt: string;
       vexSource: string;
     };
     "dtos.VexRuleRecommendation": {
@@ -19737,15 +19546,7 @@ export interface components {
       | "detected"
       | "detectedInArtifact"
       | "fixedInArtifact"
-      | "rawRiskAssessmentUpdated"
-      | "accepted"
-      | "falsePositive"
-      | "reopened"
-      | "comment"
-      | "accepted"
-      | "falsePositive"
-      | "reopened"
-      | "comment";
+      | "rawRiskAssessmentUpdated";
     "dtos.VulnInPackage": {
       cveId: string;
       fixedVersion: string;
@@ -19990,6 +19791,10 @@ export interface components {
       source_cve: string;
       /** @description the official CVE-XXXX-...  the external CVE-ID relates to */
       target_cve: string;
+      /**
+       * @description TargetCVEData is populated by GORM nested preload. It is nil when the target
+       *     CVE does not exist in this database — no DB-level FK constraint is added.
+       */
       target_cve_data: components["schemas"]["github_com_l3montree-dev_devguard_database_models.CVE"];
     };
     "github_com_l3montree-dev_devguard_database_models.Component": {
@@ -20349,15 +20154,6 @@ export interface components {
       /** @description the number of children on the next level, what the group pages over */
       total: number;
     };
-    "github_com_l3montree-dev_devguard_dtos.GroupWithItems-dtos_MaliciousComponent": {
-      flags: string[];
-      items: components["schemas"]["dtos.MaliciousComponent"][];
-      key: string;
-      maxCvss: number;
-      maxRisk: number;
-      /** @description the number of children on the next level, what the group pages over */
-      total: number;
-    };
     "github_com_l3montree-dev_devguard_dtos.GroupWithItems-dtos_VEXRule": {
       flags: string[];
       items: components["schemas"]["dtos.VEXRule"][];
@@ -20430,6 +20226,12 @@ export interface components {
       pageSize: number;
       total: number;
     };
+    "github_com_l3montree-dev_devguard_shared.Paged-dtos_MaliciousPackageInOrg": {
+      data: components["schemas"]["dtos.MaliciousPackageInOrg"][];
+      page: number;
+      pageSize: number;
+      total: number;
+    };
     "github_com_l3montree-dev_devguard_shared.Paged-dtos_OutdatedArtifact": {
       data: components["schemas"]["dtos.OutdatedArtifact"][];
       page: number;
@@ -20480,12 +20282,6 @@ export interface components {
     };
     "github_com_l3montree-dev_devguard_shared.Paged-github_com_l3montree-dev_devguard_dtos_GroupWithItems-dtos_KnownExploitedVuln": {
       data: components["schemas"]["github_com_l3montree-dev_devguard_dtos.GroupWithItems-dtos_KnownExploitedVuln"][];
-      page: number;
-      pageSize: number;
-      total: number;
-    };
-    "github_com_l3montree-dev_devguard_shared.Paged-github_com_l3montree-dev_devguard_dtos_GroupWithItems-dtos_MaliciousComponent": {
-      data: components["schemas"]["github_com_l3montree-dev_devguard_dtos.GroupWithItems-dtos_MaliciousComponent"][];
       page: number;
       pageSize: number;
       total: number;
