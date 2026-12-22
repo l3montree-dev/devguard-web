@@ -11,6 +11,7 @@ export type KnownExploitedVuln =
 export type MaliciousComponent =
   components["schemas"]["dtos.MaliciousComponent"];
 export type OutdatedArtifact = components["schemas"]["dtos.OutdatedArtifact"];
+export type ImpactOccurrence = components["schemas"]["dtos.ImpactOccurrence"];
 type VulnSeverityDistribution =
   components["schemas"]["dtos.VulnSeverityDistribution"];
 type RemediationTimeAverages =
@@ -149,9 +150,9 @@ const refHref = (orgSlug: string, ref: RefLocation) =>
 
 export const artifactHref = (
   orgSlug: string,
-  artifact: RefLocation & { artifactName?: string | null },
+  artifact: RefLocation & { artifactName: string },
 ) =>
-  `${refHref(orgSlug, artifact)}?artifact=${encodeURIComponent(artifact.artifactName ?? "")}`;
+  `${refHref(orgSlug, artifact)}?artifact=${encodeURIComponent(artifact.artifactName)}`;
 
 export const artifactSearchHref = (
   orgSlug: string,
@@ -163,5 +164,6 @@ export const artifactSearchHref = (
 
 export const dependencyVulnHref = (
   orgSlug: string,
-  vuln: RefLocation & { id: string },
-) => `${refHref(orgSlug, vuln)}/dependency-risks/${vuln.id}`;
+  ref: RefLocation,
+  dependencyVulnId: string,
+) => `${refHref(orgSlug, ref)}/dependency-risks/${dependencyVulnId}`;

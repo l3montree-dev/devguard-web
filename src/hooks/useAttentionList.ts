@@ -9,10 +9,11 @@ export interface AttentionScope {
   orgSlug: string;
   projectSlug?: string;
   labels: string[];
+  search?: string;
 }
 
 export const useAttentionList = <T>(
-  { orgSlug, projectSlug, labels }: AttentionScope,
+  { orgSlug, projectSlug, labels, search }: AttentionScope,
   path: string,
   page = 1,
   sort: SearchSort | null = null,
@@ -21,6 +22,7 @@ export const useAttentionList = <T>(
     organization: orgSlug,
     projectSlug,
     labels,
+    search,
     page,
     pageSize: PAGE_SIZE,
     sort,

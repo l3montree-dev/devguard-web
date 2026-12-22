@@ -120,6 +120,7 @@ const LabelOverview: FunctionComponent<Props> = ({
         orgSlug={orgSlug}
         projectSlug={projectSlug}
         labels={filterLabels}
+        mode={mode}
       />
       {hasNoLabels ? (
         <OverviewEmptyState
