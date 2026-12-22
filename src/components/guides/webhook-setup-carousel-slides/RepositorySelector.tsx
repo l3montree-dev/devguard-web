@@ -15,7 +15,7 @@ import { useActiveProject } from "@/hooks/useActiveProject";
 import useRepositorySearch, { convertRepos } from "@/hooks/useRepositorySearch";
 import { patchAsset } from "@/services/assetService";
 import { useIntegrationRepositories } from "@/hooks/useIntegrationRepositories";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "@/lib/toast";
 import { useUpdateAsset } from "../../../context/AssetContext";
 import { useActiveOrg } from "../../../hooks/useActiveOrg";
@@ -82,7 +82,23 @@ export default function RepositorySelector({
   const {
     repositories: fetchedRepositories,
     isLoading: isLoadingRepositories,
+    mutate: mutateRepositories,
   } = useIntegrationRepositories(activeOrg.slug);
+
+  const isFirstRender = useRef(true);
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    mutateRepositories();
+  }, [
+    activeOrg.gitLabIntegrations,
+    activeOrg.githubAppInstallations,
+    activeOrg.jiraIntegrations,
+    activeOrg.redmineIntegrations,
+    mutateRepositories,
+  ]);
 
   const repositories = useMemo(
     () => convertRepos(fetchedRepositories),
