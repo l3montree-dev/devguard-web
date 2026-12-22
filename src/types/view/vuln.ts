@@ -40,8 +40,3 @@ export enum UserRole {
 
   Unknown = "unknown",
 }
-
-export interface AverageFixingTime {
-  averageFixingTimeSeconds: number;
-  averageFixingTimeSecondsByCvss: number;
-}

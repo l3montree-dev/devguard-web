@@ -10,6 +10,7 @@ import type { FunctionComponent } from "react";
 interface Props {
   orgSlug: string;
   projectSlug?: string;
+  assetSlug?: string;
   labels: string[];
   mode: "risk" | "cvss";
   now: number;
@@ -19,6 +20,7 @@ interface Props {
 const LabelStatisticsSection: FunctionComponent<Props> = ({
   orgSlug,
   projectSlug,
+  assetSlug,
   labels,
   mode,
   now,
@@ -29,7 +31,7 @@ const LabelStatisticsSection: FunctionComponent<Props> = ({
     data: statistics,
     isLoading,
     error,
-  } = useLabelStatistics(orgSlug, projectSlug, labels, start, end);
+  } = useLabelStatistics(orgSlug, projectSlug, assetSlug, labels, start, end);
 
   if (error) {
     return (
@@ -51,6 +53,7 @@ const LabelStatisticsSection: FunctionComponent<Props> = ({
     <LabelDashboard
       orgSlug={orgSlug}
       projectSlug={projectSlug}
+      assetSlug={assetSlug}
       labels={labels}
       statistics={statistics}
       mode={mode}

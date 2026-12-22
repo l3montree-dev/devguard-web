@@ -21,10 +21,12 @@ import {
 import {
   ArrowPathIcon,
   ArrowRightStartOnRectangleIcon,
+  BookOpenIcon,
   ChatBubbleOvalLeftEllipsisIcon,
   CheckIcon,
   ChevronDownIcon,
   EllipsisVerticalIcon,
+  InformationCircleIcon,
   MagnifyingGlassIcon,
   SpeakerXMarkIcon,
   StopIcon,
@@ -63,6 +65,7 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import FormatDate from "./FormatDate";
+import VexRuleMatcher from "../vex-rules/VexRuleMatcher";
 
 export function EventTypeIcon({
   eventType,
@@ -199,6 +202,8 @@ const RiskFeedItem = ({
   const artifacts = useArtifacts();
 
   const msg = event.justification;
+  // synced upstream "affected" statements: no state change, only extra context
+  const isEnrichment = event.createdByVexRule && event.type === "comment";
 
   return (
     <li
@@ -221,19 +226,31 @@ const RiskFeedItem = ({
       {!inGroup && (
         <div
           className={classNames(
-            event.createdByVexRule
-              ? "bg-secondary text-secondary-foreground"
-              : evTypeBackground[event.type],
+            isEnrichment
+              ? "bg-info text-info-foreground"
+              : event.createdByVexRule
+                ? "bg-secondary text-secondary-foreground"
+                : evTypeBackground[event.type],
             "h-7 w-7 rounded-full border-2 flex flex-row items-center z-10 justify-center border-background p-1",
           )}
         >
-          <EventTypeIcon eventType={event.type} />
+          {isEnrichment ? (
+            <InformationCircleIcon className="h-4 w-4" />
+          ) : (
+            <EventTypeIcon eventType={event.type} />
+          )}
         </div>
       )}
       <div className={classNames("w-full")}>
         <div className="flex w-full flex-col">
           <div className="flex flex-row items-start gap-2">
-            {event.createdByVexRule ? (
+            {isEnrichment ? (
+              <Avatar>
+                <AvatarFallback className="bg-info-muted">
+                  <BookOpenIcon className="w-5 h-5 text-info-muted-foreground" />
+                </AvatarFallback>
+              </Avatar>
+            ) : event.createdByVexRule ? (
               <Avatar>
                 <AvatarFallback className="bg-secondary">
                   <GitPullRequestCreateArrowIcon className="w-5 h-5 text-muted-foreground" />
@@ -268,11 +285,10 @@ const RiskFeedItem = ({
             )}
             <div className="w-full overflow-hidden rounded border">
               <div className="w-full">
-                <p className="w-full bg-card px-2 py-2 pr-20 font-medium">
-                  {event.createdByVexRule
-                    ? "VEX Rule"
-                    : findUser(event.userId, org, currentUser).displayName}{" "}
-                  {eventTypeMessages(event, vulnerabilityName, artifacts)}
+                <p className="w-full bg-card px-2 py-2 pr-20 font-semibold">
+                  {isEnrichment
+                    ? `Vulnerability enriched by ${event.vexRule?.vexSource || "a VEX statement"}`
+                    : `${event.createdByVexRule ? "VEX Rule" : findUser(event.userId, org, currentUser).displayName} ${eventTypeMessages(event, vulnerabilityName, artifacts)}`}
                   {event.mechanicalJustification &&
                     "- " +
                       removeUnderscores(
@@ -281,26 +297,54 @@ const RiskFeedItem = ({
                 </p>
               </div>
 
-              {Boolean(msg) && (
-                <div className="mdx-editor-content p-2 pt-3 bg-card/40">
-                  <Markdown
-                    rehypePlugins={[
-                      [rehypeExternalLinks, { target: "_blank" }],
-                    ]}
-                    remarkPlugins={[remarkGfm]}
-                  >
-                    {msg}
-                  </Markdown>
+              {(Boolean(msg) || isEnrichment) && (
+                <div className="mdx-editor-content p-2 pt-0 border-t text-sm bg-card">
+                  {Boolean(msg) && (
+                    <Markdown
+                      rehypePlugins={[
+                        [rehypeExternalLinks, { target: "_blank" }],
+                      ]}
+                      remarkPlugins={[remarkGfm]}
+                    >
+                      {msg}
+                    </Markdown>
+                  )}
+                  {isEnrichment && (
+                    <div className="mt-3 flex items-start gap-2 rounded-md border border-info/40 bg-info-muted/20 px-3 py-2 text-sm text-info-muted-foreground">
+                      <InformationCircleIcon
+                        aria-hidden="true"
+                        className="mt-0.5 h-4 w-4 shrink-0"
+                      />
+                      <div className="flex min-w-0 flex-col gap-2">
+                        <span>
+                          <span className="font-bold">
+                            Vulnerability enrichment.
+                          </span>{" "}
+                          This information comes from an upstream VEX statement
+                          marking the vulnerability as affected. It adds context
+                          but does not change its state.
+                        </span>
+                        {event.vexRule?.celExpression && (
+                          <div className="flex flex-row items-center gap-2">
+                            <span className="shrink-0">Applies to</span>
+                            <VexRuleMatcher
+                              celExpression={event.vexRule.celExpression}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
                   {event.userAgent === "devguard-mcp-server" && (
-                    <div className="mt-3 flex items-start gap-2 rounded-md border border-warning-border bg-warning-muted px-3 py-2 text-xs text-warning">
+                    <div className="mt-3 flex items-start gap-2 rounded-md border border-warning-border bg-warning-muted px-3 py-2 text-sm text-warning">
                       <span aria-hidden="true" className="mt-0.5 shrink-0">
                         ⚠️
                       </span>
                       <span>
                         <span className="sr-only">Warning: </span>
-                        <strong>
+                        <span className="font-bold">
                           AI-applied action! Review carefully.
-                        </strong>{" "}
+                        </span>{" "}
                         This action was applied by an AI agent. Verify that it
                         is accurate and suitable for your specific context. AI
                         output can contain errors or incomplete information.

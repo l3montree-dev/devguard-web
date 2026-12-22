@@ -135,7 +135,7 @@ export class VulnFlow {
     await playgroundEditor.pressSequentially(celExpression);
 
     await this.page
-      .getByRole("button", { name: "Create rule from this expression" })
+      .getByRole("button", { name: "Create a VEX rule" })
       .click({ timeout: 20_000 });
 
     const dialog = this.page.getByRole("dialog");

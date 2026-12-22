@@ -22,6 +22,7 @@ interface Props extends AttentionScope {
 const MaliciousPackageRows: FunctionComponent<Props> = ({
   orgSlug,
   projectSlug,
+  assetSlug,
   labels,
   maliciousPackages,
   columnCount,
@@ -33,6 +34,7 @@ const MaliciousPackageRows: FunctionComponent<Props> = ({
       labelListUrl("/stats/label-statistics/malicious-packages/artifacts/", {
         organization: orgSlug,
         projectSlug,
+        assetSlug,
         labels,
         page,
         pageSize: 10,

@@ -41,10 +41,11 @@ import type { MenuItem } from "@/types/view/navigation";
 
 interface Props {
   Title: ReactNode;
+  Status?: ReactNode;
   menu: Array<MenuItem> | null;
   z: number;
 }
-export default function DynamicHeader({ Title, menu, z }: Props) {
+export default function DynamicHeader({ Title, Status, menu, z }: Props) {
   const activeOrg = useActiveOrg();
   const pathname = usePathname();
   const params = useDecodedParams();
@@ -73,7 +74,10 @@ export default function DynamicHeader({ Title, menu, z }: Props) {
               {Title}
             </h1>
 
-            <UserNav />
+            <div className="flex flex-row items-center gap-3">
+              {Status}
+              <UserNav />
+            </div>
           </div>
         </div>
         {menu && (

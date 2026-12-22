@@ -12,6 +12,7 @@ import ImpactSearchResults from "./ImpactSearchResults";
 interface Props {
   orgSlug: string;
   projectSlug?: string;
+  assetSlug?: string;
   labels: string[];
   mode: ViewMode;
 }

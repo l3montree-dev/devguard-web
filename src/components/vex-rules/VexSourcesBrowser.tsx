@@ -31,12 +31,7 @@ import {
   type VexRuleRecommendation,
   type VexSourceType,
 } from "@/types/view/vexRules";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader } from "@/components/ui/dialog";
 import AddVexRuleDialog from "./AddVexRuleDialog";
 import VexConfidenceHeader from "./VexConfidenceHeader";
 import VexRuleRecommendationCard, {
@@ -49,6 +44,7 @@ import { FileUp, Link2, Loader2, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { FunctionComponent } from "react";
 import {
+  RecommendedByDialogTitle,
   VexConfidenceBadge,
   VexDatasetLegal,
   datasetLook,
@@ -399,11 +395,14 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
       >
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>
-              {openRule && selection
-                ? recommendedBy(asRecommendation(openRule, selection))
-                : "VEX rule"}
-            </DialogTitle>
+            <RecommendedByDialogTitle
+              title={
+                openRule && selection
+                  ? recommendedBy(asRecommendation(openRule, selection))
+                  : "VEX rule"
+              }
+              source={selection}
+            />
           </DialogHeader>
           {openRule && selection && (
             <VexRuleRecommendationCard

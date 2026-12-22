@@ -2,26 +2,36 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import CustomPagination from "@/components/common/CustomPagination";
-import Purl from "@/components/common/Purl";
 import CVERainbowBadge from "@/components/CVERainbowBadge";
+import GroupRows, { countLabel } from "@/components/package-table/GroupRows";
+import LeafRow from "@/components/package-table/LeafRow";
+import PackageRow from "@/components/package-table/PackageRow";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useLabelList } from "@/hooks/useLabelStatistics";
-import { classNames, purlWithVersion } from "@/utils/common";
+import { labelListUrl, useLabelList } from "@/hooks/useLabelStatistics";
+import type { Group, GroupWithItems } from "@/types/view/group";
+import { purlWithVersion } from "@/utils/common";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type FunctionComponent } from "react";
 import {
   artifactHref,
   assetHref,
+  refHref,
   severityCounts,
   type ArtifactStatistics,
 } from "@/utils/labelStatistics";
+import PurlLinkCell from "./PurlLinkCell";
 
+// assets are keyed by projectSlug/assetSlug
+const assetLocation = (key: string) => {
+  const [projectSlug, assetSlug] = key.split("/");
+  return { projectSlug, assetSlug };
+};
+
+const ASSET_VERSIONS_PATH = "/stats/label-statistics/artifacts/asset-versions/";
 const PAGE_SIZE = 20;
 const COLUMNS = [
   { header: "Artifact", width: "w-auto" },
-  { header: "Repository", width: "w-[200px]" },
   { header: "Open", width: "w-[160px]" },
   { header: "Known exploited", width: "w-[160px]" },
   { header: "Fixable", width: "w-[110px]" },
@@ -31,6 +41,7 @@ const COLUMNS = [
 interface Props {
   orgSlug: string;
   projectSlug?: string;
+  assetSlug?: string;
   labels: string[];
   mode: "risk" | "cvss";
 }
@@ -38,20 +49,47 @@ interface Props {
 const ArtifactTable: FunctionComponent<Props> = ({
   orgSlug,
   projectSlug,
+  assetSlug,
   labels,
   mode,
 }) => {
-  const router = useRouter();
   const [page, setPage] = useState(1);
-  const { data, error } = useLabelList<ArtifactStatistics>(
-    "/stats/label-statistics/artifacts/",
+  const scope = { organization: orgSlug, projectSlug, assetSlug, labels };
+  // an asset scope has a single asset, its asset versions are listed directly
+  const assetPath = assetSlug && `${projectSlug}/${assetSlug}`;
+  const { data, error } = useLabelList<Group>(
+    assetPath ? ASSET_VERSIONS_PATH : "/stats/label-statistics/artifacts/",
     {
-      organization: orgSlug,
-      projectSlug,
-      labels,
+      ...scope,
       page,
       pageSize: PAGE_SIZE,
+      query: assetPath ? { asset: assetPath } : undefined,
     },
+  );
+
+  const artifactCells = (artifact: ArtifactStatistics) => (
+    <>
+      <PurlLinkCell
+        href={artifactHref(orgSlug, artifact)}
+        purl={purlWithVersion(artifact.artifactName, artifact.assetVersionName)}
+      />
+      <td className="py-3 px-4">
+        <CVERainbowBadge
+          {...severityCounts(artifact.openVulnDistribution, mode)}
+        />
+      </td>
+      {[
+        artifact.knownExploitedVulns,
+        artifact.fixable,
+        artifact.quickFixable,
+      ].map((count, column) => (
+        <td key={column} className="py-3 px-4">
+          <Badge variant="outline" className="w-fit">
+            {count}
+          </Badge>
+        </td>
+      ))}
+    </>
   );
 
   if (error) {
@@ -81,70 +119,80 @@ const ArtifactTable: FunctionComponent<Props> = ({
             </tr>
           </thead>
           <tbody className="text-sm text-foreground">
-            {!data
-              ? Array.from(Array(5).keys()).map((el) => (
-                  <tr key={el} className="border-b last:border-0">
-                    <td className="p-4" colSpan={COLUMNS.length}>
-                      <Skeleton className="w-full h-[40px]" />
-                    </td>
-                  </tr>
-                ))
-              : data.data.map((artifact, index) => {
-                  const href = artifactHref(orgSlug, artifact);
-                  return (
-                    <tr
-                      key={href}
-                      className={classNames(
-                        "cursor-pointer hover:bg-muted/50 border-b last:border-0",
-                        index % 2 !== 0 && "bg-card/50",
-                      )}
-                      onClick={() => router.push(href)}
+            {!data ? (
+              Array.from(Array(5).keys()).map((el) => (
+                <tr key={el} className="border-b last:border-0">
+                  <td className="p-4" colSpan={COLUMNS.length}>
+                    <Skeleton className="w-full h-[40px]" />
+                  </td>
+                </tr>
+              ))
+            ) : assetPath ? (
+              (data.data as GroupWithItems<ArtifactStatistics>[]).map(
+                (ref, index) => (
+                  <PackageRow
+                    key={ref.key}
+                    packageName={ref.key}
+                    index={index}
+                    colSpan={COLUMNS.length}
+                    name={
+                      <Link
+                        href={refHref(orgSlug, ref.items[0])}
+                        onClick={(e) => e.stopPropagation()}
+                        className="font-medium !text-foreground hover:underline"
+                      >
+                        {ref.items[0].assetVersionName}
+                      </Link>
+                    }
+                    badges={
+                      <Badge variant="outline">
+                        {countLabel(["artifact", "artifacts"], ref.total)}
+                      </Badge>
+                    }
+                  >
+                    {ref.items.map((artifact) => (
+                      <LeafRow key={artifactHref(orgSlug, artifact)} shallow>
+                        {artifactCells(artifact)}
+                      </LeafRow>
+                    ))}
+                  </PackageRow>
+                ),
+              )
+            ) : (
+              <GroupRows<ArtifactStatistics>
+                groups={data.data}
+                columnCount={COLUMNS.length}
+                childrenUrl={(asset, childPage) =>
+                  labelListUrl(ASSET_VERSIONS_PATH, {
+                    ...scope,
+                    page: childPage,
+                    pageSize: 10,
+                    query: { asset },
+                  })
+                }
+                countLabel={["ref", "refs"]}
+                renderGroup={(asset) => ({
+                  name: (
+                    <Link
+                      href={assetHref(orgSlug, assetLocation(asset.key))}
+                      onClick={(e) => e.stopPropagation()}
+                      className="font-medium !text-foreground hover:underline"
                     >
-                      <td className="py-3 px-4">
-                        <div className="flex min-w-0">
-                          <Purl
-                            purl={purlWithVersion(
-                              artifact.artifactName,
-                              artifact.assetVersionName,
-                            )}
-                          />
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 truncate">
-                        <Link
-                          href={assetHref(orgSlug, artifact)}
-                          onClick={(e) => e.stopPropagation()}
-                          className="!text-foreground hover:underline"
-                        >
-                          {artifact.assetName}
-                        </Link>
-                      </td>
-                      <td className="py-3 px-4">
-                        <CVERainbowBadge
-                          {...severityCounts(
-                            artifact.openVulnDistribution,
-                            mode,
-                          )}
-                        />
-                      </td>
-                      <td className="py-3 px-4">
-                        <Badge variant="outline" className="w-fit">
-                          {artifact.knownExploitedVulns}
-                        </Badge>
-                      </td>
-                      <td className="py-3 px-4">
-                        <Badge variant="outline" className="w-fit">
-                          {artifact.fixable}
-                        </Badge>
-                      </td>
-                      <td className="py-3 px-4">
-                        <Badge variant="outline" className="w-fit">
-                          {artifact.quickFixable}
-                        </Badge>
-                      </td>
-                    </tr>
-                  );
+                      {asset.key}
+                    </Link>
+                  ),
                 })}
+                subgroup={{
+                  countLabel: ["artifact", "artifacts"],
+                  render: ({ items: [artifact] }) => ({
+                    name: artifact.assetVersionName,
+                    href: refHref(orgSlug, artifact),
+                  }),
+                }}
+                renderItem={artifactCells}
+                itemKey={(artifact) => artifactHref(orgSlug, artifact)}
+              />
+            )}
           </tbody>
         </table>
       </div>

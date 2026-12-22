@@ -1,8 +1,9 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
+import Alert from "@/components/common/Alert";
 import ListItem from "@/components/common/ListItem";
-import { AsyncButton, Button, buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { innerCardClassName, type Surface } from "@/lib/surface";
 import {
@@ -150,7 +151,7 @@ export default function ProviderSetup({
       </p>
       {activeOrg.githubAppInstallations?.map((installation) => (
         <ListItem
-          className={innerCardClassName(variant)}
+          className={cn("mb-4", innerCardClassName(variant))}
           key={installation.installationId}
           Title={
             <>
@@ -201,12 +202,14 @@ export default function ProviderSetup({
             "DevGuard uses an Access-Token to access your repositories and interact with your code."
           }
           Button={
-            <AsyncButton
-              variant={"destructiveOutline"}
-              onClick={() => handleDelete(integration.id)}
+            <Alert
+              title="Delete integration"
+              description="Are you sure you want to delete this integration? This cannot be undone."
+              confirmLabel="Delete"
+              onConfirm={() => handleDelete(integration.id)}
             >
-              Delete
-            </AsyncButton>
+              <Button variant="destructiveOutline">Delete</Button>
+            </Alert>
           }
         />
       ))}
@@ -230,12 +233,14 @@ export default function ProviderSetup({
             "DevGuard uses an Access-Token to access your Jira projects and interact with your issues."
           }
           Button={
-            <AsyncButton
-              variant={"destructiveOutline"}
-              onClick={() => handleDeleteJira(integration.id)}
+            <Alert
+              title="Delete integration"
+              description="Are you sure you want to delete this integration? This cannot be undone."
+              confirmLabel="Delete"
+              onConfirm={() => handleDeleteJira(integration.id)}
             >
-              Delete
-            </AsyncButton>
+              <Button variant="destructiveOutline">Delete</Button>
+            </Alert>
           }
         />
       ))}
@@ -259,12 +264,14 @@ export default function ProviderSetup({
             "DevGuard uses an API access key to access your Redmine projects and interact with your issues."
           }
           Button={
-            <AsyncButton
-              variant={"destructiveOutline"}
-              onClick={() => handleDeleteRedmine(integration.id)}
+            <Alert
+              title="Delete integration"
+              description="Are you sure you want to delete this integration? This cannot be undone."
+              confirmLabel="Delete"
+              onConfirm={() => handleDeleteRedmine(integration.id)}
             >
-              Delete
-            </AsyncButton>
+              <Button variant="destructiveOutline">Delete</Button>
+            </Alert>
           }
         />
       ))}

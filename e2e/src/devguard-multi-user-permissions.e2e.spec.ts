@@ -78,7 +78,7 @@ test.describe("DevGuard multi-user: test flows", () => {
       `${withoutPrefix}/${orgName}/projects/${projectName}/assets/${assetName}`,
     );
     await page2
-      .getByTestId("download-pdf-report")
+      .getByRole("heading", { name: "Repository Overview" })
       .waitFor({ state: "visible", timeout: 15_000 });
   });
 });

@@ -536,8 +536,10 @@ export const AssetFormVulnsManagement: FunctionComponent<Props> = ({
                             min={0}
                             max={1}
                             step={0.05}
+                            showBadge={true}
                             value={[field.value]}
                             onValueChange={([value]) => field.onChange(value)}
+                            className="mt-10"
                           />
                         </FormControl>
                         <FormDescription>

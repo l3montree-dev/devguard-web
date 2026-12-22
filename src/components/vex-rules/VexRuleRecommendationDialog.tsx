@@ -1,17 +1,13 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader } from "@/components/ui/dialog";
 import type { VexRuleRecommendation } from "@/types/view/vexRules";
 import type { FunctionComponent } from "react";
 import VexRuleRecommendationCard, {
   recommendedBy,
 } from "./VexRuleRecommendationCard";
+import { RecommendedByDialogTitle } from "./VexDatasetBadge";
 
 interface Props {
   recommendation?: VexRuleRecommendation;
@@ -30,9 +26,10 @@ const VexRuleRecommendationDialog: FunctionComponent<Props> = ({
   >
     <DialogContent className="max-w-2xl">
       <DialogHeader>
-        <DialogTitle>
-          {recommendation ? recommendedBy(recommendation) : "VEX rule"}
-        </DialogTitle>
+        <RecommendedByDialogTitle
+          title={recommendation ? recommendedBy(recommendation) : "VEX rule"}
+          source={recommendation?.source}
+        />
       </DialogHeader>
       {recommendation && (
         <VexRuleRecommendationCard
