@@ -5,7 +5,7 @@
 
 import CelCodeBlock from "@/components/common/CelCodeBlock";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import Section from "@/components/common/Section";
 import { FlaskConical } from "lucide-react";
 import { useState, type FunctionComponent } from "react";
 import VexRuleMatchStatus from "./VexRuleMatchStatus";
@@ -61,57 +61,61 @@ const CelPlayground: FunctionComponent<CelPlaygroundProps> = ({
     !status.testingError;
 
   return (
-    <Card>
-      <CardContent className="p-4">
-        <div className="mb-3 flex flex-row flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-row items-center gap-2">
-            <FlaskConical className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-semibold">Expression playground</span>
-          </div>
-          <div className="flex flex-row flex-wrap items-center gap-1">
-            {EXAMPLES.map((example) => (
-              <Button
-                key={example.label}
-                variant="ghost"
-                size="sm"
-                className="h-7 text-xs text-muted-foreground"
-                onClick={() => setCelExpression(example.expression)}
-              >
-                {example.label}
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        <p className="mb-3 text-sm text-muted-foreground">
+    <Section
+      forceVertical
+      className="mb-6"
+      title="Expression playground"
+      Icon={<FlaskConical className="h-4 w-4 text-muted-foreground" />}
+      description={
+        <>
           Try a CEL expression against this repository&apos;s vulnerabilities
           before you commit to a rule. The variable <code>vuln</code> (with
           fields such as <code>cveId</code>, <code>componentPurl</code> and{" "}
           <code>vulnerabilityPath</code>) and the helper{" "}
           <code>matchesPattern(vuln, pattern)</code> are available.
-        </p>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-medium">Start from an example</span>
+        <div className="flex flex-row flex-wrap gap-2">
+          {EXAMPLES.map((example) => (
+            <Button
+              key={example.label}
+              type="button"
+              variant={
+                celExpression === example.expression ? "secondary" : "outline"
+              }
+              size="sm"
+              className="h-7 text-xs"
+              onClick={() => setCelExpression(example.expression)}
+            >
+              {example.label}
+            </Button>
+          ))}
+        </div>
+      </div>
 
+      <div className="flex flex-col gap-1.5">
         <CelCodeBlock
           value={celExpression}
           onChange={setCelExpression}
           height={80}
           placeholder={`// pick an example above, or write your own\n// vuln.cveId == "CVE-2021-1234"`}
         />
+        <VexRuleMatchStatus scope="open" status={status} />
+      </div>
 
-        <div className="mt-2 flex flex-row flex-wrap items-center gap-2">
-          <VexRuleMatchStatus scope="open" status={status} />
-          <Button
-            size="sm"
-            variant="default"
-            className="ml-auto mt-2"
-            disabled={!canCreate}
-            onClick={() => onCreateRule(celExpression)}
-          >
-            Create rule from this expression
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+      <div className="flex flex-row justify-end">
+        <Button
+          variant="default"
+          disabled={!canCreate}
+          onClick={() => onCreateRule(celExpression)}
+        >
+          Create rule from this expression
+        </Button>
+      </div>
+    </Section>
   );
 };
 

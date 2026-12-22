@@ -286,6 +286,10 @@ const VexRulesPage: FunctionComponent = () => {
         </div>
       </Section>
 
+      <AuthGuard require="member">
+        <CelPlayground scope={scope} onCreateRule={openCreateDialog} />
+      </AuthGuard>
+
       <Section forceVertical className="mb-6">
         <Tabs value={activeTab}>
           <TabsList>
@@ -334,11 +338,6 @@ const VexRulesPage: FunctionComponent = () => {
           </TabsList>
 
           <TabsContent value="rules" className="mt-4">
-            <AuthGuard require="member">
-              <div className="mb-6">
-                <CelPlayground scope={scope} onCreateRule={openCreateDialog} />
-              </div>
-            </AuthGuard>
             <div className="mb-4 flex flex-row items-start gap-2">
               <Filter
                 options={filterOptions}
