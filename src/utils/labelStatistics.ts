@@ -123,7 +123,7 @@ export const assetHref = (
   asset: Pick<RefLocation, "projectSlug" | "assetSlug">,
 ) => `/${orgSlug}/projects/${asset.projectSlug}/assets/${asset.assetSlug}`;
 
-const refHref = (orgSlug: string, ref: RefLocation) =>
+export const refHref = (orgSlug: string, ref: RefLocation) =>
   `${assetHref(orgSlug, ref)}/refs/${ref.assetVersionSlug}`;
 
 export const artifactHref = (

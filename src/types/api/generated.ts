@@ -10618,7 +10618,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List the artifacts with the given labels in an asset and their open vulnerabilities */
+    /** List the assets of the artifacts with the given labels in an asset */
     get: {
       parameters: {
         query: {
@@ -10628,7 +10628,7 @@ export interface paths {
           page?: number;
           /** @description Page size */
           pageSize?: number;
-          /** @description Artifact or repository name */
+          /** @description Artifact, asset version or repository name */
           search?: string;
         };
         header?: never;
@@ -10650,7 +10650,61 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_ArtifactStatistics"];
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_Group"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/stats/label-statistics/artifacts/asset-versions/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the artifacts with the given labels of an asset and their open vulnerabilities, grouped by asset version */
+    get: {
+      parameters: {
+        query: {
+          /** @description Label texts, an artifact has to have all of them */
+          labels: string[];
+          /** @description Asset path, projectSlug/assetSlug */
+          asset: string;
+          /** @description Page number of the asset versions */
+          page?: number;
+          /** @description Asset versions per page */
+          pageSize?: number;
+          /** @description Artifact, asset version or repository name */
+          search?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-github_com_l3montree-dev_devguard_dtos_GroupWithItems-dtos_ArtifactStatistics"];
           };
         };
       };
@@ -13841,7 +13895,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List the artifacts with the given labels in a project and their open vulnerabilities */
+    /** List the assets of the artifacts with the given labels in a project */
     get: {
       parameters: {
         query: {
@@ -13851,7 +13905,7 @@ export interface paths {
           page?: number;
           /** @description Page size */
           pageSize?: number;
-          /** @description Artifact or repository name */
+          /** @description Artifact, asset version or repository name */
           search?: string;
         };
         header?: never;
@@ -13871,7 +13925,59 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_ArtifactStatistics"];
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_Group"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/stats/label-statistics/artifacts/asset-versions/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the artifacts with the given labels of an asset in a project and their open vulnerabilities, grouped by asset version */
+    get: {
+      parameters: {
+        query: {
+          /** @description Label texts, an artifact has to have all of them */
+          labels: string[];
+          /** @description Asset path, projectSlug/assetSlug */
+          asset: string;
+          /** @description Page number of the asset versions */
+          page?: number;
+          /** @description Asset versions per page */
+          pageSize?: number;
+          /** @description Artifact, asset version or repository name */
+          search?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-github_com_l3montree-dev_devguard_dtos_GroupWithItems-dtos_ArtifactStatistics"];
           };
         };
       };
@@ -14385,7 +14491,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List the artifacts with the given labels in an organization and their open vulnerabilities */
+    /** List the assets of the artifacts with the given labels in an organization */
     get: {
       parameters: {
         query: {
@@ -14395,7 +14501,7 @@ export interface paths {
           page?: number;
           /** @description Page size */
           pageSize?: number;
-          /** @description Artifact or repository name */
+          /** @description Artifact, asset version or repository name */
           search?: string;
         };
         header?: never;
@@ -14413,7 +14519,57 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_ArtifactStatistics"];
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_Group"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/stats/label-statistics/artifacts/asset-versions/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the artifacts with the given labels of an asset in an organization and their open vulnerabilities, grouped by asset version */
+    get: {
+      parameters: {
+        query: {
+          /** @description Label texts, an artifact has to have all of them */
+          labels: string[];
+          /** @description Asset path, projectSlug/assetSlug */
+          asset: string;
+          /** @description Page number of the asset versions */
+          page?: number;
+          /** @description Asset versions per page */
+          pageSize?: number;
+          /** @description Artifact, asset version or repository name */
+          search?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-github_com_l3montree-dev_devguard_dtos_GroupWithItems-dtos_ArtifactStatistics"];
           };
         };
       };
@@ -20585,6 +20741,15 @@ export interface components {
     "github_com_l3montree-dev_devguard_database_types.JSONB": {
       [key: string]: unknown;
     };
+    "github_com_l3montree-dev_devguard_dtos.GroupWithItems-dtos_ArtifactStatistics": {
+      flags: string[];
+      items: components["schemas"]["dtos.ArtifactStatistics"][];
+      key: string;
+      maxCvss: number;
+      maxRisk: number;
+      /** @description the number of children on the next level, what the group pages over */
+      total: number;
+    };
     "github_com_l3montree-dev_devguard_dtos.GroupWithItems-dtos_DatasetVEXRule": {
       flags: string[];
       items: components["schemas"]["dtos.DatasetVEXRule"][];
@@ -20646,12 +20811,6 @@ export interface components {
       maxCvss: number;
       maxRisk: number;
       /** @description the number of children on the next level, what the group pages over */
-      total: number;
-    };
-    "github_com_l3montree-dev_devguard_shared.Paged-dtos_ArtifactStatistics": {
-      data: components["schemas"]["dtos.ArtifactStatistics"][];
-      page: number;
-      pageSize: number;
       total: number;
     };
     "github_com_l3montree-dev_devguard_shared.Paged-dtos_CompliancePostureWithControl": {
@@ -20722,6 +20881,12 @@ export interface components {
     };
     "github_com_l3montree-dev_devguard_shared.Paged-github_com_l3montree-dev_devguard_database_models_Project": {
       data: components["schemas"]["github_com_l3montree-dev_devguard_database_models.Project"][];
+      page: number;
+      pageSize: number;
+      total: number;
+    };
+    "github_com_l3montree-dev_devguard_shared.Paged-github_com_l3montree-dev_devguard_dtos_GroupWithItems-dtos_ArtifactStatistics": {
+      data: components["schemas"]["github_com_l3montree-dev_devguard_dtos.GroupWithItems-dtos_ArtifactStatistics"][];
       page: number;
       pageSize: number;
       total: number;
@@ -20848,6 +21013,8 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
