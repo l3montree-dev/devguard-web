@@ -126,6 +126,13 @@ const reachabilityLook = (ecosystem?: string): DatasetLook => ({
   },
 });
 
+// The crowdsourced labels name the method, not who recommends, so
+// "Recommended by Crowdsourced" would not read.
+export const recommendedByDataset = (dataset: string): string =>
+  dataset.endsWith("crowdsourced-vexing")
+    ? "Recommended by other DevGuard users"
+    : `Recommended by ${datasetLook(dataset).label}`;
+
 export const datasetLook = (dataset: string): DatasetLook => {
   if (dataset === REACHABILITY_DATASET) {
     return reachabilityLook();

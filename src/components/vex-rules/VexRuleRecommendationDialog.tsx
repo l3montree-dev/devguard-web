@@ -9,7 +9,9 @@ import {
 } from "@/components/ui/dialog";
 import type { VexRuleRecommendation } from "@/types/view/vexRules";
 import type { FunctionComponent } from "react";
-import VexRuleRecommendationCard from "./VexRuleRecommendationCard";
+import VexRuleRecommendationCard, {
+  recommendedBy,
+} from "./VexRuleRecommendationCard";
 
 interface Props {
   recommendation?: VexRuleRecommendation;
@@ -28,11 +30,14 @@ const VexRuleRecommendationDialog: FunctionComponent<Props> = ({
   >
     <DialogContent className="max-w-2xl">
       <DialogHeader>
-        <DialogTitle>VEX rule recommendation</DialogTitle>
+        <DialogTitle>
+          {recommendation ? recommendedBy(recommendation) : "VEX rule"}
+        </DialogTitle>
       </DialogHeader>
       {recommendation && (
         <VexRuleRecommendationCard
           recommendation={recommendation}
+          showRecommender={false}
           onCreateRule={async () => {
             await onCreateRule(recommendation);
             onClose();

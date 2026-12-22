@@ -39,7 +39,9 @@ import {
 } from "@/components/ui/dialog";
 import AddVexRuleDialog from "./AddVexRuleDialog";
 import VexConfidenceHeader from "./VexConfidenceHeader";
-import VexRuleRecommendationCard from "./VexRuleRecommendationCard";
+import VexRuleRecommendationCard, {
+  recommendedBy,
+} from "./VexRuleRecommendationCard";
 import RemoveVexSourceButton from "./RemoveVexSourceButton";
 import { beautifyPurl } from "@/utils/common";
 import { formatDate } from "@/utils/format";
@@ -397,11 +399,16 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
       >
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>VEX rule</DialogTitle>
+            <DialogTitle>
+              {openRule && selection
+                ? recommendedBy(asRecommendation(openRule, selection))
+                : "VEX rule"}
+            </DialogTitle>
           </DialogHeader>
           {openRule && selection && (
             <VexRuleRecommendationCard
               recommendation={asRecommendation(openRule, selection)}
+              showRecommender={false}
               actionLabel="Apply to this repository"
               footnote="Applying creates a rule of this repository, even if it handles none of its vulnerabilities yet."
               onCreateRule={async () => {

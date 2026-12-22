@@ -6,12 +6,13 @@
 import CelCodeBlock from "@/components/common/CelCodeBlock";
 
 import { formatDate } from "@/utils/format";
-import { removeUnderscores, vexOptionMessages } from "@/utils/view";
 import { Lock } from "lucide-react";
 import Link from "next/link";
 import type { FunctionComponent, ReactNode } from "react";
 import Markdown from "../common/Markdown";
 import type { VexRule } from "@/types/view/vexRules";
+import MechanicalJustificationBadge from "./MechanicalJustificationBadge";
+import { VexDatasetLegal, datasetLook } from "./VexDatasetBadge";
 import VexRuleResult from "./VexRuleResult";
 import VexRuleSourceBadge from "./VexRuleSourceBadge";
 
@@ -21,6 +22,9 @@ interface VexRuleCardProps {
   vexRulesUrl?: string;
   heading?: string;
   matchStatus?: ReactNode;
+  // Off inside a dialog whose title already names the rule's origin, which
+  // would otherwise be repeated by the heading and the source badge.
+  showHeading?: boolean;
 }
 
 const VexRuleCard: FunctionComponent<VexRuleCardProps> = ({
@@ -28,51 +32,56 @@ const VexRuleCard: FunctionComponent<VexRuleCardProps> = ({
   vexRulesUrl,
   heading = "Handled by a VEX rule",
   matchStatus,
+  showHeading = true,
 }) => {
   const mechanical = vexRule.mechanicalJustification;
+  const legal = vexRule.recommendedRule
+    ? datasetLook(vexRule.vexSource).legal
+    : undefined;
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-muted-foreground">
-            <Lock className="h-4 w-4" />
-          </span>
-          <div className="flex flex-col">
-            <span className="text-base font-medium text-muted-foreground">
-              {heading}
+        {showHeading && (
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-muted-foreground">
+              <Lock className="h-4 w-4" />
             </span>
-            <span className="text-base font-semibold">
-              {vexRule.title || "VEX rule"}
-            </span>
+            <div className="flex flex-col">
+              <span className="text-base font-medium text-muted-foreground">
+                {heading}
+              </span>
+              <span className="text-base font-semibold">
+                {vexRule.title || "VEX rule"}
+              </span>
+            </div>
           </div>
-        </div>
+        )}
         <div className="flex flex-row flex-wrap items-center gap-1.5">
-          <VexRuleSourceBadge
-            vexSource={vexRule.vexSource}
-            recommended={vexRule.recommendedRule}
-          />
-          <VexRuleResult
-            eventType={vexRule.eventType}
-            mechanicalJustification={mechanical}
-          />
+          {showHeading && (
+            <VexRuleSourceBadge
+              vexSource={vexRule.vexSource}
+              recommended={vexRule.recommendedRule}
+            />
+          )}
+          <VexRuleResult eventType={vexRule.eventType} />
+          {mechanical && (
+            <MechanicalJustificationBadge justification={mechanical} />
+          )}
         </div>
       </div>
 
-      {mechanical && (
-        <p className="text-sm text-muted-foreground">
-          {vexOptionMessages[mechanical] ?? removeUnderscores(mechanical)}
-        </p>
-      )}
-
       {vexRule.justification && (
-        <div className="border-l-2 border-border pl-3 text-sm text-muted-foreground">
-          <Markdown>{vexRule.justification}</Markdown>
+        <div className="mt-2 flex flex-col gap-2">
+          <span className="text-sm font-semibold">Justification</span>
+          <div className="border-l-2 border-primary pl-3 text-sm text-foreground">
+            <Markdown>{vexRule.justification}</Markdown>
+          </div>
         </div>
       )}
 
       {vexRule.celExpression && (
-        <div className="mt-4">
+        <div>
           <CelCodeBlock
             value={vexRule.celExpression}
             readOnly
@@ -83,9 +92,13 @@ const VexRuleCard: FunctionComponent<VexRuleCardProps> = ({
       )}
 
       <div className="mt-2 flex flex-row flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground">
-        <span>
-          Created {formatDate(vexRule.createdAt)} · to reopen, delete this rule
-        </span>
+        <div className="flex flex-col gap-1">
+          <span>
+            Created {formatDate(vexRule.createdAt)} · to reopen, delete this
+            rule
+          </span>
+          {legal && <VexDatasetLegal legal={legal} />}
+        </div>
         {vexRulesUrl && (
           <Link href={vexRulesUrl} className="text-link hover:opacity-80">
             Manage rules

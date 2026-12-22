@@ -6,8 +6,6 @@
 import CelCodeBlock from "@/components/common/CelCodeBlock";
 import { AsyncButton } from "@/components/ui/button";
 import { documentationLinks } from "@/const/documentationLinks";
-
-import { removeUnderscores, vexOptionMessages } from "@/utils/view";
 import { Users } from "lucide-react";
 import Markdown from "@/components/common/Markdown";
 import Link from "next/link";
@@ -17,7 +15,9 @@ import {
   VexDatasetBadge,
   VexDatasetLegal,
   datasetLook,
+  recommendedByDataset,
 } from "./VexDatasetBadge";
+import MechanicalJustificationBadge from "./MechanicalJustificationBadge";
 import VexRuleResult from "./VexRuleResult";
 import type { VexRuleRecommendation } from "@/types/view/vexRules";
 
@@ -27,7 +27,22 @@ interface VexRuleRecommendationCardProps {
   onCreateRule: () => Promise<void>;
   actionLabel?: string;
   footnote?: ReactNode;
+  // Off inside a dialog whose title already names the recommender, which would
+  // otherwise be repeated by the heading and the dataset badge.
+  showRecommender?: boolean;
 }
+
+export const recommendedBy = (recommendation: VexRuleRecommendation) => {
+  if (recommendation.type === "session") {
+    return "Recommended by your organization";
+  }
+  if (recommendation.source) {
+    return recommendedByDataset(recommendation.source);
+  }
+  return recommendation.type === "upstream"
+    ? "Recommended by a VEX dataset"
+    : "Recommended by other DevGuard users";
+};
 
 /**
  * A rule other organizations already apply to this vulnerability. Shaped like the
@@ -35,7 +50,13 @@ interface VexRuleRecommendationCardProps {
  */
 const VexRuleRecommendationCard: FunctionComponent<
   VexRuleRecommendationCardProps
-> = ({ recommendation, onCreateRule, actionLabel, footnote }) => {
+> = ({
+  recommendation,
+  onCreateRule,
+  actionLabel,
+  footnote,
+  showRecommender = true,
+}) => {
   const mechanical = recommendation.mechanicalJustification;
   const legal =
     recommendation.type !== "session" && recommendation.source
@@ -47,45 +68,42 @@ const VexRuleRecommendationCard: FunctionComponent<
       data-testid="vex-rule-recommendation-card"
       className="flex flex-col gap-3"
     >
-      <div className="flex items-center gap-2.5">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success-muted text-success">
-          <Users className="h-4 w-4" />
-        </span>
-        <div className="flex flex-col">
-          <span className="text-base font-medium text-muted-foreground">
-            {recommendation.type === "session"
-              ? "Recommended by your organization"
-              : recommendation.type === "upstream"
-                ? "Recommended by a VEX dataset"
-                : "Recommended by other DevGuard users"}
+      {showRecommender && (
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success-muted text-success">
+            <Users className="h-4 w-4" />
           </span>
-          <span className="text-base font-semibold">
-            {recommendation.title || "VEX rule"}
-          </span>
+          <div className="flex flex-col">
+            <span className="text-base font-medium text-muted-foreground">
+              {recommendedBy(recommendation)}
+            </span>
+            <span className="text-base font-semibold">
+              {recommendation.title || "VEX rule"}
+            </span>
+          </div>
         </div>
-      </div>
+      )}
       <div className="flex flex-row flex-wrap items-center gap-1.5">
         {recommendation.type !== "session" && recommendation.source && (
           <>
-            <VexDatasetBadge dataset={recommendation.source} />
+            {showRecommender && (
+              <VexDatasetBadge dataset={recommendation.source} />
+            )}
             <VexConfidenceBadge confidence={recommendation.confidence} />
           </>
         )}
-        <VexRuleResult
-          eventType={recommendation.eventType}
-          mechanicalJustification={mechanical}
-        />
+        <VexRuleResult eventType={recommendation.eventType} />
+        {mechanical && (
+          <MechanicalJustificationBadge justification={mechanical} />
+        )}
       </div>
 
-      {mechanical && (
-        <p className="text-sm text-muted-foreground">
-          {vexOptionMessages[mechanical] ?? removeUnderscores(mechanical)}
-        </p>
-      )}
-
       {recommendation.justification && (
-        <div className="border-l-2 border-border pl-3 text-sm text-muted-foreground">
-          <Markdown>{recommendation.justification}</Markdown>
+        <div className="mt-2 flex flex-col gap-2">
+          <span className="text-sm font-semibold">Justification</span>
+          <div className="border-l-2 border-primary pl-3 text-sm text-foreground">
+            <Markdown>{recommendation.justification}</Markdown>
+          </div>
         </div>
       )}
 
@@ -97,15 +115,11 @@ const VexRuleRecommendationCard: FunctionComponent<
         />
       )}
 
-      {legal && <VexDatasetLegal legal={legal} />}
-
       <div className="mt-2 flex flex-row items-center justify-between gap-4 border-t pt-4 text-xs text-muted-foreground">
         <div className="flex flex-col gap-1">
           <span>
             {footnote ??
-              "Nothing is applied until you accept it, unless it reaches the confidence threshold of this repository."}
-          </span>
-          <span>
+              "Nothing is applied until you accept it, unless it reaches the confidence threshold of this repository."}{" "}
             Read the{" "}
             <Link
               href={documentationLinks.vexRecommendationWhitepaper}
@@ -117,6 +131,7 @@ const VexRuleRecommendationCard: FunctionComponent<
             </Link>
             .
           </span>
+          {legal && <VexDatasetLegal legal={legal} />}
         </div>
         <AsyncButton size="sm" className="shrink-0" onClick={onCreateRule}>
           {actionLabel ??

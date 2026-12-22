@@ -224,7 +224,7 @@ const AddVexRuleDialog: FunctionComponent<AddVexRuleDialogProps> = ({
           <DialogTitle>Add VEX rule</DialogTitle>
           <DialogDescription>
             {isReduced
-              ? "Check how this rule affects the current vulnerability, then add a justification. The matching rule was generated from the dependency path you selected."
+              ? "Check how this rule affects the current vulnerability, then explain why in the justification. The matching rule was generated from the dependency path you selected."
               : "Write a CEL (Common Expression Language) expression to automatically match vulnerabilities. The variable vuln (with fields such as cveId, componentPurl and vulnerabilityPath) and the helper matchesPattern(vuln, pattern) are available."}
           </DialogDescription>
         </DialogHeader>
