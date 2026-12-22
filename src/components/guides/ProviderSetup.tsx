@@ -150,7 +150,7 @@ export default function ProviderSetup({
       </p>
       {activeOrg.githubAppInstallations?.map((installation) => (
         <ListItem
-          className={innerCardClassName(variant)}
+          className={cn("mb-4", innerCardClassName(variant))}
           key={installation.installationId}
           Title={
             <>
