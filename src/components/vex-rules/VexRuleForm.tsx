@@ -17,6 +17,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "../ui/collapsible";
+import { FieldDescription } from "../ui/field";
 import { Input } from "../ui/input";
 import { useVexRuleMatchCount } from "@/hooks/useVexRuleMatchCount";
 import VexRuleMatchStatus from "./VexRuleMatchStatus";
@@ -203,6 +204,20 @@ const VexRuleForm: FunctionComponent<VexRuleFormProps> = ({
           </div>
         )}
 
+        <div className={currentVuln ? "mt-6" : ""}>
+          <label className="block text-sm font-semibold">Justification</label>
+          <FieldDescription className="mb-2">
+            Explain why this rule is safe to apply. It is published in the VEX
+            statement for every vulnerability this rule matches.
+          </FieldDescription>
+          <MarkdownEditor
+            placeholder="e.g. The vulnerable function is never called, because…"
+            value={justification}
+            setValue={(value) => onJustificationChange(value ?? "")}
+            maxLength={4000}
+          />
+        </div>
+
         {isReduced ? (
           <div className="mt-6">
             <Collapsible>
@@ -241,18 +256,6 @@ const VexRuleForm: FunctionComponent<VexRuleFormProps> = ({
             />
           </div>
         )}
-      </div>
-
-      <div className="mt-4">
-        <label className="mb-2 block text-sm font-semibold">
-          Justification
-        </label>
-        <MarkdownEditor
-          placeholder="Add your comment here..."
-          value={justification}
-          setValue={(value) => onJustificationChange(value ?? "")}
-          maxLength={4000}
-        />
       </div>
     </div>
   );

@@ -25,7 +25,9 @@ import type {
 import { CircleAlert } from "lucide-react";
 import { useState, type FunctionComponent } from "react";
 import DeleteVexRuleAlert from "./DeleteVexRuleAlert";
+import MechanicalJustificationBadge from "./MechanicalJustificationBadge";
 import VexRuleCard from "./VexRuleCard";
+import { recommendedByDataset } from "./VexDatasetBadge";
 import VexRuleForm from "./VexRuleForm";
 import VexRuleResult from "./VexRuleResult";
 import VexRuleSourceBadge from "./VexRuleSourceBadge";
@@ -172,13 +174,14 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
       <Dialog open={isOpen} onOpenChange={handleOpenChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>VEX rule</DialogTitle>
+            <DialogTitle>{recommendedByDataset(vexRule.vexSource)}</DialogTitle>
             <DialogDescription>
               This rule is copied from a dataset and cannot be changed.
             </DialogDescription>
           </DialogHeader>
           <VexRuleCard
             vexRule={vexRule}
+            showHeading={false}
             matchStatus={
               <VexRuleTestedMatchStatus scope={scope} vexRule={vexRule} />
             }
@@ -207,10 +210,12 @@ const VexRuleDetailsDialog: FunctionComponent<VexRuleDetailsDialogProps> = ({
         </DialogHeader>
 
         <div className="flex flex-row flex-wrap items-center gap-2">
-          <VexRuleResult
-            eventType={vexRule.eventType}
-            mechanicalJustification={vexRule.mechanicalJustification}
-          />
+          <VexRuleResult eventType={vexRule.eventType} />
+          {vexRule.mechanicalJustification && (
+            <MechanicalJustificationBadge
+              justification={vexRule.mechanicalJustification}
+            />
+          )}
           <VexRuleSourceBadge vexSource={vexRule.vexSource} />
         </div>
 
