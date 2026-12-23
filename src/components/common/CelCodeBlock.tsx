@@ -56,9 +56,12 @@ const CelCodeBlock: FunctionComponent<CelCodeBlockProps> = ({
 
   return (
     <div
-      className={cn("overflow-hidden rounded-lg border bg-muted", className)}
+      className={cn(
+        "flex flex-col overflow-hidden rounded-lg border bg-muted",
+        className,
+      )}
     >
-      <div className="flex h-9 items-center justify-between gap-2 border-b px-3">
+      <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b px-3">
         <div className="flex items-center gap-2 text-muted-foreground">
           <FileCode2 className="h-3.5 w-3.5 shrink-0" />
           <span className="font-mono text-xs">{label}</span>
@@ -79,7 +82,7 @@ const CelCodeBlock: FunctionComponent<CelCodeBlockProps> = ({
       </div>
       <div
         style={height ? { height } : undefined}
-        className={cn("!bg-card", readOnly && "opacity-70")}
+        className={cn("grow !bg-card", readOnly && "opacity-70")}
       >
         <CodeEditor
           value={value}

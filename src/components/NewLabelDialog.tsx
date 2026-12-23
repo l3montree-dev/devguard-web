@@ -46,14 +46,14 @@ const LABEL_MAX_LENGTH = 256;
 const DESCRIPTION_MAX_LENGTH = 2000;
 
 const CEL_EXPRESSION_PLACEHOLDER = `// Optional - attaches the label to every artifact the expression matches, e.g.
-// ref.isLatestByCreatedAt
-// ref.isLatestBySemverStable && artifact.name.startsWith("pkg:oci/")`;
+// ref.isLatestTagByCreatedAt
+// ref.isLatestTagBySemverStable && artifact.name.startsWith("pkg:oci/")`;
 
 // The rules people usually want, one click away.
 const EXAMPLES: Array<{ label: string; expression: string }> = [
   {
     label: "Latest tag",
-    expression: "ref.isLatestByCreatedAt",
+    expression: "ref.isLatestTagByCreatedAt",
   },
   {
     label: "Default branch",

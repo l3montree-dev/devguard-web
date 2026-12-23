@@ -359,7 +359,7 @@ class CelParser {
         }
         // a field access changes the type to something we don't
         // statically know - treat it as non-bool until compared,
-        // unless the field is declared as a bool, e.g. ref.isLatestBySemverStable
+        // unless the field is declared as a bool, e.g. ref.isLatestTagBySemverStable
         isBool = fields?.find((f) => f.label === t.value)?.detail === "bool";
         continue;
       }
@@ -668,34 +668,58 @@ export const REF_FIELDS: CelField[] = [
     info: 'When a client last uploaded a scan (SBOM or SARIF) - absent if it never did, so guard it: has(ref.lastUploadAt) && timestamp(ref.lastUploadAt) > now() - duration("168h")',
   },
   {
-    label: "isLatestBySemverIncludingPrereleases",
+    label: "isLatestTagBySemverIncludingPrereleases",
     type: "property",
     detail: "bool",
     info: "Whether this is the tag with the highest semantic version, prereleases included (1.0.0 > 1.0.0-rc1 > 0.9.0)",
   },
   {
-    label: "isLatestBySemverStable",
+    label: "isLatestTagBySemverStable",
     type: "property",
     detail: "bool",
     info: "Whether this is the tag with the highest semantic version, prereleases excluded",
   },
   {
-    label: "isLatestBySemverInMajor",
+    label: "isLatestTagBySemverInMajor",
     type: "property",
     detail: "bool",
     info: "Whether this is the tag with the highest semantic version within its major line, prereleases excluded",
   },
   {
-    label: "isLatestBySemverInMinor",
+    label: "isLatestTagBySemverInMinor",
     type: "property",
     detail: "bool",
     info: "Whether this is the tag with the highest patch within its minor line, prereleases excluded",
   },
   {
-    label: "isLatestByCreatedAt",
+    label: "isLatestTagByCreatedAt",
     type: "property",
     detail: "bool",
     info: "Whether this is the most recently created tag",
+  },
+  {
+    label: "tagRankByCreatedAt",
+    type: "property",
+    detail: "int, may be absent",
+    info: "Position among all tags by creation, 0 is the newest - absent for branches",
+  },
+  {
+    label: "tagRankBySemverStable",
+    type: "property",
+    detail: "int, may be absent",
+    info: "Position among the stable semver tags, 0 is the highest version - absent for branches, prereleases and non-semver tags",
+  },
+  {
+    label: "tagRankByMajor",
+    type: "property",
+    detail: "int, may be absent",
+    info: "Position of the tag's major line, 0 is the highest - absent for branches, prereleases and non-semver tags",
+  },
+  {
+    label: "tagRankByMinor",
+    type: "property",
+    detail: "int, may be absent",
+    info: "Position of the tag's major.minor line, 0 is the highest - absent for branches, prereleases and non-semver tags",
   },
 ];
 
@@ -707,7 +731,6 @@ const VULN_FIELDS: CelField[] = [
   { label: "assetVersionName", type: "property", detail: "string" },
   { label: "vulnAssetId", type: "property", detail: "string" },
   { label: "state", type: "property", detail: "string" },
-  { label: "lastDetected", type: "property", detail: "string (RFC3339)" },
   { label: "manualTicketCreation", type: "property", detail: "bool" },
   { label: "createdAt", type: "property", detail: "string (RFC3339)" },
   { label: "updatedAt", type: "property", detail: "string (RFC3339)" },
@@ -737,7 +760,6 @@ const VULN_FIELDS: CelField[] = [
   },
   { label: "signature", type: "property", detail: "number" },
   { label: "assetSignature", type: "property", detail: "number" },
-  { label: "message", type: "property", detail: "string | null" },
   { label: "ticketId", type: "property", detail: "string | null" },
   { label: "ticketUrl", type: "property", detail: "string | null" },
   {

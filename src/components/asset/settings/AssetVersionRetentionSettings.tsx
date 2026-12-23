@@ -73,19 +73,19 @@ ref.type == "tag" || ${GRACE_PERIOD}
     label: "Only the latest semver tag",
     expression: `${DEFAULT_BRANCH_RULE}
 // tags: keep only the highest semantic version
-  : ref.isLatestBySemverStable`,
+  : ref.isLatestTagBySemverStable`,
   },
   {
     label: "Latest tag of each major version",
     expression: `${DEFAULT_BRANCH_RULE}
 // tags: keep the highest version of every major
-  : ref.isLatestBySemverInMajor`,
+  : ref.isLatestTagBySemverInMajor`,
   },
   {
     label: "Latest patch of each minor version",
     expression: `${DEFAULT_BRANCH_RULE}
 // tags: keep the highest patch of every major.minor
-  : ref.isLatestBySemverInMinor`,
+  : ref.isLatestTagBySemverInMinor`,
   },
   {
     label: "Latest patch of the last 3 minor versions",
