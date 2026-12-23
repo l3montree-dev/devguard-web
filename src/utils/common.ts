@@ -292,6 +292,9 @@ export const stateLabels: Record<DependencyVuln["state"], string> = {
 };
 
 // Utility function to truncate text in the middle with ellipsis
+export const invitationLink = (code: string) =>
+  `${window.location.origin}/accept-invitation?code=${code}`;
+
 export const truncateMiddle = (
   text: string,
   maxLength: number = 20,

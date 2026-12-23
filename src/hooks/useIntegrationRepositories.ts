@@ -4,10 +4,10 @@
 import { useApiQuery } from "@/hooks/useApiQuery";
 
 export const useIntegrationRepositories = (organization: string) => {
-  const { data, isLoading } = useApiQuery(
+  const { data, isLoading, mutate } = useApiQuery(
     "/organizations/{organization}/integrations/repositories",
     { params: { path: { organization } } },
   );
 
-  return { repositories: data ?? [], isLoading };
+  return { repositories: data ?? [], isLoading, mutate };
 };

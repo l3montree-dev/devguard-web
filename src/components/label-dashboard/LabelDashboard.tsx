@@ -349,7 +349,7 @@ const LabelDashboard: FunctionComponent<Props> = ({
         title="Artifacts"
         description="All selected artifacts and their open dependency vulnerabilities."
       >
-        <ArtifactTable {...scope} mode={mode} />
+        <ArtifactTable key={labels.join("|")} {...scope} mode={mode} />
       </Section>
     </>
   );
