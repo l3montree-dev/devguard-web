@@ -63,18 +63,18 @@ export default function DynamicHeader({ Title, Status, menu, z }: Props) {
     >
       <div className="mx-auto w-full max-w-screen-2xl">
         <div className="flex flex-row items-center gap-4">
-          <Link href={`/${slug}`}>
+          <Link href={`/${slug}`} className="shrink-0">
             <EntityProviderImage provider={slug} />
           </Link>
           <div>
             <OrganizationDropDown />
           </div>
-          <div className="flex w-full flex-row items-center justify-between">
-            <h1 className="font-display whitespace-nowrap text-lg font-semibold leading-7 text-header-foreground">
+          <div className="flex w-full min-w-0 flex-row items-center justify-between gap-3">
+            <h1 className="min-w-0 font-display whitespace-nowrap text-lg font-semibold leading-7 text-header-foreground">
               {Title}
             </h1>
 
-            <div className="flex flex-row items-center gap-3">
+            <div className="flex shrink-0 flex-row items-center gap-3">
               {Status}
               <UserNav />
             </div>
