@@ -106,7 +106,8 @@
         "openapi-typescript": {
             "typescript": "6.0.2"
         },
-        "react-hook-form": "7.93.0"
+        "react-hook-form": "7.93.0",
+        "es-toolkit": "1.53.1"
     },
     "devDependencies": {
         "@playwright/test": "1.65.2",
