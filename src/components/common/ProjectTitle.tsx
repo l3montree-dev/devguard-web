@@ -64,6 +64,8 @@ export const ProjectBadge = ({
   }
 };
 
+const MAX_SUBGROUPS_IN_HEADER = 2;
+
 // Utility function to build the full project hierarchy array
 const buildProjectHierarchy = (project: ProjectDTO): ProjectDTO[] => {
   const hierarchy: ProjectDTO[] = [];
@@ -125,61 +127,39 @@ const ProjectTitle = () => {
   const project = useActiveProject()!;
 
   const hierarchy = buildProjectHierarchy(project);
-  const maxDisplay = 4;
-
-  // If we have 4 or fewer projects, show them all
-  if (hierarchy.length <= maxDisplay) {
-    return (
-      <span className="flex flex-row gap-2 min-w-0 overflow-hidden">
-        {hierarchy.map((proj, index) => (
-          <ProjectElement
-            key={proj.id}
-            project={proj}
-            activeOrg={activeOrg}
-            isLast={index === hierarchy.length - 1}
-            parent={index > 0 ? hierarchy[index - 1] : undefined}
-          />
-        ))}
-      </span>
-    );
-  }
-
-  // If we have more than 4 projects, show first 2, ellipsis, and last 2
-  const firstTwo = hierarchy.slice(0, 2);
-  const lastTwo = hierarchy.slice(-2);
+  // The top level group always stays visible, followed by the deepest subgroups
+  const firstShownSubGroup = Math.max(
+    1,
+    hierarchy.length - MAX_SUBGROUPS_IN_HEADER,
+  );
+  const hidden = hierarchy.slice(1, firstShownSubGroup);
 
   return (
     <span className="flex flex-row gap-2 min-w-0 overflow-hidden">
-      {firstTwo.map((proj, index) => (
-        <ProjectElement
-          key={proj.id}
-          project={proj}
-          activeOrg={activeOrg}
-          isLast={false}
-          parent={index > 0 ? hierarchy[index - 1] : undefined}
-        />
-      ))}
-
-      <span
-        className="opacity-75 flex-shrink-0"
-        title={`${hierarchy.length - 4} more levels`}
-      >
-        ...
-      </span>
-      <span className="opacity-75 flex-shrink-0">/</span>
-
-      {lastTwo.map((proj, index) => {
-        const hierarchyIndex = hierarchy.length - 2 + index;
+      {hierarchy.map((proj, index) => {
+        if (index > 0 && index < firstShownSubGroup) {
+          return null;
+        }
         return (
-          <ProjectElement
-            key={proj.id}
-            project={proj}
-            activeOrg={activeOrg}
-            isLast={index === lastTwo.length - 1}
-            parent={
-              hierarchyIndex > 0 ? hierarchy[hierarchyIndex - 1] : undefined
-            }
-          />
+          <React.Fragment key={proj.id}>
+            {hidden.length > 0 && index === firstShownSubGroup && (
+              <>
+                <span
+                  className="opacity-75 flex-shrink-0"
+                  title={hidden.map((p) => p.name).join(" / ")}
+                >
+                  ...
+                </span>
+                <span className="opacity-75 flex-shrink-0">/</span>
+              </>
+            )}
+            <ProjectElement
+              project={proj}
+              activeOrg={activeOrg}
+              isLast={index === hierarchy.length - 1}
+              parent={index > 0 ? hierarchy[index - 1] : undefined}
+            />
+          </React.Fragment>
         );
       })}
     </span>
