@@ -4,6 +4,14 @@ All notable frontend changes to DevGuard Web are documented here.
 
 For API and backend changes see the [DevGuard CHANGELOG](https://github.com/l3montree-dev/devguard/blob/main/CHANGELOG.md).
 
+## [v1.21.2] — 2026-12-28
+
+### Fixed
+
+- **Endless redirect on the login page** — users who had visited the login page before the upgrade to v1.21.0 could get stuck in a redirect loop, because their browser still sent an outdated login cookie. Outdated cookies are now removed automatically, so nobody has to clear them by hand
+
+---
+
 ## [v1.21.1] — 2026-12-28
 
 ### Fixed
