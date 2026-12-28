@@ -3,7 +3,7 @@
 
 "use client";
 
-import type { ComponentType } from "react";
+import type { ComponentProps, ComponentType } from "react";
 import type { OryClientConfiguration } from "@ory/elements-react";
 import {
   Login,
@@ -13,6 +13,7 @@ import {
 } from "@ory/elements-react/theme";
 import { useAltchaConfig } from "@/hooks/useAltchaConfig";
 import AltchaWidget from "./AltchaWidget";
+import { formatAccountLinkingNotice } from "./flowcomponents/SSO";
 
 const withAltcha = <P extends { config: OryClientConfiguration }>(
   Flow: ComponentType<P>,
@@ -31,7 +32,14 @@ const withAltcha = <P extends { config: OryClientConfiguration }>(
   return AltchaFlow;
 };
 
-export const AltchaLogin = withAltcha(Login);
+function LoginWithCleanNotice({
+  flow,
+  ...props
+}: ComponentProps<typeof Login>) {
+  return <Login {...props} flow={formatAccountLinkingNotice(flow)} />;
+}
+
+export const AltchaLogin = withAltcha(LoginWithCleanNotice);
 export const AltchaRegistration = withAltcha(Registration);
 export const AltchaRecovery = withAltcha(Recovery);
 export const AltchaVerification = withAltcha(Verification);
