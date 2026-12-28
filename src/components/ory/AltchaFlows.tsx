@@ -32,11 +32,14 @@ const withAltcha = <P extends { config: OryClientConfiguration }>(
   return AltchaFlow;
 };
 
-function LoginForm({ flow, ...props }: ComponentProps<typeof Login>) {
+function LoginWithCleanNotice({
+  flow,
+  ...props
+}: ComponentProps<typeof Login>) {
   return <Login {...props} flow={formatAccountLinkingNotice(flow)} />;
 }
 
-export const AltchaLogin = withAltcha(LoginForm);
+export const AltchaLogin = withAltcha(LoginWithCleanNotice);
 export const AltchaRegistration = withAltcha(Registration);
 export const AltchaRecovery = withAltcha(Recovery);
 export const AltchaVerification = withAltcha(Verification);

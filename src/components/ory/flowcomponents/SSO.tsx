@@ -34,9 +34,12 @@ function parseProviderLabel(node: UiNode) {
   return splitProviderLabel(label);
 }
 
-// Ory interpolates the provider into the translated "Link account" header.
+const ACCOUNT_LINKING_NOTICE_ID = 1010016;
+
 export function formatAccountLinkingNotice(flow: LoginFlow): LoginFlow {
-  const notice = flow.ui.messages?.find((message) => message.id === 1010016);
+  const notice = flow.ui.messages?.find(
+    (message) => message.id === ACCOUNT_LINKING_NOTICE_ID,
+  );
   const context = notice?.context as { provider?: unknown } | undefined;
   if (typeof context?.provider !== "string") return flow;
 
