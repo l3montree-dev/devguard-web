@@ -4,6 +4,14 @@ All notable frontend changes to DevGuard Web are documented here.
 
 For API and backend changes see the [DevGuard CHANGELOG](https://github.com/l3montree-dev/devguard/blob/main/CHANGELOG.md).
 
+## [v1.21.1] — 2026-12-28
+
+### Fixed
+
+- **Deeply nested groups in the header** — the header shows the top-level group and at most two subgroups, so long paths no longer overflow. The levels in between are collapsed to "..." and listed on hover (thanks @Aarpit688)
+
+---
+
 ## [v1.21.0] — 2026-12-23
 
 ### Added
