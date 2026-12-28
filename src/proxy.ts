@@ -62,7 +62,9 @@ function redirectAtPrefixedOrgSlug(request: NextRequest): NextResponse | null {
 const legacyOryCookiePrefixes = ["csrf_token_", "ory_kratos_session"];
 
 function expireLegacyOryCookies(request: NextRequest, response: Response) {
-  const labels = (request.headers.get("host") ?? "").split(":")[0].split(".");
+  const host =
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const labels = (host ?? "").split(":")[0].split(".");
   const segments = request.nextUrl.pathname.split("/").filter(Boolean);
   const scopes = [
     ...labels
