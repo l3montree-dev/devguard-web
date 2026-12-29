@@ -4,6 +4,29 @@ All notable frontend changes to DevGuard Web are documented here.
 
 For API and backend changes see the [DevGuard CHANGELOG](https://github.com/l3montree-dev/devguard/blob/main/CHANGELOG.md).
 
+## [v1.22.0] — 2026-12-29
+
+Upgrade the API and DevGuard Web together: the overviews and the impact search do not work with an API v1.21. See the [DevGuard CHANGELOG](https://github.com/l3montree-dev/devguard/blob/main/CHANGELOG.md)
+
+### Added
+
+- **Search and sorting for the artifact table** — search the artifacts on the overviews by name and sort them by open critical, known exploited, fixable and quick fix vulnerabilities
+- **Unique vulnerability counts** — the overviews can count the same CVE in the same package once instead of once per artifact. Switch between "Per artifact" and "Unique" above the severity cards
+- **Error page for login and account errors** — shows what went wrong, with technical details to copy into an issue
+
+### Changed
+
+- **Browse by group and repository** — artifacts, known exploited vulnerabilities, malicious packages and impact search results on the overviews are shown as a tree of groups, repositories, branches and tags
+- **"Needs attention" comes first** — the section moved to the top of the overviews
+- **VEX sources browser** — shows 40 instead of 10 entries per page
+
+### Fixed
+
+- **Icon URLs in the account linking message** — the login page only shows the name of the SSO provider when linking an account, no longer the URLs of its icons (thanks @whoamaiii)
+- **Column widths on the dependency risks page** — selecting vulnerabilities no longer changes the column widths of the table
+
+---
+
 ## [v1.21.2] — 2026-12-28
 
 ### Fixed
