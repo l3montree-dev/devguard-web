@@ -67,10 +67,6 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  return expireLegacyOryCookies(request, await proxyOry(request));
-}
-
-async function proxyOry(request: NextRequest) {
   const flowType = flowTypeByPathname[request.nextUrl.pathname];
   if (flowType && !request.nextUrl.searchParams.has("flow")) {
     const target = new URL(`/self-service/${flowType}/browser`, request.url);
