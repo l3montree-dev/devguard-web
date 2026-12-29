@@ -22,15 +22,9 @@ interface Props {
 
 const PackageTable = ({ columns, isLoading, toolbar, children }: Props) => (
   <div className="overflow-hidden rounded-lg border">
+    {toolbar && <div className="bg-muted/50 px-4 py-2">{toolbar}</div>}
     <table className="w-full table-fixed text-left text-sm">
       <thead className="border-b bg-card text-foreground">
-        {toolbar && (
-          <tr className="bg-muted/50">
-            <td colSpan={columns.length} className="px-4 py-2">
-              {toolbar}
-            </td>
-          </tr>
-        )}
         <tr>
           {columns.map((column, i) => (
             <th
