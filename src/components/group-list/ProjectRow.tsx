@@ -3,11 +3,7 @@
 
 "use client";
 
-import {
-  ChevronDownIcon,
-  RectangleGroupIcon as RectangleGroupIconOutline,
-} from "@heroicons/react/24/outline";
-import { RectangleGroupIcon as RectangleGroupIconSolid } from "@heroicons/react/24/solid";
+import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import {
   useCallback,
@@ -21,6 +17,7 @@ import {
 import { useActiveOrg } from "../../hooks/useActiveOrg";
 import type { SubGroupProject, SubGroupsAndAsset } from "@/types/view/project";
 import { classNames } from "../../utils/common";
+import HierarchyIcon from "../common/HierarchyIcon";
 import Markdown from "../common/Markdown";
 import { ProjectBadge } from "../common/ProjectTitle";
 import { Badge } from "../ui/badge";
@@ -97,8 +94,6 @@ const ProjectRow: FunctionComponent<Props> = ({
     }
   };
 
-  const Icon = isRoot ? RectangleGroupIconSolid : RectangleGroupIconOutline;
-
   const body = (
     <Collapsible
       className={classNames(
@@ -126,14 +121,7 @@ const ProjectRow: FunctionComponent<Props> = ({
             className="h-8 w-8 shrink-0 rounded-lg border border-foreground/20 bg-muted object-cover"
           />
         ) : (
-          <div className="h-8 w-8 shrink-0 rounded-lg border border-foreground/20 bg-muted flex items-center justify-center">
-            <Icon
-              className={classNames(
-                "h-5 w-5",
-                isRoot ? "!text-foreground" : "text-muted-foreground",
-              )}
-            />
-          </div>
+          <HierarchyIcon type={isRoot ? "group" : "subgroup"} />
         )}
         <div className="flex flex-1 min-w-0 flex-col">
           <div className="flex flex-row items-center gap-2">

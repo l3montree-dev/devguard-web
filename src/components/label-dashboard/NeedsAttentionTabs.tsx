@@ -3,6 +3,7 @@
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { AttentionScope } from "@/hooks/useAttentionList";
+import type { SortableColumn } from "@/hooks/useSortableColumns";
 import type { Group } from "@/types/view/group";
 import {
   OUTDATED_AFTER_DAYS,
@@ -10,7 +11,7 @@ import {
 } from "@/utils/labelStatistics";
 import type { FunctionComponent } from "react";
 import AttentionCount from "./AttentionCount";
-import AttentionTable, { type AttentionColumn } from "./AttentionTable";
+import AttentionTable from "./AttentionTable";
 import KnownExploitedRows from "./KnownExploitedRows";
 import MaliciousPackageRows from "./MaliciousPackageRows";
 import OutdatedArtifactRows from "./OutdatedArtifactRows";
@@ -20,17 +21,17 @@ const KNOWN_EXPLOITED_PATH =
 const MALICIOUS_PACKAGES_PATH = "/stats/label-statistics/malicious-packages/";
 const OUTDATED_ARTIFACTS_PATH = "/stats/label-statistics/outdated-artifacts/";
 
-const knownExploitedColumns: AttentionColumn[] = [
+const knownExploitedColumns: SortableColumn[] = [
   { header: "Vulnerability" },
   { header: "Risk", className: "w-[160px]", sortField: "maxRisk" },
   { header: "CVSS", className: "w-[130px]", sortField: "maxCvss" },
 ];
 
-const maliciousPackageColumns: AttentionColumn[] = [
+const maliciousPackageColumns: SortableColumn[] = [
   { header: "Malicious package" },
 ];
 
-const outdatedArtifactColumns: AttentionColumn[] = [
+const outdatedArtifactColumns: SortableColumn[] = [
   { header: "Artifact" },
   { header: "Repository", className: "w-1/5" },
   { header: "Last SBOM", className: "w-40" },
@@ -56,13 +57,15 @@ const NeedsAttentionTabs: FunctionComponent<AttentionScope> = (scope) => (
       <AttentionTable<Group>
         scope={scope}
         path={KNOWN_EXPLOITED_PATH}
-        description="Open dependency vulnerabilities which are known to be exploited (CISA KEV or EUVD), grouped by CVE and artifact."
+        description="Open dependency vulnerabilities which are known to be exploited (CISA KEV or EUVD) and where they occur."
         emptyText="No known exploited vulnerabilities."
         columns={knownExploitedColumns}
-        renderRows={(cves) => (
+        renderRows={(cves, sort) => (
           <KnownExploitedRows
             {...scope}
+            path={KNOWN_EXPLOITED_PATH}
             cves={cves}
+            sort={sort}
             columnCount={knownExploitedColumns.length}
           />
         )}
@@ -72,12 +75,13 @@ const NeedsAttentionTabs: FunctionComponent<AttentionScope> = (scope) => (
       <AttentionTable<Group>
         scope={scope}
         path={MALICIOUS_PACKAGES_PATH}
-        description="Known malicious packages in the dependencies, grouped by malicious package and artifact."
+        description="Known malicious packages in the dependencies and where they occur."
         emptyText="No malicious packages found."
         columns={maliciousPackageColumns}
         renderRows={(maliciousPackages) => (
           <MaliciousPackageRows
             {...scope}
+            path={MALICIOUS_PACKAGES_PATH}
             maliciousPackages={maliciousPackages}
             columnCount={maliciousPackageColumns.length}
           />

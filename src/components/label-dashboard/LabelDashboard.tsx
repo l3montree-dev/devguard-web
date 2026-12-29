@@ -347,7 +347,7 @@ const LabelDashboard: FunctionComponent<Props> = ({
       <Section
         forceVertical
         title="Artifacts"
-        description="All selected artifacts and their open dependency vulnerabilities."
+        description="Open dependency vulnerabilities of the selected artifacts by group, repository and ref, counted per artifact."
       >
         <ArtifactTable key={labels.join("|")} {...scope} mode={mode} />
       </Section>

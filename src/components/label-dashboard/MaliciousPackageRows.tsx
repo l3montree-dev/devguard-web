@@ -1,70 +1,53 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import GroupRows from "@/components/package-table/GroupRows";
 import type { AttentionScope } from "@/hooks/useAttentionList";
-import { labelListUrl } from "@/hooks/useLabelStatistics";
+import { projectTreeUrls } from "@/hooks/useProjectTree";
 import type { Group } from "@/types/view/group";
 import {
-  artifactHref,
   artifactSearchHref,
   type MaliciousComponent,
+  type ProjectTreeNode,
 } from "@/utils/labelStatistics";
 import type { FunctionComponent } from "react";
-import ArtifactLabel from "./ArtifactLabel";
-import PurlLinkCell from "./PurlLinkCell";
+import { ProjectTreeGroupRow, type ProjectTree } from "./ProjectTreeRows";
 
 interface Props extends AttentionScope {
+  path: string;
   maliciousPackages: Group[];
   columnCount: number;
 }
 
 const MaliciousPackageRows: FunctionComponent<Props> = ({
-  orgSlug,
-  projectSlug,
-  assetSlug,
-  labels,
+  path,
   maliciousPackages,
   columnCount,
-}) => (
-  <GroupRows<MaliciousComponent>
-    groups={maliciousPackages}
-    columnCount={columnCount}
-    childrenUrl={(maliciousPackageID, page) =>
-      labelListUrl("/stats/label-statistics/malicious-packages/artifacts/", {
-        organization: orgSlug,
-        projectSlug,
-        assetSlug,
-        labels,
-        page,
-        pageSize: 10,
-        query: { maliciousPackage: maliciousPackageID },
-      })
-    }
-    countLabel={["artifact", "artifacts"]}
-    renderGroup={(maliciousPackage) => ({
-      name: <span className="font-medium">{maliciousPackage.key}</span>,
-    })}
-    subgroup={{
-      countLabel: ["package", "packages"],
-      render: ({ items: [component] }) => ({
-        name: <ArtifactLabel {...component} />,
-        href: artifactHref(orgSlug, component),
+  ...scope
+}) =>
+  maliciousPackages.map((maliciousPackage) => {
+    const tree: ProjectTree<ProjectTreeNode, MaliciousComponent> = {
+      scope,
+      urls: projectTreeUrls(path, scope, {
+        query: { maliciousPackage: maliciousPackage.key },
       }),
-    }}
-    renderItem={(component) => (
-      <PurlLinkCell
-        href={artifactSearchHref(
-          orgSlug,
+      columnCount,
+      renderPackage: (component) => ({
+        purl: component.component,
+        href: artifactSearchHref(
+          scope.orgSlug,
           component,
           "dependencies",
           component.component.replace(/^pkg:/, ""),
-        )}
-        purl={component.component}
+        ),
+      }),
+    };
+    return (
+      <ProjectTreeGroupRow
+        key={maliciousPackage.key}
+        group={maliciousPackage}
+        tree={tree}
       />
-    )}
-    itemKey={(component) => `${component.component}/${component.artifactId}`}
-  />
-);
+    );
+  });
 
 export default MaliciousPackageRows;

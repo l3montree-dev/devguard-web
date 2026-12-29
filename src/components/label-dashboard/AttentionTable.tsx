@@ -2,27 +2,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import CustomPagination from "@/components/common/CustomPagination";
-import PackageTable, {
-  type PackageTableColumn,
-} from "@/components/package-table/PackageTable";
+import PackageTable from "@/components/package-table/PackageTable";
 import {
   useAttentionList,
   type AttentionScope,
 } from "@/hooks/useAttentionList";
-import { nextSort, type SearchSort } from "@/hooks/useLabelStatistics";
+import type { SearchSort } from "@/hooks/useLabelStatistics";
+import {
+  useSortableColumns,
+  type SortableColumn,
+} from "@/hooks/useSortableColumns";
 import { useState, type ReactNode } from "react";
-
-export interface AttentionColumn extends PackageTableColumn {
-  sortField?: string;
-}
 
 interface Props<T> {
   scope: AttentionScope;
   path: string;
   description: string;
   emptyText: string;
-  columns: AttentionColumn[];
-  renderRows: (items: T[]) => ReactNode;
+  columns: SortableColumn[];
+  renderRows: (items: T[], sort: SearchSort | null) => ReactNode;
 }
 
 const AttentionTable = <T,>({
@@ -34,26 +32,10 @@ const AttentionTable = <T,>({
   renderRows,
 }: Props<T>) => {
   const [page, setPage] = useState(1);
-  const [selectedSort, setSort] = useState<SearchSort | null>(null);
-  const sort = columns.some(
-    (column) => column.sortField === selectedSort?.field,
-  )
-    ? selectedSort
-    : null;
-  const { data, error } = useAttentionList<T>(scope, path, page, sort);
-
-  const sortableColumns = columns.map(({ sortField, ...column }) =>
-    sortField
-      ? {
-          ...column,
-          sortDirection: sort?.field === sortField && sort.direction,
-          onSort: () => {
-            setSort((prev) => nextSort(prev, sortField));
-            setPage(1);
-          },
-        }
-      : column,
+  const { sort, sortableColumns } = useSortableColumns(columns, () =>
+    setPage(1),
   );
+  const { data, error } = useAttentionList<T>(scope, path, page, sort);
 
   return (
     <div>
@@ -67,7 +49,7 @@ const AttentionTable = <T,>({
       ) : (
         <>
           <PackageTable columns={sortableColumns} isLoading={!data}>
-            {data && renderRows(data.data)}
+            {data && renderRows(data.data, sort)}
           </PackageTable>
           {data && data.total > data.pageSize && (
             <div className="mt-4">

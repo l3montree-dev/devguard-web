@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { fetcher } from "@/data-fetcher/fetcher";
-import type { GroupWithItems } from "@/types/view/group";
 import type { Paged } from "@/types/view/pagination";
-import useSWR from "swr";
+import useSWR, { type SWRConfiguration } from "swr";
 
-// The children of a group are either its items or subgroups carrying them.
-export const useGroupChildren = <T>(url: string) =>
-  useSWR<Paged<T | GroupWithItems<T>>>(url, fetcher);
+export const useGroupChildren = <T>(url: string, config?: SWRConfiguration) =>
+  useSWR<Paged<T>>(url, fetcher, config);

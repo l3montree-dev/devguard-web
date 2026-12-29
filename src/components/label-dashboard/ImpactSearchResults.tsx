@@ -1,25 +1,27 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import Purl from "@/components/common/Purl";
 import VulnState from "@/components/common/VulnState";
-import GroupRows from "@/components/package-table/GroupRows";
 import CvssCell from "@/components/risk-handling/CvssCell";
 import SeverityCell from "@/components/risk-handling/SeverityCell";
-import { Badge } from "@/components/ui/badge";
 import type { AttentionScope } from "@/hooks/useAttentionList";
-import { labelListUrl } from "@/hooks/useLabelStatistics";
+import type { SearchSort } from "@/hooks/useLabelStatistics";
+import { projectTreeUrls } from "@/hooks/useProjectTree";
+import type { SortableColumn } from "@/hooks/useSortableColumns";
 import type { Group } from "@/types/view/group";
 import type { ViewMode } from "@/types/view/navigation";
 import {
-  artifactHref,
   dependencyVulnHref,
   type ImpactOccurrence,
+  type ImpactTreeNode,
 } from "@/utils/labelStatistics";
 import type { FunctionComponent } from "react";
-import ArtifactLabel from "./ArtifactLabel";
-import AttentionTable, { type AttentionColumn } from "./AttentionTable";
+import AttentionTable from "./AttentionTable";
 import ContactCell from "./ContactCell";
-import PurlLinkCell from "./PurlLinkCell";
+import { ProjectTreeGroupRow, type ProjectTree } from "./ProjectTreeRows";
+
+const IMPACT_PATH = "/impact/";
 
 const isPackage = (key: string) => key.startsWith("pkg:");
 
@@ -30,7 +32,7 @@ interface Props extends AttentionScope {
 
 const ImpactSearchResults: FunctionComponent<Props> = ({ mode, ...scope }) => {
   const isRisk = mode === "risk";
-  const columns: AttentionColumn[] = [
+  const columns: SortableColumn[] = [
     { header: "CVE or package", sortField: "key" },
     { header: "Contact", className: "w-1/5" },
     {
@@ -40,37 +42,75 @@ const ImpactSearchResults: FunctionComponent<Props> = ({ mode, ...scope }) => {
     },
   ];
 
+  const emptyCells = (
+    <>
+      <td />
+      <td />
+    </>
+  );
+  const contactCells = (
+    contact?: string | null,
+    contactDescription?: string | null,
+  ) => (
+    <>
+      <ContactCell contact={contact} description={contactDescription} />
+      <td />
+    </>
+  );
+
+  const impactTree = (
+    key: string,
+    sort: SearchSort | null,
+  ): ProjectTree<ImpactTreeNode, ImpactOccurrence> => ({
+    scope,
+    urls: projectTreeUrls(IMPACT_PATH, scope, { query: { key }, sort }),
+    columnCount: columns.length,
+    // the repositories below a group can have different contacts, a dash would read as none
+    nodeCells: ({ type, contact, contactDescription }) =>
+      type === "project" && !contact
+        ? emptyCells
+        : contactCells(contact, contactDescription),
+    refCells: ({ items: [{ contact, contactDescription }] }) =>
+      contactCells(contact, contactDescription),
+    artifactCells: () => emptyCells,
+    renderPackage: isPackage(key)
+      ? undefined
+      : (occurrence) => ({
+          purl: occurrence.componentPurl,
+          href: dependencyVulnHref(
+            scope.orgSlug,
+            occurrence,
+            occurrence.dependencyVulnId,
+          ),
+          cells: (
+            <>
+              <td />
+              <td className="px-4 py-3">
+                <VulnState state={occurrence.state} />
+              </td>
+            </>
+          ),
+        }),
+  });
+
   return (
     <AttentionTable<Group>
       scope={scope}
-      path="/impact/"
-      description={`CVEs and packages matching "${scope.search}" and the artifacts they occur in.`}
+      path={IMPACT_PATH}
+      description={`CVEs and packages matching "${scope.search}" and where they occur.`}
       emptyText={`No CVE or package matching "${scope.search}" occurs in the artifacts.`}
       columns={columns}
-      renderRows={(groups) => (
-        <GroupRows<ImpactOccurrence>
-          groups={groups}
-          columnCount={columns.length}
-          childrenUrl={(key, page) =>
-            labelListUrl("/impact/occurrences/", {
-              organization: scope.orgSlug,
-              projectSlug: scope.projectSlug,
-              assetSlug: scope.assetSlug,
-              labels: scope.labels,
-              page,
-              pageSize: 10,
-              query: { key },
-            })
-          }
-          renderGroup={(group) => {
-            const badges = <Badge variant="outline">{group.total}</Badge>;
-            if (isPackage(group.key)) {
-              return { badges };
-            }
-            return {
-              name: <span className="font-medium">{group.key}</span>,
-              badges,
-              cells: (
+      renderRows={(groups, sort) =>
+        groups.map((group) => (
+          <ProjectTreeGroupRow
+            key={group.key}
+            group={group}
+            name={isPackage(group.key) ? <Purl purl={group.key} /> : undefined}
+            tree={impactTree(group.key, sort)}
+            cells={
+              isPackage(group.key) ? (
+                emptyCells
+              ) : (
                 <>
                   <td />
                   {isRisk ? (
@@ -79,46 +119,11 @@ const ImpactSearchResults: FunctionComponent<Props> = ({ mode, ...scope }) => {
                     <CvssCell cvss={group.maxCvss} />
                   )}
                 </>
-              ),
-            };
-          }}
-          subgroup={{
-            render: ({ items: [occurrence] }, key) => ({
-              name: <ArtifactLabel {...occurrence} />,
-              href: artifactHref(scope.orgSlug, occurrence),
-              expandable: !isPackage(key),
-              cells: (
-                <>
-                  <ContactCell
-                    contact={occurrence.contact}
-                    description={occurrence.contactDescription}
-                  />
-                  <td />
-                </>
-              ),
-            }),
-          }}
-          renderItem={(occurrence) => (
-            <>
-              <PurlLinkCell
-                href={dependencyVulnHref(
-                  scope.orgSlug,
-                  occurrence,
-                  occurrence.dependencyVulnId,
-                )}
-                purl={occurrence.componentPurl}
-              />
-              <td />
-              <td className="px-4 py-3">
-                <VulnState state={occurrence.state} />
-              </td>
-            </>
-          )}
-          itemKey={(occurrence) =>
-            `${occurrence.artifactId}/${occurrence.componentPurl}`
-          }
-        />
-      )}
+              )
+            }
+          />
+        ))
+      }
     />
   );
 };
