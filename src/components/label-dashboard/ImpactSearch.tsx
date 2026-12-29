@@ -1,11 +1,11 @@
 // Copyright 2026 L3montree GmbH and the DevGuard Contributors.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import ClearableInput from "@/components/common/ClearableInput";
 import Section from "@/components/common/Section";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import type { ViewMode } from "@/types/view/navigation";
-import { MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { useState, type FormEvent, type FunctionComponent } from "react";
 import ImpactSearchResults from "./ImpactSearchResults";
 
@@ -48,25 +48,12 @@ const ImpactSearch: FunctionComponent<Props> = (props) => {
           onSubmit={handleSubmit}
           className="flex flex-col gap-2 sm:flex-row sm:items-center"
         >
-          <div className="relative flex-1">
-            <Input
-              value={query}
-              onChange={(e) => handleQueryChange(e.target.value)}
-              placeholder="e.g. CVE-2021-44228, GHSA-jfh8-c2jp-5v3q or lodash"
-              aria-label="CVE or package"
-              className="pr-8"
-            />
-            {query !== "" && (
-              <button
-                type="button"
-                onClick={() => handleQueryChange("")}
-                aria-label="Clear search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-muted-foreground hover:text-foreground"
-              >
-                <XMarkIcon className="h-4 w-4" />
-              </button>
-            )}
-          </div>
+          <ClearableInput
+            value={query}
+            onChange={handleQueryChange}
+            placeholder="e.g. CVE-2021-44228, GHSA-jfh8-c2jp-5v3q or lodash"
+            label="CVE or package"
+          />
           <Button type="submit" disabled={query.trim() === ""}>
             <MagnifyingGlassIcon className="mr-1.5 h-4 w-4" />
             Search

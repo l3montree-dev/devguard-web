@@ -169,6 +169,13 @@ const LabelDashboard: FunctionComponent<Props> = ({
 
   return (
     <>
+      <Section
+        forceVertical
+        title="Needs attention"
+        description="Current findings, independent of the time range."
+      >
+        <NeedsAttentionTabs key={labels.join("|")} {...scope} />
+      </Section>
       {!assetSlug && (
         <Section
           forceVertical
@@ -343,14 +350,6 @@ const LabelDashboard: FunctionComponent<Props> = ({
             />
           </KpiRow>
         ))}
-      </Section>
-
-      <Section
-        forceVertical
-        title="Needs attention"
-        description="Current findings, independent of the time range."
-      >
-        <NeedsAttentionTabs key={labels.join("|")} {...scope} />
       </Section>
 
       <Section
