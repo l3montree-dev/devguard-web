@@ -8,7 +8,11 @@ const DEFAULT_MODE: ViewMode = "risk";
 
 export const useViewMode = (
   storageKey: string = "devguard-view-mode",
-): [ViewMode, (mode: ViewMode) => void] => {
+): [ViewMode, (mode: ViewMode) => void, boolean] => {
   const [mode, setMode] = useLocalStorage(storageKey);
-  return [(mode as ViewMode | null) ?? DEFAULT_MODE, setMode];
+  return [
+    (mode as ViewMode | null) ?? DEFAULT_MODE,
+    setMode,
+    mode !== undefined,
+  ];
 };

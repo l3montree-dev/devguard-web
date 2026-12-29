@@ -54,7 +54,7 @@ const LabelOverview: FunctionComponent<Props> = ({
     : selectedLabels;
 
   const [now] = useState(() => Date.now());
-  const [mode, setMode] = useViewMode("devguard-org-view-mode");
+  const [mode, setMode, isModeLoaded] = useViewMode("devguard-org-view-mode");
 
   const { data: usedLabels, isLoading: isLabelsLoading } = useUsedLabels(
     orgSlug,
@@ -152,7 +152,8 @@ const LabelOverview: FunctionComponent<Props> = ({
           title="Select labels or a contact via filter"
           description="The overview shows all artifacts which have every selected label and the selected contact."
         />
-      ) : (
+      ) : isModeLoaded ? (
+        // the artifact table sorts by mode, rendering it earlier fetches the tree twice
         <LabelStatisticsSection
           orgSlug={orgSlug}
           projectSlug={projectSlug}
@@ -162,7 +163,7 @@ const LabelOverview: FunctionComponent<Props> = ({
           now={now}
           range={range}
         />
-      )}
+      ) : null}
     </Page>
   );
 };
