@@ -59,39 +59,6 @@ function redirectAtPrefixedOrgSlug(request: NextRequest): NextResponse | null {
   return NextResponse.redirect(url, 307);
 }
 
-const legacyOryCookiePrefixes = ["csrf_token_", "ory_kratos_session"];
-
-function expireLegacyOryCookies(request: NextRequest, response: Response) {
-  const host =
-    request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  const labels = (host ?? "").split(":")[0].split(".");
-  const segments = request.nextUrl.pathname.split("/").filter(Boolean);
-  const scopes = [
-    ...labels
-      .slice(0, -1)
-      .map((_, i) => `Domain=${labels.slice(i).join(".")}; Path=/`),
-    ...segments.map((_, i) => `Path=/${segments.slice(0, i + 1).join("/")}`),
-  ];
-
-  const names = (request.headers.get("cookie") ?? "")
-    .split(";")
-    .map((cookie) => cookie.split("=")[0].trim());
-
-  new Set(
-    names.filter(
-      (name, i) =>
-        names.indexOf(name) !== i &&
-        legacyOryCookiePrefixes.some((prefix) => name.startsWith(prefix)),
-    ),
-  ).forEach((name) =>
-    scopes.forEach((scope) =>
-      response.headers.append("Set-Cookie", `${name}=; ${scope}; Max-Age=0`),
-    ),
-  );
-
-  return response;
-}
-
 export async function proxy(request: NextRequest) {
   const orgSlugRedirect = redirectAtPrefixedOrgSlug(request);
   if (orgSlugRedirect) return orgSlugRedirect;
