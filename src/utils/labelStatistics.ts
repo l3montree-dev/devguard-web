@@ -2,10 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { components } from "@/types/api/generated";
+import { sumBy } from "lodash";
 
 export type LabelStatistics = components["schemas"]["dtos.LabelStatistics"];
 export type ArtifactStatistics =
   components["schemas"]["dtos.ArtifactStatistics"];
+export type ArtifactTreeNode = components["schemas"]["dtos.ArtifactTreeNode"];
+export type ProjectTreeNode = components["schemas"]["dtos.ProjectTreeNode"];
+export type KnownExploitedTreeNode =
+  components["schemas"]["dtos.KnownExploitedTreeNode"];
+export type ImpactTreeNode = components["schemas"]["dtos.ImpactTreeNode"];
 export type KnownExploitedVuln =
   components["schemas"]["dtos.KnownExploitedVuln"];
 export type MaliciousComponent =
@@ -29,17 +35,18 @@ export const timeRangeDates = (now: number, days: number) => ({
   end: dateOnly(now),
 });
 
-type SeverityCounts = Pick<
-  VulnSeverityDistribution,
-  | "low"
-  | "medium"
-  | "high"
-  | "critical"
-  | "lowCvss"
-  | "mediumCvss"
-  | "highCvss"
-  | "criticalCvss"
->;
+const severityKeys = [
+  "low",
+  "medium",
+  "high",
+  "critical",
+  "lowCvss",
+  "mediumCvss",
+  "highCvss",
+  "criticalCvss",
+] as const;
+type SeverityKey = (typeof severityKeys)[number];
+type SeverityCounts = Pick<VulnSeverityDistribution, SeverityKey>;
 
 export const severityCounts = (distribution: SeverityCounts, mode: Mode) =>
   mode === "risk"
@@ -113,10 +120,30 @@ export const deliveryIndicators = (statistics: LabelStatistics, mode: Mode) => {
 export const percentage = (part: number, total: number) =>
   total === 0 ? "0%" : `${Math.round((part / total) * 100)}%`;
 
-type RefLocation = Pick<
+export type RefLocation = Pick<
   ArtifactStatistics,
   "projectSlug" | "assetSlug" | "assetVersionSlug"
 >;
+
+export type VulnCounts = Pick<
+  ArtifactStatistics,
+  "openVulnDistribution" | "knownExploitedVulns" | "fixable" | "quickFixable"
+>;
+
+export const sumVulnCounts = (items: VulnCounts[]): VulnCounts => ({
+  openVulnDistribution: Object.fromEntries(
+    severityKeys.map((key) => [
+      key,
+      sumBy(items, (item) => item.openVulnDistribution[key]),
+    ]),
+  ) as Record<SeverityKey, number>,
+  knownExploitedVulns: sumBy(items, "knownExploitedVulns"),
+  fixable: sumBy(items, "fixable"),
+  quickFixable: sumBy(items, "quickFixable"),
+});
+
+export const projectHref = (orgSlug: string, projectSlug: string) =>
+  `/${orgSlug}/projects/${projectSlug}`;
 
 export const assetHref = (
   orgSlug: string,
