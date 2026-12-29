@@ -14,6 +14,7 @@ interface Props {
   title: string;
   defaultOpen?: boolean;
   className?: string;
+  action?: ReactNode;
   children: ReactNode;
 }
 
@@ -21,13 +22,17 @@ const KpiRow: FunctionComponent<Props> = ({
   title,
   defaultOpen = true,
   className = "md:grid-cols-3",
+  action,
   children,
 }) => (
   <Collapsible defaultOpen={defaultOpen}>
-    <CollapsibleTrigger className="group mb-2 flex items-center gap-1 text-sm font-medium">
-      <ChevronRightIcon className="h-4 w-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-90" />
-      {title}
-    </CollapsibleTrigger>
+    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+      <CollapsibleTrigger className="group flex items-center gap-1 text-sm font-medium">
+        <ChevronRightIcon className="h-4 w-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-90" />
+        {title}
+      </CollapsibleTrigger>
+      {action}
+    </div>
     <CollapsibleContent>
       <div className={classNames("grid grid-cols-1 gap-4", className)}>
         {children}

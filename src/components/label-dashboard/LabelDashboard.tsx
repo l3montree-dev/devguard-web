@@ -11,8 +11,9 @@ import {
 } from "@/components/RiskHistoryDistributionDiagram";
 import SeverityBadges from "@/components/SeverityBadges";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { capitalize } from "lodash";
-import type { FunctionComponent } from "react";
+import { useState, type FunctionComponent } from "react";
 import ArtifactTable from "./ArtifactTable";
 import BacklogChange from "./BacklogChange";
 import KpiCard from "./KpiCard";
@@ -66,23 +67,75 @@ type SeverityCardSpec = {
   fixable: keyof Omit<LabelStatistics["riskHistory"][number], "day">;
 };
 
-const riskSeverityCards: SeverityCardSpec[] = [
-  { variant: "critical", current: "critical", fixable: "fixableCritical" },
-  { variant: "high", current: "high", fixable: "fixableHigh" },
-  { variant: "medium", current: "medium", fixable: "fixableMedium" },
-  { variant: "low", current: "low", fixable: "fixableLow" },
-];
-
-const cvssSeverityCards: SeverityCardSpec[] = [
-  {
-    variant: "critical",
-    current: "criticalCvss",
-    fixable: "fixableCriticalCvss",
+const severityCards: Record<
+  "artifact" | "cvePurl",
+  Record<"risk" | "cvss", SeverityCardSpec[]>
+> = {
+  artifact: {
+    risk: [
+      { variant: "critical", current: "critical", fixable: "fixableCritical" },
+      { variant: "high", current: "high", fixable: "fixableHigh" },
+      { variant: "medium", current: "medium", fixable: "fixableMedium" },
+      { variant: "low", current: "low", fixable: "fixableLow" },
+    ],
+    cvss: [
+      {
+        variant: "critical",
+        current: "criticalCvss",
+        fixable: "fixableCriticalCvss",
+      },
+      { variant: "high", current: "highCvss", fixable: "fixableHighCvss" },
+      {
+        variant: "medium",
+        current: "mediumCvss",
+        fixable: "fixableMediumCvss",
+      },
+      { variant: "low", current: "lowCvss", fixable: "fixableLowCvss" },
+    ],
   },
-  { variant: "high", current: "highCvss", fixable: "fixableHighCvss" },
-  { variant: "medium", current: "mediumCvss", fixable: "fixableMediumCvss" },
-  { variant: "low", current: "lowCvss", fixable: "fixableLowCvss" },
-];
+  cvePurl: {
+    risk: [
+      {
+        variant: "critical",
+        current: "cvePurlCritical",
+        fixable: "cvePurlFixableCritical",
+      },
+      {
+        variant: "high",
+        current: "cvePurlHigh",
+        fixable: "cvePurlFixableHigh",
+      },
+      {
+        variant: "medium",
+        current: "cvePurlMedium",
+        fixable: "cvePurlFixableMedium",
+      },
+      { variant: "low", current: "cvePurlLow", fixable: "cvePurlFixableLow" },
+    ],
+    cvss: [
+      {
+        variant: "critical",
+        current: "cvePurlCriticalCvss",
+        fixable: "cvePurlFixableCriticalCvss",
+      },
+      {
+        variant: "high",
+        current: "cvePurlHighCvss",
+        fixable: "cvePurlFixableHighCvss",
+      },
+      {
+        variant: "medium",
+        current: "cvePurlMediumCvss",
+        fixable: "cvePurlFixableMediumCvss",
+      },
+      {
+        variant: "low",
+        current: "cvePurlLowCvss",
+        fixable: "cvePurlFixableLowCvss",
+      },
+    ],
+  },
+};
 
 interface Props {
   orgSlug: string;
@@ -105,6 +158,7 @@ const LabelDashboard: FunctionComponent<Props> = ({
   range,
   isLoading,
 }) => {
+  const [countBy, setCountBy] = useState<"artifact" | "cvePurl">("artifact");
   const severityLabel = mode === "risk" ? "risk" : "CVSS";
   const rangeLabel = timeRangeLabel(range);
   const scope = { orgSlug, projectSlug, assetSlug, labels };
@@ -112,7 +166,6 @@ const LabelDashboard: FunctionComponent<Props> = ({
   const delivery = statistics && deliveryIndicators(statistics, mode);
   const structure = statistics?.structure;
   const latestRisk = statistics?.riskHistory.at(-1);
-  const severityCards = mode === "risk" ? riskSeverityCards : cvssSeverityCards;
 
   return (
     <>
@@ -162,8 +215,21 @@ const LabelDashboard: FunctionComponent<Props> = ({
         <KpiRow
           title="Dependency vulnerabilities"
           className="md:grid-cols-2 xl:grid-cols-4"
+          action={
+            <Tabs
+              value={countBy}
+              onValueChange={(value) =>
+                setCountBy(value as "artifact" | "cvePurl")
+              }
+            >
+              <TabsList>
+                <TabsTrigger value="artifact">Per artifact</TabsTrigger>
+                <TabsTrigger value="cvePurl">Unique</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          }
         >
-          {severityCards.map(({ variant, current, fixable }) => {
+          {severityCards[countBy][mode].map(({ variant, current, fixable }) => {
             const remediation = delivery?.remediation.find(
               ({ severity }) => severity === variant,
             );
@@ -173,7 +239,7 @@ const LabelDashboard: FunctionComponent<Props> = ({
               <KpiCard
                 key={variant}
                 title={capitalize(variant)}
-                description={`Open dependency vulnerabilities with ${variant} ${severityLabel}, counted per artifact. Mean time to remediate is the average time the ones closed in the time range were open, closed includes fixed, accepted, false positive and removed from the artifact.`}
+                description={`Open dependency vulnerabilities with ${variant} ${severityLabel}, ${countBy === "artifact" ? "counted per artifact" : "the same CVE in the same package counts once"}. Mean time to remediate is the average time the ones closed in the time range were open, closed includes fixed, accepted, false positive and removed from the artifact. Both are always counted per artifact.`}
                 value={latestRisk?.[current] ?? 0}
                 trend={
                   <SeverityBadges
@@ -186,6 +252,7 @@ const LabelDashboard: FunctionComponent<Props> = ({
                 <div className="mt-4 border-t pt-3">
                   <p className="text-xs text-muted-foreground">
                     Mean time to remediate · {rangeLabel}
+                    {countBy === "cvePurl" && " · per artifact"}
                   </p>
                   {remediation && duration && remediation.closed > 0 ? (
                     <>
@@ -217,13 +284,13 @@ const LabelDashboard: FunctionComponent<Props> = ({
           <KpiCard
             className="md:col-span-2 xl:col-span-3 xl:row-span-2"
             title={riskHistoryTitle(mode)}
-            description={riskHistoryDescription(mode, "artifact")}
+            description={riskHistoryDescription(mode, countBy)}
             timeRange={rangeLabel}
           >
             <RiskHistoryDistributionChart
               data={statistics?.riskHistory ?? []}
               mode={mode}
-              countBy="artifact"
+              countBy={countBy}
               isLoading={isLoading}
             />
           </KpiCard>
