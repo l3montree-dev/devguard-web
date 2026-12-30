@@ -3218,6 +3218,172 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/external-references": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the external references of an organization, project or asset */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.ExternalReference"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create an external reference */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description Create request */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.CreateExternalReferenceRequest"];
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.ExternalReference"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/external-references/sync": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sync the external sources of an organization, project or asset, for an asset also the ones of all artifacts */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/external-references/{url}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete an external reference by URL */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description URL-encoded external reference URL */
+          url: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description External reference not found */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/first-party-vulns": {
     parameters: {
       query?: never;
@@ -5942,7 +6108,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List external references for an asset */
+    /** List the external references of an organization, project or asset */
     get: {
       parameters: {
         query?: never;
@@ -6019,7 +6185,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Sync external sources for all artifacts of an asset version */
+    /** Sync the external sources of an organization, project or asset, for an asset also the ones of all artifacts */
     post: {
       parameters: {
         query?: never;
@@ -6082,6 +6248,13 @@ export interface paths {
       responses: {
         /** @description No Content */
         204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description External reference not found */
+        404: {
           headers: {
             [name: string]: unknown;
           };
@@ -11650,7 +11823,7 @@ export interface paths {
     };
     /**
      * List VEX datasets
-     * @description Lists the datasets whose rules are recommended to the asset, the ones of the instance and the VEX documents of the asset.
+     * @description Lists the datasets of the instance and the VEX documents of the organization, project or asset, including the ones inherited from the levels above.
      */
     get: {
       parameters: {
@@ -11687,7 +11860,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/datasets/{dataset}": {
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/datasets/{datasetID}": {
     parameters: {
       query?: never;
       header?: never;
@@ -11699,7 +11872,7 @@ export interface paths {
     post?: never;
     /**
      * Delete an uploaded VEX document
-     * @description Deletes the rules of a VEX document uploaded to the asset. A document of an upstream URL is deleted with its external reference.
+     * @description Deletes a VEX document uploaded to the organization, project or asset. The rules already applied to an asset stay. A document of an upstream URL is deleted with its external reference.
      */
     delete: {
       parameters: {
@@ -11712,8 +11885,8 @@ export interface paths {
           projectSlug: string;
           /** @description Asset slug */
           assetSlug: string;
-          /** @description Dataset name */
-          dataset: string;
+          /** @description Dataset ID */
+          datasetID: string;
         };
         cookie?: never;
       };
@@ -11740,7 +11913,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/datasets/{dataset}/packages": {
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/datasets/{datasetID}/packages": {
     parameters: {
       query?: never;
       header?: never;
@@ -11766,8 +11939,8 @@ export interface paths {
           projectSlug: string;
           /** @description Asset slug */
           assetSlug: string;
-          /** @description Dataset name */
-          dataset: string;
+          /** @description Dataset ID */
+          datasetID: string;
         };
         cookie?: never;
       };
@@ -11792,7 +11965,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/datasets/{dataset}/packages/vulns": {
+  "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/vex-rules/datasets/{datasetID}/packages/vulns": {
     parameters: {
       query?: never;
       header?: never;
@@ -11820,8 +11993,8 @@ export interface paths {
           projectSlug: string;
           /** @description Asset slug */
           assetSlug: string;
-          /** @description Dataset name */
-          dataset: string;
+          /** @description Dataset ID */
+          datasetID: string;
         };
         cookie?: never;
       };
@@ -13275,6 +13448,172 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/external-references": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the external references of an organization, project or asset */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.ExternalReference"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create an external reference */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      /** @description Create request */
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["dtos.CreateExternalReferenceRequest"];
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.ExternalReference"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/external-references/sync": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sync the external sources of an organization, project or asset, for an asset also the ones of all artifacts */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/external-references/{url}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete an external reference by URL */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description URL-encoded external reference URL */
+          url: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description External reference not found */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
     options?: never;
     head?: never;
     patch?: never;
@@ -14939,6 +15278,259 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/organizations/{organization}/projects/{projectSlug}/vex": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Upload VEX document */
+    post: {
+      parameters: {
+        query?: never;
+        header: {
+          /** @description Tag flag */
+          "X-Tag"?: string;
+          /** @description Default branch */
+          "X-Asset-Default-Branch"?: string;
+          /** @description Origin */
+          "X-Origin"?: string;
+          /** @description Asset name as <organization>/<project>/<asset> */
+          "X-Asset-Name": string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      /** @description CycloneDX VEX BOM */
+      requestBody: {
+        content: {
+          "text/plain": Record<string, never>;
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/vex-rules/datasets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List VEX datasets
+     * @description Lists the datasets of the instance and the VEX documents of the organization, project or asset, including the ones inherited from the levels above.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.VEXDataset"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/vex-rules/datasets/{datasetID}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete an uploaded VEX document
+     * @description Deletes a VEX document uploaded to the organization, project or asset. The rules already applied to an asset stay. A document of an upstream URL is deleted with its external reference.
+     */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Dataset ID */
+          datasetID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Uploaded VEX document not found */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/vex-rules/datasets/{datasetID}/packages": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the packages the rules of a VEX dataset state about */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Page number of the packages (default: 1) */
+          page?: number;
+          /** @description Packages per page (default: 10, max: 100) */
+          pageSize?: number;
+          /** @description Search term for the vulnerability or purl */
+          search?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Dataset ID */
+          datasetID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_Group"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/projects/{projectSlug}/vex-rules/datasets/{datasetID}/packages/vulns": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the rules of a VEX dataset about a package grouped by vulnerability */
+    get: {
+      parameters: {
+        query: {
+          /** @description The package, empty for the rules without one */
+          package: string;
+          /** @description Page number of the vulnerabilities (default: 1) */
+          page?: number;
+          /** @description Vulnerabilities per page (default: 10, max: 100) */
+          pageSize?: number;
+          /** @description Search term for the vulnerability or purl */
+          search?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Dataset ID */
+          datasetID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-github_com_l3montree-dev_devguard_dtos_GroupWithItems-dtos_DatasetVEXRule"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/organizations/{organization}/settings": {
     parameters: {
       query?: never;
@@ -15871,6 +16463,259 @@ export interface paths {
           };
           content: {
             "application/json": string;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/vex": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Upload VEX document */
+    post: {
+      parameters: {
+        query?: never;
+        header: {
+          /** @description Tag flag */
+          "X-Tag"?: string;
+          /** @description Default branch */
+          "X-Asset-Default-Branch"?: string;
+          /** @description Origin */
+          "X-Origin"?: string;
+          /** @description Asset name as <organization>/<project>/<asset> */
+          "X-Asset-Name": string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      /** @description CycloneDX VEX BOM */
+      requestBody: {
+        content: {
+          "text/plain": Record<string, never>;
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/vex-rules/datasets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List VEX datasets
+     * @description Lists the datasets of the instance and the VEX documents of the organization, project or asset, including the ones inherited from the levels above.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["dtos.VEXDataset"][];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/vex-rules/datasets/{datasetID}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete an uploaded VEX document
+     * @description Deletes a VEX document uploaded to the organization, project or asset. The rules already applied to an asset stay. A document of an upstream URL is deleted with its external reference.
+     */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Dataset ID */
+          datasetID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Uploaded VEX document not found */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/vex-rules/datasets/{datasetID}/packages": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the packages the rules of a VEX dataset state about */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Page number of the packages (default: 1) */
+          page?: number;
+          /** @description Packages per page (default: 10, max: 100) */
+          pageSize?: number;
+          /** @description Search term for the vulnerability or purl */
+          search?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Dataset ID */
+          datasetID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-dtos_Group"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/organizations/{organization}/vex-rules/datasets/{datasetID}/packages/vulns": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the rules of a VEX dataset about a package grouped by vulnerability */
+    get: {
+      parameters: {
+        query: {
+          /** @description The package, empty for the rules without one */
+          package: string;
+          /** @description Page number of the vulnerabilities (default: 1) */
+          page?: number;
+          /** @description Vulnerabilities per page (default: 10, max: 100) */
+          pageSize?: number;
+          /** @description Search term for the vulnerability or purl */
+          search?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Organization slug */
+          organization: string;
+          /** @description Project slug */
+          projectSlug: string;
+          /** @description Asset slug */
+          assetSlug: string;
+          /** @description Dataset ID */
+          datasetID: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["github_com_l3montree-dev_devguard_shared.Paged-github_com_l3montree-dev_devguard_dtos_GroupWithItems-dtos_DatasetVEXRule"];
           };
         };
       };
@@ -19795,7 +20640,6 @@ export interface components {
       watchers: number;
     };
     "dtos.ExternalReference": {
-      assetId: string;
       /** @description optional error message if the reference could not be processed */
       error: string;
       products: string[];
@@ -20760,14 +21604,18 @@ export interface components {
     };
     "dtos.VEXDataset": {
       appliedRuleCount: number;
+      assetId: string;
       error: string;
+      id: string;
       kind: components["schemas"]["dtos.VEXDatasetKind"];
       name: string;
+      organizationId: string;
       products: string[];
+      projectId: string;
       ruleCount: number;
       /** @description only set for kind url */
       type: components["schemas"]["dtos.ExternalReferenceType"];
-      /** @description nil for an upstream URL that never yielded a rule */
+      /** @description nil for an upstream URL which was never fetched */
       updatedAt: string;
     };
     /** @enum {string} */
@@ -21386,14 +22234,16 @@ export interface components {
       celExpression: string;
       createdAt: string;
       createdById: string;
+      /** @description a copy outlives its dataset and has none afterwards */
+      datasetId: string;
       eventType: components["schemas"]["dtos.VulnEventType"];
       id: string;
       justification: string;
       mechanicalJustification: components["schemas"]["dtos.MechanicalJustificationType"];
       pathPattern: string[];
       /**
-       * @description copied from a dataset rule. A deleted one is copied again while it reaches the threshold, it is deleted once
-       *     its dataset no longer lists it.
+       * @description A copy of a dataset rule is user data, only the user changes or deletes it. A deleted one is copied again while
+       *     it reaches the threshold.
        */
       recommendedRule: boolean;
       title: string;
