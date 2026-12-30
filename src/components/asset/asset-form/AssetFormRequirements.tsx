@@ -112,91 +112,7 @@ const EnableExposureMetrics: FunctionComponent<Props> = ({ form }) => {
       render={({ field }) => (
         <FormItem>
           <ListItem
-            Description={
-              <>
-                Enables more detailed exposure metrics to risk formula for
-                vulnerabilities. Be aware that this will change your current
-                risk score and affect this asset, which may result in different
-                results in different assets.
-                {enableExposureMetrics && (
-                  <div className="mt-6 space-y-6">
-                    <div className="flex flex-col gap-3 p-4">
-                      <Tabs
-                        value={cvssVersion}
-                        onValueChange={(v) =>
-                          setCvssVersion(v as "3.1" | "4.0")
-                        }
-                      >
-                        <TabsList>
-                          <TabsTrigger value="3.1">CVSS 3.1</TabsTrigger>
-                          <TabsTrigger value="4.0">CVSS 4.0</TabsTrigger>
-                        </TabsList>
-                      </Tabs>
-
-                      <div className="flex flex-col gap-3">
-                        {cvssMetrics.map((metric) => (
-                          <div
-                            key={metric.key}
-                            className="flex flex-col gap-1.5"
-                          >
-                            <Label className="text-xs text-muted-foreground">
-                              {metric.label}{" "}
-                              <Tooltip>
-                                <TooltipTrigger>
-                                  <CircleHelp className="h-3 w-3 cursor-help text-muted-foreground" />
-                                </TooltipTrigger>
-                                <TooltipPortal>
-                                  <TooltipContent>
-                                    <div className="relative font-normal">
-                                      {metric.description}{" "}
-                                      <a
-                                        target="_blank"
-                                        rel="noreferrer noopener"
-                                        href={`https://www.first.org/cvss/calculator/${cvssVersion}`}
-                                      >
-                                        More information.
-                                      </a>
-                                    </div>
-                                  </TooltipContent>
-                                </TooltipPortal>
-                              </Tooltip>
-                            </Label>
-
-                            <div className="flex flex-wrap gap-1.5">
-                              {metric.options.map((opt) => (
-                                <Button
-                                  key={opt.v}
-                                  variant="outline"
-                                  type="button"
-                                  size="sm"
-                                  onClick={() =>
-                                    form.setValue(
-                                      metric.field as keyof AssetFormValues,
-                                      opt.v as any,
-                                      {
-                                        shouldDirty: true,
-                                      },
-                                    )
-                                  }
-                                  className={cn(
-                                    form.watch(
-                                      metric.field as keyof AssetFormValues,
-                                    ) === opt.v &&
-                                      "bg-secondary text-secondary-foreground",
-                                  )}
-                                >
-                                  {opt.l}
-                                </Button>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </>
-            }
+            Description="Enables more detailed exposure metrics to risk formula for vulnerabilities. Be aware that this will change your current risk score and affect this asset, which may result in different results in different assets."
             Title="Exposure metrics"
             Button={
               <FormControl>
@@ -211,7 +127,80 @@ const EnableExposureMetrics: FunctionComponent<Props> = ({ form }) => {
                 />
               </FormControl>
             }
-          />
+          >
+            {enableExposureMetrics && (
+              <div className="space-y-6">
+                <div className="flex flex-col gap-3 p-4">
+                  <Tabs
+                    value={cvssVersion}
+                    onValueChange={(v) => setCvssVersion(v as "3.1" | "4.0")}
+                  >
+                    <TabsList>
+                      <TabsTrigger value="3.1">CVSS 3.1</TabsTrigger>
+                      <TabsTrigger value="4.0">CVSS 4.0</TabsTrigger>
+                    </TabsList>
+                  </Tabs>
+
+                  <div className="flex flex-col gap-3">
+                    {cvssMetrics.map((metric) => (
+                      <div key={metric.key} className="flex flex-col gap-1.5">
+                        <Label className="text-xs text-muted-foreground">
+                          {metric.label}{" "}
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <CircleHelp className="h-3 w-3 cursor-help text-muted-foreground" />
+                            </TooltipTrigger>
+                            <TooltipPortal>
+                              <TooltipContent>
+                                <div className="relative font-normal">
+                                  {metric.description}{" "}
+                                  <a
+                                    target="_blank"
+                                    rel="noreferrer noopener"
+                                    href={`https://www.first.org/cvss/calculator/${cvssVersion}`}
+                                  >
+                                    More information.
+                                  </a>
+                                </div>
+                              </TooltipContent>
+                            </TooltipPortal>
+                          </Tooltip>
+                        </Label>
+
+                        <div className="flex flex-wrap gap-1.5">
+                          {metric.options.map((opt) => (
+                            <Button
+                              key={opt.v}
+                              variant="outline"
+                              type="button"
+                              size="sm"
+                              onClick={() =>
+                                form.setValue(
+                                  metric.field as keyof AssetFormValues,
+                                  opt.v as any,
+                                  {
+                                    shouldDirty: true,
+                                  },
+                                )
+                              }
+                              className={cn(
+                                form.watch(
+                                  metric.field as keyof AssetFormValues,
+                                ) === opt.v &&
+                                  "bg-secondary text-secondary-foreground",
+                              )}
+                            >
+                              {opt.l}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </ListItem>
         </FormItem>
       )}
     />
