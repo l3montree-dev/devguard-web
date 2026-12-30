@@ -118,19 +118,6 @@ export default function InstanceSettingsCard() {
           {/* Placeholders for settings not yet backed by the API. */}
           <div className="flex items-center justify-between gap-4 py-4">
             <div>
-              <p className="text-sm font-medium">Disable Public OCI Proxy</p>
-              <p className="text-xs text-muted-foreground">
-                When enabled, the public OCI proxy is disabled, preventing users
-                from pulling container images through it.
-              </p>
-            </div>
-            <div className="min-w-36 flex items-center justify-end gap-3">
-              <Badge variant="outline">Coming soon</Badge>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-4 py-4">
-            <div>
               <p className="text-sm font-medium">Disable User Registration</p>
               <p className="text-xs text-muted-foreground">
                 When enabled, new user registrations are disabled.
