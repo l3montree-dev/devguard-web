@@ -4,6 +4,7 @@
 "use client";
 
 import Alert from "@/components/common/Alert";
+import Callout from "@/components/common/Callout";
 import DangerZone from "@/components/common/DangerZone";
 import ListItem from "@/components/common/ListItem";
 import { Button } from "@/components/ui/button";
@@ -57,13 +58,27 @@ const UserDangerZone = () => {
           Button={
             <Alert
               title="Are you sure to delete your account?"
-              description="This action cannot be undone. You will be logged out."
+              description="This action cannot be undone. You will be logged out. Your personal access tokens and integrations are not deleted."
               onConfirm={handleDeleteAccount}
             >
               <Button variant="destructive">Delete Account</Button>
             </Alert>
           }
-        />
+        >
+          <Callout intent="warning" showIcon>
+            <p>
+              The following is not deleted together with your account. Remove it
+              yourself before deleting your account:
+            </p>
+            <ul className="mt-2 list-disc pl-5">
+              <li>Personal access tokens</li>
+              <li>
+                GitHub, GitLab, Jira and Redmine integrations you set up, see
+                the integration settings of each organization
+              </li>
+            </ul>
+          </Callout>
+        </ListItem>
       </div>
     </DangerZone>
   );
