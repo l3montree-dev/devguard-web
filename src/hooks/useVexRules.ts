@@ -18,8 +18,8 @@ export const vexRulePackagesPath = (scope: AssetScope) =>
 export const vexRuleRecommendationPackagesPath = (scope: AssetScope) =>
   `${vexRulesPath(scope)}/recommendations/packages/`;
 
-export const vexDatasetPackagesPath = (scope: AssetScope, dataset: string) =>
-  `${vexRulesPath(scope)}/datasets/${encodeURIComponent(dataset)}/packages/`;
+export const vexDatasetPackagesPath = (scope: AssetScope, datasetID: string) =>
+  `${vexRulesPath(scope)}/datasets/${datasetID}/packages/`;
 
 // The rules of an expanded package are fetched below the same path, mutate
 // revalidates them too.

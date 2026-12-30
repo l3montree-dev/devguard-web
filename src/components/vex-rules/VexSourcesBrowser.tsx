@@ -156,8 +156,9 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
     [page, search],
   );
 
-  const packagesPath = selection
-    ? vexDatasetPackagesPath(scope, selection)
+  const selected = datasets?.find((dataset) => dataset.id === selection);
+  const packagesPath = selected
+    ? vexDatasetPackagesPath(scope, selected.id)
     : null;
   const packages = useVexRulePackages(packagesPath, query);
 
@@ -182,30 +183,27 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
   };
 
   const handleRemove = async (
-    name: string,
-    remove: (scope: AssetScope, name: string) => Promise<unknown>,
+    source: VexDataset,
+    remove: () => Promise<unknown>,
   ) => {
     try {
-      await remove(scope, name);
+      await remove();
     } catch {
       toast.error("Failed to remove VEX source");
       return;
     }
-    toast.success(`Removed ${name}`);
-    if (selection === name) {
+    toast.success(`Removed ${source.name}`);
+    if (selection === source.id) {
       setSelection(undefined);
     }
     await onSourcesChanged();
   };
 
-  const selectedSource = [...urlSources, ...uploadedDocuments].find(
-    (source) => source.name === selection,
-  );
-  const selectedTitle = selectedSource
-    ? productsOf(selectedSource)
-    : selection && instanceDatasets.some((d) => d.name === selection)
-      ? datasetLook(selection).label
-      : selection;
+  const selectedTitle =
+    selected &&
+    (selected.kind === "instance"
+      ? datasetLook(selected.name).label
+      : productsOf(selected));
 
   return (
     <div className="flex flex-col gap-8">
@@ -220,7 +218,8 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
               confidence threshold of this repository, below it or without a
               threshold they show up as recommendations. A statement without
               confidence, as in most VEX documents, applies whenever a threshold
-              is set. A rule is removed once its source no longer lists it.
+              is set. An applied rule stays, even if its source changes or no
+              longer lists it.
             </p>
           </div>
           {urlSources.length > 0 && (
@@ -254,21 +253,23 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
               return (
                 <Tile
                   data-testid="vex-source-tile"
-                  key={source.name}
+                  key={source.id}
                   icon={<Link2 className="h-4 w-4" />}
                   title={productsOf(source)}
                   subtitle={`URL · ${pluralRules(source.ruleCount)}`}
                   description={
                     <span className="break-all font-mono">{source.name}</span>
                   }
-                  selected={selection === source.name}
-                  onSelect={() => select(source.name)}
+                  selected={selection === source.id}
+                  onSelect={() => select(source.id)}
                   action={
                     <RemoveVexSourceButton
                       name={source.name}
-                      description="The URL is no longer synced. Rules applied from it are deleted and the vulnerabilities they handle reopen."
+                      description='The URL is no longer synced. Rules already applied from it stay, delete them under "Your VEX rules".'
                       onRemove={() =>
-                        handleRemove(source.name, deleteExternalReference)
+                        handleRemove(source, () =>
+                          deleteExternalReference(scope, source.name),
+                        )
                       }
                     />
                   }
@@ -301,23 +302,27 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
               return (
                 <Tile
                   data-testid="vex-source-tile"
-                  key={upload.name}
+                  key={upload.id}
                   icon={<FileUp className="h-4 w-4" />}
                   title={productsOf(upload)}
                   subtitle={`Uploaded file · ${pluralRules(upload.ruleCount)}`}
                   description={
                     <span className="break-all font-mono">{upload.name}</span>
                   }
-                  selected={selection === upload.name}
-                  onSelect={() => select(upload.name)}
+                  selected={selection === upload.id}
+                  onSelect={() => select(upload.id)}
                   action={
-                    <RemoveVexSourceButton
-                      name={upload.name}
-                      description="Rules applied from this document are deleted and the vulnerabilities they handle reopen. Upload it again to restore them."
-                      onRemove={() =>
-                        handleRemove(upload.name, deleteUploadedVexDataset)
-                      }
-                    />
+                    upload.assetId && (
+                      <RemoveVexSourceButton
+                        name={upload.name}
+                        description='Its rules are no longer recommended. Rules already applied from this document stay, delete them under "Your VEX rules".'
+                        onRemove={() =>
+                          handleRemove(upload, () =>
+                            deleteUploadedVexDataset(scope, upload.id),
+                          )
+                        }
+                      />
+                    )
                   }
                   footer={
                     <div className="flex flex-row flex-wrap items-center justify-between gap-2">
@@ -345,13 +350,13 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
               return (
                 <Tile
                   data-testid="vex-source-tile"
-                  key={dataset.name}
+                  key={dataset.id}
                   icon={<Icon className="h-5 w-5" />}
                   title={label}
                   subtitle={`Dataset · ${pluralRules(dataset.ruleCount)}`}
                   description={description}
-                  selected={selection === dataset.name}
-                  onSelect={() => select(dataset.name)}
+                  selected={selection === dataset.id}
+                  onSelect={() => select(dataset.id)}
                   footer={
                     <>
                       <div className="flex flex-row flex-wrap items-center justify-between gap-2">
@@ -397,16 +402,16 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
           <DialogHeader>
             <RecommendedByDialogTitle
               title={
-                openRule && selection
-                  ? recommendedBy(asRecommendation(openRule, selection))
+                openRule && selected
+                  ? recommendedBy(asRecommendation(openRule, selected.name))
                   : "VEX rule"
               }
-              source={selection}
+              source={selected?.name}
             />
           </DialogHeader>
-          {openRule && selection && (
+          {openRule && selected && (
             <VexRuleRecommendationCard
-              recommendation={asRecommendation(openRule, selection)}
+              recommendation={asRecommendation(openRule, selected.name)}
               showRecommender={false}
               actionLabel="Apply to this repository"
               footnote="Applying creates a rule of this repository, even if it handles none of its vulnerabilities yet."
@@ -433,7 +438,7 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
         onCreated={onSourcesChanged}
       />
 
-      {selection && (
+      {selected && (
         <section>
           <h3 className="mb-3 truncate font-semibold" title={selectedTitle}>
             Rules of {selectedTitle}

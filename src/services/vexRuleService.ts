@@ -37,11 +37,11 @@ export const deleteVexRule = async (scope: AssetScope, ruleId: string) =>
 
 export const deleteUploadedVexDataset = async (
   scope: AssetScope,
-  dataset: string,
+  datasetID: string,
 ) =>
   unwrap(
-    await browserClient.DELETE(`${VEX_RULES}/datasets/{dataset}`, {
-      params: { path: { ...scope, dataset } },
+    await browserClient.DELETE(`${VEX_RULES}/datasets/{datasetID}`, {
+      params: { path: { ...scope, datasetID } },
     }),
   );
 
