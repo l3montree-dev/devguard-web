@@ -81,6 +81,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/account": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete the account of the current user */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin": {
     parameters: {
       query?: never;
@@ -10830,7 +10864,7 @@ export interface paths {
           page?: number;
           /** @description Asset versions per page */
           pageSize?: number;
-          /** @description Artifact, asset version or repository name */
+          /** @description Artifact name */
           search?: string;
           /** @description Sort query, e.g. sort[critical]=desc, sortable: critical, criticalCvss, knownExploitedVulns, fixable, quickFixable */
           sort?: string;
@@ -11270,7 +11304,7 @@ export interface paths {
           page?: number;
           /** @description Page size */
           pageSize?: number;
-          /** @description Artifact, asset version or repository name */
+          /** @description Artifact name */
           search?: string;
           /** @description Sort query, e.g. sort[critical]=desc, sortable: critical, criticalCvss, knownExploitedVulns, fixable, quickFixable */
           sort?: string;
@@ -14291,7 +14325,7 @@ export interface paths {
           page?: number;
           /** @description Asset versions per page */
           pageSize?: number;
-          /** @description Artifact, asset version or repository name */
+          /** @description Artifact name */
           search?: string;
           /** @description Sort query, e.g. sort[critical]=desc, sortable: critical, criticalCvss, knownExploitedVulns, fixable, quickFixable */
           sort?: string;
@@ -14715,7 +14749,7 @@ export interface paths {
           page?: number;
           /** @description Page size */
           pageSize?: number;
-          /** @description Artifact, asset version or repository name */
+          /** @description Artifact name */
           search?: string;
           /** @description Sort query, e.g. sort[critical]=desc, sortable: critical, criticalCvss, knownExploitedVulns, fixable, quickFixable */
           sort?: string;
@@ -15009,7 +15043,7 @@ export interface paths {
           page?: number;
           /** @description Asset versions per page */
           pageSize?: number;
-          /** @description Artifact, asset version or repository name */
+          /** @description Artifact name */
           search?: string;
           /** @description Sort query, e.g. sort[critical]=desc, sortable: critical, criticalCvss, knownExploitedVulns, fixable, quickFixable */
           sort?: string;
@@ -15417,7 +15451,7 @@ export interface paths {
           page?: number;
           /** @description Page size */
           pageSize?: number;
-          /** @description Artifact, asset version or repository name */
+          /** @description Artifact name */
           search?: string;
           /** @description Sort query, e.g. sort[critical]=desc, sortable: critical, criticalCvss, knownExploitedVulns, fixable, quickFixable */
           sort?: string;
@@ -21675,12 +21709,40 @@ export interface components {
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000
       | 1000000000
       | 60000000000
       | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
+      | 1
+      | 1000
+      | 1000000
+      | 1000000000
+      | 60000000000
+      | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
+      | 1
+      | 1000
+      | 1000000
+      | 1000000000
+      | 60000000000
+      | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
+      | 1
+      | 1000
+      | 1000000
+      | 1000000000
+      | 60000000000
+      | 3600000000000
+      | -9223372036854776000
+      | 9223372036854776000
       | 1
       | 1000
       | 1000000

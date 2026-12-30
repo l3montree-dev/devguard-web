@@ -3,21 +3,29 @@
 
 "use client";
 
+import Alert from "@/components/common/Alert";
+import Callout from "@/components/common/Callout";
 import DangerZone from "@/components/common/DangerZone";
 import ListItem from "@/components/common/ListItem";
 import { Button } from "@/components/ui/button";
-import { useConfig } from "@/context/ConfigContext";
+import { toast } from "@/lib/toast";
 import { getLogoutUrl } from "@/server/actions/logout";
-import Link from "next/link";
-
-const DELETION_MAIL_QUERY =
-  "?subject=Request%20DevGuard%20Account%20Deletion&body=Hello%2C%20%0A%0AI%20would%20like%20request%20to%20delete%20my%20DevGuard%20Account.%20%0A%0AThank%20you.";
+import { deleteAccount } from "@/services/userService";
 
 const UserDangerZone = () => {
-  const config = useConfig();
-
   const handleLogout = async () => {
     window.location.href = await getLogoutUrl();
+  };
+
+  const handleDeleteAccount = async () => {
+    try {
+      await deleteAccount();
+      toast.success("Account deleted successfully");
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a soft push keeps the deleted user in the client cache
+      window.location.href = "/";
+    } catch {
+      toast.error("Failed to delete account");
+    }
   };
 
   return (
@@ -45,16 +53,32 @@ const UserDangerZone = () => {
           }
         />
         <ListItem
-          Title="Request Account Deletion"
-          Description="Send a request to our support team to delete your account."
+          Title="Delete Account"
+          Description="This will delete your account. Organizations you own are not deleted. This action cannot be undone."
           Button={
-            <Link
-              href={`mailto:${config.accountDeletionMail}${DELETION_MAIL_QUERY}`}
+            <Alert
+              title="Are you sure to delete your account?"
+              description="This action cannot be undone. You will be logged out. Your personal access tokens and integrations are not deleted."
+              onConfirm={handleDeleteAccount}
             >
-              <Button variant="destructive">Request Account Deletion</Button>
-            </Link>
+              <Button variant="destructive">Delete Account</Button>
+            </Alert>
           }
-        />
+        >
+          <Callout intent="warning" showIcon>
+            <p>
+              The following is not deleted together with your account. Remove it
+              yourself before deleting your account:
+            </p>
+            <ul className="mt-2 list-disc pl-5">
+              <li>Personal access tokens</li>
+              <li>
+                GitHub, GitLab, Jira and Redmine integrations you set up, see
+                the integration settings of each organization
+              </li>
+            </ul>
+          </Callout>
+        </ListItem>
       </div>
     </DangerZone>
   );
