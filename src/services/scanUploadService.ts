@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
 import { apiFetch, browserClient, unwrap } from "@/services/apiClient";
+import { scopeParams, type ConfigScope } from "@/services/configFileService";
 
 export interface ScanTarget {
   assetName: string;
@@ -70,19 +71,30 @@ export const uploadSarif = async (target: ScanTarget, sarif: string) =>
     }),
   );
 
+const vexPath = {
+  organization: "/organizations/{organization}/vex",
+  project: "/organizations/{organization}/projects/{projectSlug}/vex",
+  asset: "/vex",
+} as const;
+
 export const uploadVex = async (
-  target: Pick<ScanTarget, "assetName" | "origin">,
+  scope: ConfigScope,
+  origin: string,
   vex: string,
-) =>
-  unwrap(
-    await browserClient.POST("/vex", {
+) => {
+  const path = scopeParams(scope);
+  return unwrap(
+    await browserClient.POST(vexPath[scope.level], {
       ...raw,
       params: {
+        // /vex has no path parameters
+        path: path as never,
         header: {
-          "X-Asset-Name": target.assetName,
-          "X-Origin": target.origin,
+          "X-Asset-Name": `${path.organization}/${path.projectSlug}/${path.assetSlug}`,
+          "X-Origin": origin,
         },
       },
       body: vex as never,
     }),
   );
+};

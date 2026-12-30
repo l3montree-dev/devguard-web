@@ -33,8 +33,6 @@ import {
   vexRulePackagesPath,
   vexRuleRecommendationPackagesPath,
 } from "@/hooks/useVexRules";
-import { toast } from "@/lib/toast";
-import { uploadVex } from "@/services/scanUploadService";
 import { buildFilterSearchParams } from "@/utils/url";
 import { ChevronLeftIcon, ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -131,7 +129,12 @@ const VexRulesPage: FunctionComponent = () => {
     assetSlug: string;
   };
 
-  const scope = { organization: organizationSlug, projectSlug, assetSlug };
+  const scope = {
+    level: "asset",
+    organization: organizationSlug,
+    projectSlug,
+    assetSlug,
+  } as const;
   const query = useMemo(
     () => buildFilterSearchParams(searchParams),
     [searchParams],
@@ -154,25 +157,6 @@ const VexRulesPage: FunctionComponent = () => {
     isLoading,
     mutate,
   } = useVexRulePackages(vexRulePackagesPath(scope), rulesQuery);
-
-  const handleVexUpload = async (params: { file: File }) => {
-    try {
-      await uploadVex(
-        {
-          assetName: `${organizationSlug}/${projectSlug}/${assetSlug}`,
-          // becomes the source of the rules, which the sources tab shows
-          origin: params.file.name,
-        },
-        await params.file.text(),
-      );
-    } catch (error) {
-      toast.error("Failed to upload VEX file: " + String(error));
-      throw error;
-    }
-
-    toast.success("VEX file uploaded successfully");
-    refreshSources();
-  };
 
   const canSeeRecommendations = isMember(useCurrentUserRole());
   const {
@@ -422,7 +406,7 @@ const VexRulesPage: FunctionComponent = () => {
       <VexUploadModal
         open={uploadDialogOpen}
         onOpenChange={setUploadDialogOpen}
-        onUpload={handleVexUpload}
+        scope={scope}
         onSourceAdded={refreshSources}
       />
       <AddVexRuleDialog

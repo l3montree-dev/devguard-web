@@ -6,7 +6,7 @@ import {
   CogIcon,
   ListBulletIcon,
 } from "@heroicons/react/24/outline";
-import { Component, Library, ShieldCheck } from "lucide-react";
+import { BookCheckIcon, Component, Library, ShieldCheck } from "lucide-react";
 import { useProject } from "../context/ProjectContext";
 import useDecodedParams from "./useDecodedParams";
 import useDecodedPathname from "./useDecodedPathname";
@@ -95,6 +95,14 @@ export const useProjectMenu = () => {
   if (isAdmin(currentUserRole)) {
     menu.push(
       ...[
+        {
+          title: "VEX Rules",
+          href: "/" + orgSlug + "/projects/" + projectSlug + "/vex-rules",
+          Icon: BookCheckIcon,
+          isActive:
+            pathname === `/${orgSlug}/projects/${projectSlug}/vex-rules`,
+          testId: "nav-group-vex-rules",
+        },
         {
           title: "Dependency Proxy",
           href:

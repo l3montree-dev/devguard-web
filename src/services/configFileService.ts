@@ -13,6 +13,20 @@ export type ConfigScope =
       assetSlug: string;
     };
 
+export const scopeParams = (scope: ConfigScope) => ({
+  organization: scope.organization,
+  projectSlug: scope.level === "organization" ? "" : scope.projectSlug,
+  assetSlug: scope.level === "asset" ? scope.assetSlug : "",
+});
+
+export const scopeUrl = (path: string, scope: ConfigScope) => {
+  const params = scopeParams(scope);
+  return path.replace(
+    /\{(\w+)\}/g,
+    (_, key: keyof typeof params) => params[key],
+  );
+};
+
 // Config files are stored as opaque strings, so the routes speak text/plain.
 const text = { parseAs: "text" as const };
 

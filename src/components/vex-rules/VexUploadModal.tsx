@@ -19,8 +19,9 @@ import { Input } from "../ui/input";
 import { useDropzone } from "react-dropzone";
 import { LinkIcon } from "@heroicons/react/24/outline";
 import { Loader2, CloudUpload } from "lucide-react";
-import useDecodedParams from "@/hooks/useDecodedParams";
 import { createExternalReference } from "@/services/externalReferenceService";
+import type { ConfigScope } from "@/services/configFileService";
+import { uploadVex } from "@/services/scanUploadService";
 import { toast } from "@/lib/toast";
 import FileUpload from "../FileUpload";
 import AutoHeight from "embla-carousel-auto-height";
@@ -31,7 +32,7 @@ import Fade from "embla-carousel-fade";
 interface VexUploadModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onUpload: (params: { file: File }) => Promise<void>;
+  scope: ConfigScope;
   // the page owns the sources list, so it revalidates it
   onSourceAdded: () => void;
 }
@@ -39,12 +40,9 @@ interface VexUploadModalProps {
 const VexUploadModal: FunctionComponent<VexUploadModalProps> = ({
   open,
   onOpenChange,
-  onUpload,
+  scope,
   onSourceAdded,
 }) => {
-  const params = useDecodedParams();
-  const { organizationSlug, projectSlug, assetSlug } = params;
-
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
   const [isUploading, setIsUploading] = useState(false);
   const [vexFile, setVexFile] = useState<File | null>(null);
@@ -57,11 +55,6 @@ const VexUploadModal: FunctionComponent<VexUploadModalProps> = ({
   const setProxyApi = useCallback((emblaApi: CarouselApi) => {
     setCarouselApi(emblaApi);
   }, []);
-
-  const scope = { organization: organizationSlug, projectSlug, assetSlug };
-
-  // Only for its mutate: revalidating this key refreshes the sources list on the
-  // VEX rules page once a source is added here.
 
   const vexDropzone = useDropzone({
     onDrop: (acceptedFiles) => {
@@ -86,14 +79,14 @@ const VexUploadModal: FunctionComponent<VexUploadModalProps> = ({
 
     setIsUploading(true);
     try {
-      await onUpload({
-        file: vexFile,
-      });
-      // Reset form
+      // the file name becomes the source of the rules, which the sources show
+      await uploadVex(scope, vexFile.name, await vexFile.text());
+      toast.success("VEX file uploaded successfully");
       setVexFile(null);
       onOpenChange(false);
+      onSourceAdded();
     } catch (error) {
-      console.error("Upload failed:", error);
+      toast.error("Failed to upload VEX file: " + String(error));
     } finally {
       setIsUploading(false);
     }
@@ -140,8 +133,7 @@ const VexUploadModal: FunctionComponent<VexUploadModalProps> = ({
                 <DialogHeader>
                   <DialogTitle>Add VEX information</DialogTitle>
                   <DialogDescription>
-                    Choose how you want to provide VEX information to your
-                    project
+                    Choose how you want to provide VEX information
                   </DialogDescription>
                 </DialogHeader>
 

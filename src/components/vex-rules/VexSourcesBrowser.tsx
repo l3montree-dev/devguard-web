@@ -19,10 +19,9 @@ import {
   deleteExternalReference,
   syncExternalReferences,
 } from "@/services/externalReferenceService";
-import {
-  deleteUploadedVexDataset,
-  type AssetScope,
-} from "@/services/vexRuleService";
+import { useLabelSource } from "@/hooks/useLabels";
+import type { ConfigScope } from "@/services/configFileService";
+import { deleteUploadedVexDataset } from "@/services/vexRuleService";
 import {
   isVexSourceType,
   type VexDataset,
@@ -103,7 +102,7 @@ const productsOf = ({ products, name }: VexDataset) => {
 };
 
 interface Props {
-  scope: AssetScope;
+  scope: ConfigScope;
   onSourcesChanged: () => void | Promise<unknown>;
   onAddSource: () => void;
   // the dataset endpoints are not available for public requests
@@ -111,9 +110,9 @@ interface Props {
 }
 
 /**
- * Every source of VEX rules as a tile: upstream URLs and uploaded documents,
- * whose rules apply to this repository, and the datasets, whose rules are only
- * recommended. Selecting a tile lists its rules.
+ * Every source of VEX rules as a tile: upstream URLs, uploaded documents and
+ * the datasets of the instance. Only a repository has rules of its own.
+ * Selecting a tile lists its rules.
  */
 const VexSourcesBrowser: FunctionComponent<Props> = ({
   scope,
@@ -124,6 +123,11 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
   const { data: datasets, isLoading: isDatasetsLoading } = useVexDatasets(
     showDatasets ? scope : null,
   );
+
+  const inheritedFrom = useLabelSource(scope);
+  const parentOf = ({ projectId, assetId }: VexDataset) =>
+    inheritedFrom({ projectID: projectId, assetID: assetId });
+  const assetScope = scope.level === "asset" ? scope : undefined;
 
   const [selection, setSelection] = useState<string>();
   const [page, setPage] = useState(1);
@@ -213,16 +217,18 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
             <h3 className="font-semibold">VEX sources</h3>
             <p className="text-sm text-muted-foreground">
               Upstream URLs, usually provided by your suppliers, uploaded VEX
-              documents and the datasets DevGuard syncs from the VEX exchange.
-              All of them are datasets: their rules apply once they reach the
-              confidence threshold of this repository, below it or without a
-              threshold they show up as recommendations. A statement without
-              confidence, as in most VEX documents, applies whenever a threshold
-              is set. An applied rule stays, even if its source changes or no
-              longer lists it.
+              documents
+              {!assetScope && ", both inherited by every repository below,"} and
+              the datasets DevGuard syncs from the VEX exchange. All of them are
+              datasets: their rules apply once they reach the confidence
+              threshold of {assetScope ? "this" : "a"} repository, below it or
+              without a threshold they show up as recommendations. A statement
+              without confidence, as in most VEX documents, applies whenever a
+              threshold is set. An applied rule stays, even if its source
+              changes or no longer lists it.
             </p>
           </div>
-          {urlSources.length > 0 && (
+          {urlSources.some((source) => !parentOf(source)) && (
             <AuthGuard require="member">
               <Button
                 variant="secondary"
@@ -250,6 +256,7 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
         ) : (
           <TileGrid>
             {urlSources.map((source) => {
+              const parent = parentOf(source);
               return (
                 <Tile
                   data-testid="vex-source-tile"
@@ -263,19 +270,26 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
                   selected={selection === source.id}
                   onSelect={() => select(source.id)}
                   action={
-                    <RemoveVexSourceButton
-                      name={source.name}
-                      description='The URL is no longer synced. Rules already applied from it stay, delete them under "Your VEX rules".'
-                      onRemove={() =>
-                        handleRemove(source, () =>
-                          deleteExternalReference(scope, source.name),
-                        )
-                      }
-                    />
+                    !parent && (
+                      <RemoveVexSourceButton
+                        name={source.name}
+                        description="The URL is no longer synced. Rules repositories already applied from it stay."
+                        onRemove={() =>
+                          handleRemove(source, () =>
+                            deleteExternalReference(scope, source.name),
+                          )
+                        }
+                      />
+                    )
                   }
                   footer={
                     <>
                       <div className="flex flex-row flex-wrap items-center justify-between gap-2">
+                        {parent && (
+                          <Badge variant="secondary">
+                            Inherited from {parent}
+                          </Badge>
+                        )}
                         {source.type && isVexSourceType(source.type) && (
                           <Badge variant="secondary">
                             {SOURCE_TYPE_LABEL[source.type]}
@@ -299,6 +313,7 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
               );
             })}
             {uploadedDocuments.map((upload) => {
+              const parent = parentOf(upload);
               return (
                 <Tile
                   data-testid="vex-source-tile"
@@ -312,10 +327,10 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
                   selected={selection === upload.id}
                   onSelect={() => select(upload.id)}
                   action={
-                    upload.assetId && (
+                    !parent && (
                       <RemoveVexSourceButton
                         name={upload.name}
-                        description='Its rules are no longer recommended. Rules already applied from this document stay, delete them under "Your VEX rules".'
+                        description="Its rules are no longer recommended. Rules repositories already applied from this document stay."
                         onRemove={() =>
                           handleRemove(upload, () =>
                             deleteUploadedVexDataset(scope, upload.id),
@@ -326,6 +341,11 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
                   }
                   footer={
                     <div className="flex flex-row flex-wrap items-center justify-between gap-2">
+                      {parent && (
+                        <Badge variant="secondary">
+                          Inherited from {parent}
+                        </Badge>
+                      )}
                       {upload.updatedAt && (
                         <span>Uploaded {formatDate(upload.updatedAt)}</span>
                       )}
@@ -414,29 +434,38 @@ const VexSourcesBrowser: FunctionComponent<Props> = ({
               recommendation={asRecommendation(openRule, selected.name)}
               showRecommender={false}
               actionLabel="Apply to this repository"
-              footnote="Applying creates a rule of this repository, even if it handles none of its vulnerabilities yet."
-              onCreateRule={async () => {
-                setCopyPrefill({
-                  title: openRule.title,
-                  celExpression: openRule.celExpression,
-                  justification: openRule.justification,
-                  mechanicalJustification:
-                    openRule.mechanicalJustification || undefined,
-                });
-                setOpenRule(undefined);
-              }}
+              footnote={
+                assetScope
+                  ? "Applying creates a rule of this repository, even if it handles none of its vulnerabilities yet."
+                  : "The rule applies to a repository once it reaches its confidence threshold."
+              }
+              onCreateRule={
+                assetScope &&
+                (async () => {
+                  setCopyPrefill({
+                    title: openRule.title,
+                    celExpression: openRule.celExpression,
+                    justification: openRule.justification,
+                    mechanicalJustification:
+                      openRule.mechanicalJustification || undefined,
+                  });
+                  setOpenRule(undefined);
+                })
+              }
             />
           )}
         </DialogContent>
       </Dialog>
 
-      <AddVexRuleDialog
-        open={copyPrefill !== undefined}
-        onOpenChange={(open) => !open && setCopyPrefill(undefined)}
-        scope={scope}
-        prefill={copyPrefill}
-        onCreated={onSourcesChanged}
-      />
+      {assetScope && (
+        <AddVexRuleDialog
+          open={copyPrefill !== undefined}
+          onOpenChange={(open) => !open && setCopyPrefill(undefined)}
+          scope={assetScope}
+          prefill={copyPrefill}
+          onCreated={onSourcesChanged}
+        />
+      )}
 
       {selected && (
         <section>

@@ -4,7 +4,8 @@
 import useSWR, { useSWRConfig } from "swr";
 
 import { fetcher } from "@/data-fetcher/fetcher";
-import type { AssetScope } from "@/services/vexRuleService";
+import { scopeUrl, type ConfigScope } from "@/services/configFileService";
+import { vexDatasetsPath, type AssetScope } from "@/services/vexRuleService";
 import type { Group } from "@/types/view/group";
 import type { Paged } from "@/types/view/pagination";
 import type { VexDataset } from "@/types/view/vexRules";
@@ -18,8 +19,8 @@ export const vexRulePackagesPath = (scope: AssetScope) =>
 export const vexRuleRecommendationPackagesPath = (scope: AssetScope) =>
   `${vexRulesPath(scope)}/recommendations/packages/`;
 
-export const vexDatasetPackagesPath = (scope: AssetScope, datasetID: string) =>
-  `${vexRulesPath(scope)}/datasets/${datasetID}/packages/`;
+export const vexDatasetPackagesPath = (scope: ConfigScope, datasetID: string) =>
+  `${scopeUrl(vexDatasetsPath[scope.level], scope)}/${datasetID}/packages/`;
 
 // The rules of an expanded package are fetched below the same path, mutate
 // revalidates them too.
@@ -43,10 +44,8 @@ export const useVexRulePackages = (
   };
 };
 
-export const useVexDatasets = (scope: AssetScope | null) =>
+export const useVexDatasets = (scope: ConfigScope | null) =>
   useSWR<VexDataset[]>(
-    scope
-      ? `/organizations/${scope.organization}/projects/${scope.projectSlug}/assets/${scope.assetSlug}/vex-rules/datasets/`
-      : null,
+    scope && `${scopeUrl(vexDatasetsPath[scope.level], scope)}/`,
     fetcher,
   );

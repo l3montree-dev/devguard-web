@@ -204,7 +204,16 @@ const ScanFileUpload: FunctionComponent<Props> = ({
         await uploadSarif(target, file.content);
         onUploaded(`${refUrl}/code-risks/`);
       } else {
-        await uploadVex(target, file.content);
+        await uploadVex(
+          {
+            level: "asset",
+            organization: decodeURIComponent(activeOrg.slug),
+            projectSlug: activeProject.slug,
+            assetSlug: asset.slug,
+          },
+          target.origin,
+          file.content,
+        );
         onUploaded(`${assetUrl}/vex-rules/`);
       }
       toast.success(`${kindLabels[file.kind]} has successfully been sent!`);

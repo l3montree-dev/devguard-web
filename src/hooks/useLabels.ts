@@ -21,7 +21,7 @@ export const useLabelSource = (scope: ConfigScope) => {
   const projectID = scope.level === "organization" ? undefined : project.id;
   const assetID = scope.level === "asset" ? asset.id : undefined;
 
-  return (label: Label): string | undefined => {
+  return (label: Pick<Label, "projectID" | "assetID">): string | undefined => {
     if (label.assetID) return undefined;
     if (!label.projectID) return projectID ? org.name : undefined;
     if (label.projectID !== projectID) return "a parent group";

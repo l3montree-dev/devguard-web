@@ -3,7 +3,11 @@
 
 import { browserClient, unwrap } from "@/services/apiClient";
 import type { AssetVersionScope } from "@/hooks/useAssetVersionStats";
-import type { ConfigScope } from "@/services/configFileService";
+import {
+  scopeParams,
+  scopeUrl,
+  type ConfigScope,
+} from "@/services/configFileService";
 import type { components } from "@/types/api/generated";
 
 export type LabelCreateRequest = components["schemas"]["dtos.LabelRequest"];
@@ -24,19 +28,8 @@ const labelPath = {
     "/organizations/{organization}/projects/{projectSlug}/assets/{assetSlug}/labels/{labelID}/",
 } as const;
 
-const scopeParams = (scope: ConfigScope) => ({
-  organization: scope.organization,
-  projectSlug: scope.level === "organization" ? "" : scope.projectSlug,
-  assetSlug: scope.level === "asset" ? scope.assetSlug : "",
-});
-
-export const labelsUrl = (scope: ConfigScope) => {
-  const params = scopeParams(scope);
-  return labelsPath[scope.level].replace(
-    /\{(\w+)\}/g,
-    (_, key: keyof typeof params) => params[key],
-  );
-};
+export const labelsUrl = (scope: ConfigScope) =>
+  scopeUrl(labelsPath[scope.level], scope);
 
 export const createLabel = async (
   scope: ConfigScope,

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: 	AGPL-3.0-or-later
 
 import { browserClient, unwrap } from "@/services/apiClient";
+import { scopeParams, type ConfigScope } from "@/services/configFileService";
 import type { components } from "@/types/api/generated";
 
 export interface AssetScope {
@@ -35,13 +36,20 @@ export const deleteVexRule = async (scope: AssetScope, ruleId: string) =>
     }),
   );
 
+export const vexDatasetsPath = {
+  organization: "/organizations/{organization}/vex-rules/datasets",
+  project:
+    "/organizations/{organization}/projects/{projectSlug}/vex-rules/datasets",
+  asset: `${VEX_RULES}/datasets`,
+} as const;
+
 export const deleteUploadedVexDataset = async (
-  scope: AssetScope,
+  scope: ConfigScope,
   datasetID: string,
 ) =>
   unwrap(
-    await browserClient.DELETE(`${VEX_RULES}/datasets/{datasetID}`, {
-      params: { path: { ...scope, datasetID } },
+    await browserClient.DELETE(`${vexDatasetsPath[scope.level]}/{datasetID}`, {
+      params: { path: { ...scopeParams(scope), datasetID } },
     }),
   );
 

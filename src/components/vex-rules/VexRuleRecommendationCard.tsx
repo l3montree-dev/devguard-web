@@ -24,7 +24,8 @@ import type { VexRuleRecommendation } from "@/types/view/vexRules";
 interface VexRuleRecommendationCardProps {
   recommendation: VexRuleRecommendation;
   // Accepts a stored recommendation, or hands a session one over to the create dialog.
-  onCreateRule: () => Promise<void>;
+  // Missing where there is no repository to create the rule in.
+  onCreateRule?: () => Promise<void>;
   actionLabel?: string;
   footnote?: ReactNode;
   // Off inside a dialog whose title already names the recommender, which would
@@ -133,12 +134,14 @@ const VexRuleRecommendationCard: FunctionComponent<
           </span>
           {legal && <VexDatasetLegal legal={legal} />}
         </div>
-        <AsyncButton size="sm" className="shrink-0" onClick={onCreateRule}>
-          {actionLabel ??
-            (recommendation.id
-              ? "Accept recommendation"
-              : "Create VEX rule from recommendation")}
-        </AsyncButton>
+        {onCreateRule && (
+          <AsyncButton size="sm" className="shrink-0" onClick={onCreateRule}>
+            {actionLabel ??
+              (recommendation.id
+                ? "Accept recommendation"
+                : "Create VEX rule from recommendation")}
+          </AsyncButton>
+        )}
       </div>
     </div>
   );

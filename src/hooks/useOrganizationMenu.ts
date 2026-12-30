@@ -7,6 +7,7 @@ import {
   ListBulletIcon,
 } from "@heroicons/react/24/outline";
 import {
+  BookCheckIcon,
   ShieldCheck,
   BrickWallFireIcon,
   Component,
@@ -99,6 +100,13 @@ export const useOrganizationMenu = () => {
               testId: "nav-org-compliance-components",
             },
           ],
+        },
+        {
+          title: "VEX Rules",
+          href: "/" + decodedOrgSlug + "/vex-rules",
+          Icon: BookCheckIcon,
+          isActive: decodedPathName === "/" + decodedOrgSlug + "/vex-rules",
+          testId: "nav-org-vex-rules",
         },
         {
           title: "Dependency Proxy",
