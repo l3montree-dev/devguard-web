@@ -529,15 +529,16 @@ export const AssetFormVulnsManagement: FunctionComponent<Props> = ({
                       while this is enabled. Disable it if you do not trust your
                       suppliers and want to accept every statement manually.
                     </p>
+
                     {field.value !== null && (
                       <>
                         <FormControl>
                           <Slider
                             min={0}
-                            max={1}
+                            max={100}
                             step={0.05}
                             showBadge={true}
-                            value={[field.value]}
+                            value={[+field.value.toPrecision(2) * 100]}
                             onValueChange={([value]) => field.onChange(value)}
                             className="mt-10"
                           />
