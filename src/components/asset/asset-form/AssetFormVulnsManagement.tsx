@@ -535,10 +535,10 @@ export const AssetFormVulnsManagement: FunctionComponent<Props> = ({
                         <FormControl>
                           <Slider
                             min={0}
-                            max={100}
+                            max={1}
                             step={0.05}
                             showBadge={true}
-                            value={[+field.value.toPrecision(2) * 100]}
+                            value={[+field.value.toPrecision(2)]}
                             onValueChange={([value]) => field.onChange(value)}
                             className="mt-10"
                           />
